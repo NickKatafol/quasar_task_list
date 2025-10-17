@@ -1,9 +1,8 @@
 <template>
   <q-layout view="lHh Lpr lFf">
     <q-header elevated>
-    HEADER
+      HEADER
     </q-header>
-
 
     <q-page-container>
       <router-view />
