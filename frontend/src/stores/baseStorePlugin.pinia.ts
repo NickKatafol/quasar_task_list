@@ -1,0 +1,117 @@
+import { ref } from 'vue';
+import { api } from 'boot/axios';
+import { Notify } from 'quasar';
+
+import type { PiniaPluginContext } from 'pinia';
+import type { AxiosResponse } from 'axios';
+
+
+export const BaseStorePlugin = (context: PiniaPluginContext) => {
+  // base state
+  const item = ref({}); // single item e.g. book in books
+  const collection = ref([{name: 'kola'}]); // array of items e.g. books
+  const loading = ref(false); // loading status of current store
+
+  // util
+  /**
+   * determines if the API has returned a successful result
+   * @param {Object} response to test
+   * @returns {Promise}
+   */
+  const handleApiResponse = <R>(response: AxiosResponse<R>)  => {
+    return new Promise((resolve, reject) => {
+      if (response.status) {
+        resolve(response);
+      } else {
+        reject(new Error('Api call failed'));
+      }
+    });
+  };
+
+
+  /**
+   * displays error notification
+   * @param {String} message to display
+   */
+  const handleApiError = (message: string) => {
+    Notify.create({
+      type: 'negative',
+      message: message,
+    });
+  };
+
+  /**
+   * displays success notification
+   * @param {String} message to display
+   */
+  const handleApiSuccess = (message: string) => {
+    console.warn(message);
+    Notify.create({
+      type: 'positive',
+      message: message,
+    });
+  };
+
+  // actions
+  /**
+   * calls GET function and assigns response to item value
+   * @param {String} url API endpoint
+   */
+  const getItem = <R>(url: string) => {
+    loading.value = true;
+
+    api
+      .get(url)
+      .then(async (response: AxiosResponse<R[]>) => {
+        await handleApiResponse(response);
+
+        item.value = response.data;
+
+        handleApiSuccess(`${context.store.$id} retrieved successfully`);
+      })
+      .catch(() => {
+        handleApiError(`error getting ${context.store.$id}`);
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  };
+
+  /**
+   * calls GET function and assigns response to collection value
+   * @param {String} url API endpoint
+   */
+  const getCollection = (url: string) => {
+    loading.value = true;
+
+    api
+      .get(url)
+      .then(async (response: AxiosResponse<object[]>) => {
+        await handleApiResponse(response);
+
+        // @ts-expect-error: Temporary workaround
+        collection.value = response.data;
+
+        console.log(response);
+
+        handleApiSuccess(`${context.store.$id}s retrieved successfully`);
+      })
+      .catch(() => {
+        handleApiError(`error getting ${context.store.$id}s`);
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  };
+
+  return {
+    // State
+    item,
+    collection,
+    loading,
+
+    // Actions
+    getItem,
+    getCollection,
+  };
+};
