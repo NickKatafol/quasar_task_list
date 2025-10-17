@@ -30,16 +30,18 @@ const dd = ref('')
 
 
     <q-btn label="BTN" @click="st.nameChange"></q-btn>
-<input type="file">
+    <input type="file">
     <q-btn class="q-mt-xl" color="white" text-color="blue" unelevated to="/" label="Go Home" no-caps />
 
-      <q-spinner-ios color="green" />
+    <q-spinner-ios color="green" />
 
 
-<div>failed ==== {{ $t("failed")  }}</div>
+    <div>failed ==== {{ $t("failed") }}</div>
 
+    <div class="my">
+      <div class="my_2">SCSS ==== {{ dd }}</div>
 
-<div class="my">SCSS ====</div>
+    </div>
 
 
   </q-page>
@@ -47,27 +49,39 @@ const dd = ref('')
 
 
 <style lang="scss">
-
 .my {
-  color: $color-red;
+  &_2 {
+    color: $red;
+    font-size: rem(20);
+
+  }
 }
 
 
 input[type="file"]::file-selector-button {
   visibility: hidden;
-  background-color: #4CAF50; /* Green background */
-  color: white; /* White text color */
-  padding: 10px 20px; /* Padding inside the button */
-  border: none; /* Remove default border */
-  border-radius: 5px; /* Rounded corners */
-  cursor: pointer; /* Change cursor on hover */
-  font-size: 16px; /* Font size */
-  transition: background-color 0.3s ease; /* Smooth transition on hover */
+  background-color: #4CAF50;
+  /* Green background */
+  color: white;
+  /* White text color */
+  padding: 10px 20px;
+  /* Padding inside the button */
+  border: none;
+  /* Remove default border */
+  border-radius: 5px;
+  /* Rounded corners */
+  cursor: pointer;
+  /* Change cursor on hover */
+  font-size: 16px;
+  /* Font size */
+  transition: background-color 0.3s ease;
+  /* Smooth transition on hover */
 }
 
 /* Style the button on hover */
 input[type="file"]::file-selector-button:hover {
-  background-color: #45a049; /* Darker green on hover */
+  background-color: #45a049;
+  /* Darker green on hover */
 }
 
 /* You can also style the entire input element if needed, 
@@ -79,7 +93,4 @@ input[type="file"] {
   border-radius: 3px;
 }
 */
-
-
-
 </style>

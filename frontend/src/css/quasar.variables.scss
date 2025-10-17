@@ -1,15 +1,27 @@
 
-$primary: #1976d2;
-$secondary: #26a69a;
-$accent: #9c27b0;
-
-$dark: #1d1d1d;
-$dark-page: #121212;
-
-$positive: #21ba45;
-$negative: #c10015;
-$info: #31ccec;
-$warning: #f2c037;
+@use "sass:math";
 
 
-$color-red: red;
+/* sizing */
+$generalFontSize_px: 16px;
+$generalFontSize_number: 16;
+
+@function rem($n) {
+  @return math.div($n, $generalFontSize_number) * 1rem;  
+}
+
+@function percent($aa, $bb) {
+  @return math.div($aa, $bb)*100%; 
+}
+
+
+$commonGap: rem(20);
+
+
+/* colors */
+$white: #ffffff;
+$red: red;
+$gray_medium: #333333;
+$grey_dark: #93989a;
+$fiolet: rgb(177, 114, 193);
+$green: hsla(160, 100%, 37%, 1);
