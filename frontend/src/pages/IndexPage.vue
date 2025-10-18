@@ -16,9 +16,14 @@ const taskStore = useTaskStore();
  * @param {enum} url API endpoint
  */
 await taskStore.getCollection(ETaskAPIs.getTaskCollection)
-  .then(isSuccess => {
+  .then(async isSuccess => {
     if (isSuccess)
-      console.log('getCollection ==============', isSuccess)
+      await taskStore.getItem(ETaskAPIs.getTask)
+        .then(() => {
+          console.log('getCollection ==============', isSuccess)
+        })
+
+
     else
       $q.notify({
         type: 'negative',
@@ -27,15 +32,19 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection)
   })
 
 
-  const activeTaskId = ref<ITaskCollectionItem['id']>(-1)
 
-  /**
-   * pick up the Task to show
-   * @param {event: Event} an event object
-   */
-  function onTaskListHolder({target}: any) {
 
-  }
+
+
+const activeTaskId = ref<ITaskCollectionItem['id']>(-1)
+
+/**
+ * pick up the Task to show
+ * @param {event: Event} an event object
+ */
+function onTaskListHolder({ target }: any) {
+
+}
 
 
 
@@ -51,11 +60,10 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection)
 
       <div @click="onTaskListHolder" v-if="taskStore.collection.length">
         <ListItem v-for="(task, ind) of taskStore.collection" 
-        :key="ind" 
-        class="mt-2" 
-        :item-data="task" 
-        :data-id="task.id"
-        />
+        :key="ind" class="mt-2" 
+        :item-data="task"
+          :data-id="task.id" 
+          />
       </div>
       <!-- <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" /> -->
     </section>
@@ -64,11 +72,7 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection)
   </q-page>
 </template>
 
+
 <style lang="scss">
-.my {
-  &_2 {
-    color: $red;
-    font-size: rem(20);
-  }
-}
+
 </style>

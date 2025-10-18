@@ -5,22 +5,23 @@ import { Notify } from 'quasar';
 import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
 import { ETaskAPIs } from "../types/TaskAPIs";
-
+import type { ITaskItem, ITaskCollectionItem } from "../types/TaskTypes";
 
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
-  const item = ref({}); // single item e.g. book in books
-  const collection = ref([]); // array of items e.g. books
+  const items = ref<ITaskItem[]>([]); // single item e.g. book in books
+  const collection = ref<ITaskCollectionItem[]>([]); // array of items e.g. books
   const loading = ref(false); // loading status of current store
 
+  
   // util
   /**
    * determines if the API has returned a successful result
    * @param {Object} response to test
    * @returns {Promise}
    */
-  const handleApiResponse = <R>(response: AxiosResponse<R>)  => {
+  const handleApiResponse = <R>(response: AxiosResponse<R>) => {
     return new Promise((resolve, reject) => {
       if (response.status) {
         resolve(response);
@@ -54,53 +55,63 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     });
   };
 
+
+
   // actions
   /**
    * calls GET function and assigns response to item value
-   * @param {String} url API endpoint
+   * @param {enum} url API endpoint
    */
-  const getItem = <R>(url: string) => {
-    loading.value = true;
+  const getItem = async (url: ETaskAPIs) => {
+    // loading.value = true;
 
-    api
+    return await api
       .get(url)
-      .then(async (response: AxiosResponse<R[]>) => {
+      .then(async (response: AxiosResponse<ITaskItem>) => {
         await handleApiResponse(response);
 
-        item.value = response.data;
+        items.value.push(response.data);
 
         handleApiSuccess(`${context.store.$id} retrieved successfully`);
+        return true;
       })
       .catch(() => {
         handleApiError(`error getting ${context.store.$id}`);
+        return false;
       })
-      .finally(() => {
-        loading.value = false;
+      // @ts-expect-error: Temporary workaround
+      .finally((isSuccess: boolean) => {
+        // loading.value = false;
+        return isSuccess;
       });
   };
 
 
   /**
    * calls GET function and assigns response to item value
-   * @param {String} url API endpoint
+   * @param {enum} url API endpoint
    */
-  const postItem = <R>(url: string) => {
-    loading.value = true;
+  const postItem = async (url: ETaskAPIs) => {
+    // loading.value = true;
 
-    api
+    return await api
       .get(url)
-      .then(async (response: AxiosResponse<R[]>) => {
+      .then(async (response: AxiosResponse<ITaskItem>) => {
         await handleApiResponse(response);
 
-        item.value = response.data;
+        items.value.push(response.data);
 
         handleApiSuccess(`${context.store.$id} retrieved successfully`);
+        return true;
       })
       .catch(() => {
         handleApiError(`error getting ${context.store.$id}`);
+        return false;
       })
-      .finally(() => {
-        loading.value = false;
+      // @ts-expect-error: Temporary workaround
+      .finally((isSuccess: boolean) => {
+        // loading.value = false;
+        return isSuccess;
       });
   };
 
@@ -115,7 +126,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
     return await api
       .get(url)
-      .then(async(response: AxiosResponse<object[]>) => {
+      .then(async (response: AxiosResponse<object[]>) => {
         await handleApiResponse(response);
 
         // @ts-expect-error: Temporary workaround
@@ -139,7 +150,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
   return {
     // State
-    item,
+    items,
     collection,
     // loading,
 
