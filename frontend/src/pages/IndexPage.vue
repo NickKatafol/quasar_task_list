@@ -40,6 +40,10 @@ function onTaskListHolder({ target }: any) {
 };
 
 
+/**
+ * get an autofocus into the search input
+ */
+onMounted(() => document.getElementById('search_input')?.focus())
 
 
 
@@ -50,9 +54,12 @@ function onTaskListHolder({ target }: any) {
     <section class="border-r border-[#93989a] w-full md:w-[28%] p-2">
       <header>{{ $t("task_list") }}</header>
 
-      <input type="text" class="border border-gray-400 p-1 mb-2 focus:outline-none w-full" />
+      <!-- <input type="text" class="border border-gray-400 p-1 mb-2 focus:outline-none w-full" /> -->
 
-      <InputForm />
+      <InputForm class="mt-2" :id="'search_input'"/>
+
+
+
 
       <div @click="onTaskListHolder" v-if="taskStore.collection.length" :class="{ 'show': runCascadeAppearance }">
         <ListItem v-for="(task, ind) of taskStore.collection" :key="ind" :isItemActive="task.id === activeTaskId"
@@ -73,9 +80,11 @@ function onTaskListHolder({ target }: any) {
 
 @function trns($how, $properties...) {
   $result: '';
+
   @each $property in $properties {
     $result: $result + $property + ' ' + $how + ', ';
   }
+
   @return #{$result};
 }
 
@@ -96,6 +105,6 @@ $appear: $OutCubic 0.5s;
 .list-item {
   opacity: 0;
   transform: translateY(-30px);
-  margin-top: 0.5rem;  
+  margin-top: 0.5rem;
 }
 </style>
