@@ -1,13 +1,85 @@
-
 <script setup lang="ts">
+import type { ITaskCollectionItem } from "../types/TaskTypes";
+
+const { itemData } = defineProps<{
+  itemData: ITaskCollectionItem
+}>()
 
 
 
 </script>
 
 <template>
-  <div class="">
-  ITEM
+  <div class="list-wrapper">
+    <div class="section-top">
+      <div class="description">
+        <div class="description__title">{{ itemData.name }}</div>
+        <div class="description__subtitle">{{ itemData.subHeading }}</div>
+      </div>
+      <div class="arrow">
+        <div class="arrow__right"></div>
+      </div>
+    </div>
+
+    <div class="section-battom">
+    </div>
   </div>
 </template>
 
+<style scoped lang="scss">
+/**
+ * SCSS & BEM implementation
+ * as the skills demonstration along with the implementating tailwind css as well.
+ */
+.list-wrapper {
+  transition: all ease 0.5s;
+
+  .section-top {
+    display: flex;
+    align-items: center;
+    background: #daf5ff;
+    padding: rem(8) rem(16);
+
+    .description {
+      flex: 1;
+      margin-right: rem(20);
+
+      &__title {
+        font-weight: 700;
+      }
+
+      &__subtitle {
+        font-size: 0.7rem;
+        opacity: 0.8;
+      }
+    }
+
+    .arrow {
+      max-width: rem(14);
+      height: rem(14);
+      margin-right: rem(20);
+
+      &__right {
+        width: rem(14);
+        height: rem(14);
+        border-left: $gray_medium rem(3) solid;
+        border-bottom: $gray_medium rem(3) solid;
+        transform: rotate(-135deg);
+      }
+    }
+  }
+
+  .section-battom {
+    width: calc(100% - 2rem);
+    height: rem(8);
+    border-bottom: $gray_light 1px solid;
+    margin: 0 auto;
+  }
+}
+
+.list-wrapper:hover {
+  cursor: pointer;
+  background: $gray_extralight;
+
+}
+</style>

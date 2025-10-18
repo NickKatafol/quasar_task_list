@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ITaskItem, ITaskCollectionItem } from "../types/TaskTypes";
-import { ETaskAPIs } from "../types/TaskAPIs";
+import { ETaskAPIs } from "../types/TaskAPIs";  //An Enum need to be imported as a variable.
 import { storeToRefs } from "pinia";
 import { useTaskStore } from "src/stores/taskStore";
 import { ref } from "vue";
@@ -10,9 +10,8 @@ import { useQuasar } from 'quasar'
 const $q = useQuasar();
 const taskStore = useTaskStore();
 
-
 /**
- * fetching the Collection_data
+ * initial fetching the Collection_data
  * then a fetching the first Task_data
  * @param {enum} url API endpoint
  */
@@ -28,6 +27,16 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection)
   })
 
 
+  const activeTaskId = ref<ITaskCollectionItem['id']>(-1)
+
+  /**
+   * pick up the Task to show
+   * @param {event: Event} an event object
+   */
+  function onTaskListHolder({target}: any) {
+
+  }
+
 
 
 
@@ -35,20 +44,23 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection)
 
 <template>
   <q-page class="flex md:flex-row flex-col">
-    <div class="border-r border-[#93989a] w-full md:w-[28%]">
+    <section class="border-r border-[#93989a] w-full md:w-[28%] p-2">
       <header>{{ $t("task_list") }}</header>
 
-      <input type="text" class="border border-gray-400 p-1 focus:outline-none w-full" />
+      <input type="text" class="border border-gray-400 p-1 mb-2 focus:outline-none w-full" />
 
-      <section class="">
-        <div v-if="taskStore.collection.length">
-          <ListItem v-for="(task, ind) of taskStore.collection" :key="ind" class="" :item-data="task" />
-        </div>
-        <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
-      </section>
-    </div>
+      <div @click="onTaskListHolder" v-if="taskStore.collection.length">
+        <ListItem v-for="(task, ind) of taskStore.collection" 
+        :key="ind" 
+        class="mt-2" 
+        :item-data="task" 
+        :data-id="task.id"
+        />
+      </div>
+      <!-- <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" /> -->
+    </section>
 
-    <div class="grow">dddd</div>
+    <section class="grow">dddd</section>
   </q-page>
 </template>
 
