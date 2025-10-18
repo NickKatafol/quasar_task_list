@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ITaskCollectionItem } from "../types/TaskTypes";
 
-const { itemData } = defineProps<{
+const { itemData, isItemActive } = defineProps<{
   itemData: ITaskCollectionItem
   isItemActive: boolean
 }>()
