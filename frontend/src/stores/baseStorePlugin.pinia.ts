@@ -4,6 +4,8 @@ import { Notify } from 'quasar';
 
 import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
+import { ETaskAPIs } from "../types/TaskAPIs";
+
 
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
@@ -106,9 +108,9 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
   /**
    * calls GET function and assigns response to collection value
-   * @param {String} url API endpoint
+   * @param {enum} url API endpoint
    */
-  const getCollection = async (url: string) => {
+  const getCollection = async (url: ETaskAPIs) => {
     // loading.value = true;
 
     return await api

@@ -10,6 +10,12 @@ import { useQuasar } from 'quasar'
 const $q = useQuasar();
 const taskStore = useTaskStore();
 
+
+/**
+ * fetching the Collection_data
+ * then a fetching the first Task_data
+ * @param {enum} url API endpoint
+ */
 await taskStore.getCollection(ETaskAPIs.getTaskCollection)
   .then(isSuccess => {
     if (isSuccess)
