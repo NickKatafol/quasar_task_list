@@ -14,7 +14,7 @@ const { itemData, isItemActive } = defineProps<{
   <div class="list-wrapper">
     <div :data-id="itemData.id" :class="{'active-item': isItemActive}" class="section-top">
       <div class="description">
-        <div class="description__title" :data-id="itemData.id">{{ itemData.name }}</div>
+        <div :class="{'active-title': isItemActive}" class="description__title" :data-id="itemData.id">{{ itemData.name }}</div>
         <div class="description__subtitle">{{ itemData.subHeading }}</div>
       </div>
       <div class="arrow">
@@ -88,5 +88,9 @@ const { itemData, isItemActive } = defineProps<{
 
 .active-item {
   background: #daf5ff;
+}
+
+.active-title {
+  color: $blue_dark;
 }
 </style>
