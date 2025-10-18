@@ -14,7 +14,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   const collection = ref<ITaskCollectionItem[]>([]); // array of items e.g. books
   const loading = ref(false); // loading status of current store
 
-  
+
   // util
   /**
    * determines if the API has returned a successful result
@@ -62,28 +62,34 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * calls GET function and assigns response to item value
    * @param {enum} url API endpoint
    */
-  const getItem = async (url: ETaskAPIs) => {
-    // loading.value = true;
+  const getItem = async (url: ETaskAPIs, id: ITaskItem['id']): Promise<boolean> => {
+    //preventing an innesesary fetch while the item is downloaded already
+    const isItemPersist = items.value.find(item => item.id === id)
 
-    return await api
-      .get(url)
-      .then(async (response: AxiosResponse<ITaskItem>) => {
-        await handleApiResponse(response);
+    if (!isItemPersist) {
+      const fullURL = url.replace(/:[^\/]+/, String(id))
 
-        items.value.push(response.data);
+      return await api
+        .get(fullURL)
+        .then(async (response: AxiosResponse<ITaskItem>) => {
+          await handleApiResponse(response);
 
-        handleApiSuccess(`${context.store.$id} retrieved successfully`);
-        return true;
-      })
-      .catch(() => {
-        handleApiError(`error getting ${context.store.$id}`);
-        return false;
-      })
-      // @ts-expect-error: Temporary workaround
-      .finally((isSuccess: boolean) => {
-        // loading.value = false;
-        return isSuccess;
-      });
+          items.value.push(response.data);
+
+          handleApiSuccess(`${context.store.$id} retrieved successfully`);
+          return true;
+        })
+        .catch(() => {
+          handleApiError(`error getting ${context.store.$id}`);
+          return false;
+        })
+        // @ts-expect-error: Temporary workaround
+        .finally((isSuccess: boolean) => {
+          return isSuccess;
+        });
+    }
+
+    return Promise.resolve(true)
   };
 
 
@@ -91,7 +97,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * calls GET function and assigns response to item value
    * @param {enum} url API endpoint
    */
-  const postItem = async (url: ETaskAPIs) => {
+  const postItem = async (url: ETaskAPIs): Promise<boolean> => {
     // loading.value = true;
 
     return await api
@@ -116,36 +122,35 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   };
 
 
-
   /**
    * calls GET function and assigns response to collection value
    * @param {enum} url API endpoint
    */
-  const getCollection = async (url: ETaskAPIs) => {
-    // loading.value = true;
+  const getCollection = async (url: ETaskAPIs): Promise<boolean> => {
+    if (!collection.value.length)
+      return await api
+        .get(url)
+        .then(async (response: AxiosResponse<object[]>) => {
+          await handleApiResponse(response);
 
-    return await api
-      .get(url)
-      .then(async (response: AxiosResponse<object[]>) => {
-        await handleApiResponse(response);
+          // @ts-expect-error: Temporary workaround
+          collection.value = response.data.data;
 
+          console.log(response);
+
+          handleApiSuccess(`${context.store.$id}s retrieved successfully`);
+          return true;
+        })
+        .catch(() => {
+          handleApiError(`error getting ${context.store.$id}s`);
+          return false;
+        })
         // @ts-expect-error: Temporary workaround
-        collection.value = response.data.data;
+        .finally((isSuccess: boolean) => {
+          return isSuccess;
+        });
 
-        console.log(response);
-
-        handleApiSuccess(`${context.store.$id}s retrieved successfully`);
-        return true;
-      })
-      .catch(() => {
-        handleApiError(`error getting ${context.store.$id}s`);
-        return false;
-      })
-      // @ts-expect-error: Temporary workaround
-      .finally((isSuccess: boolean) => {
-        // loading.value = false;
-        return isSuccess;
-      });
+    return Promise.resolve(true);
   };
 
   return {

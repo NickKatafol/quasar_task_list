@@ -11,9 +11,9 @@ const { itemData } = defineProps<{
 
 <template>
   <div class="list-wrapper">
-    <div class="section-top">
+    <div :data-id="itemData.id" class="section-top">
       <div class="description">
-        <div class="description__title">{{ itemData.name }}</div>
+        <div class="description__title" :data-id="itemData.id">{{ itemData.name }}</div>
         <div class="description__subtitle">{{ itemData.subHeading }}</div>
       </div>
       <div class="arrow">
@@ -43,14 +43,17 @@ const { itemData } = defineProps<{
     .description {
       flex: 1;
       margin-right: rem(20);
+      pointer-events: none;
 
       &__title {
         font-weight: 700;
+        pointer-events: none;
       }
 
       &__subtitle {
         font-size: 0.7rem;
         opacity: 0.8;
+        pointer-events: none;
       }
     }
 
@@ -58,6 +61,7 @@ const { itemData } = defineProps<{
       max-width: rem(14);
       height: rem(14);
       margin-right: rem(20);
+      pointer-events: none;
 
       &__right {
         width: rem(14);
@@ -65,6 +69,7 @@ const { itemData } = defineProps<{
         border-left: $gray_medium rem(3) solid;
         border-bottom: $gray_medium rem(3) solid;
         transform: rotate(-135deg);
+        pointer-events: none;
       }
     }
 
@@ -79,6 +84,7 @@ const { itemData } = defineProps<{
     height: rem(8);
     border-bottom: $gray_light 1px solid;
     margin: 0 auto;
+    
   }
 }
 </style>

@@ -1,49 +1,44 @@
 <script setup lang="ts">
 import type { ITaskItem, ITaskCollectionItem } from "../types/TaskTypes";
-import { ETaskAPIs } from "../types/TaskAPIs";  //An Enum need to be imported as a variable.
+import { ETaskAPIs } from "../types/TaskAPIs"; //An Enum need to be imported as a variable.
 import { storeToRefs } from "pinia";
 import { useTaskStore } from "src/stores/taskStore";
-import { ref } from "vue";
-import ListItem from '../components/ListItem.vue'
-import { useQuasar } from 'quasar'
+import { ref, watch } from "vue";
+import ListItem from "../components/ListItem.vue";
+import { useQuasar } from "quasar";
 
 const $q = useQuasar();
 const taskStore = useTaskStore();
+const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
 
 /**
  * initial fetching the Collection_data
  * then a fetching the first Task_data
  * @param {enum} url API endpoint
  */
-await taskStore.getCollection(ETaskAPIs.getTaskCollection)
-  .then(async isSuccess => {
-    if (isSuccess)
-      await taskStore.getItem(ETaskAPIs.getTask)
-        .then(() => {
-          console.log('getCollection ==============', isSuccess)
-        })
+await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
+  if (isSuccess)
+    activeTaskId.value = taskStore.collection[0]?.id || -1;
+});
 
-
-    else
-      $q.notify({
-        type: 'negative',
-        message: 'The server is temporarily unavailable'
-      });
-  })
-
-
-
-
-
-
-const activeTaskId = ref<ITaskCollectionItem['id']>(-1)
 
 /**
- * pick up the Task to show
+ * fetch the Task pointed
+ */
+watch(activeTaskId, async (newVal) => {
+  await taskStore.getItem(ETaskAPIs.getTask, newVal)
+},
+{
+  immediate: true
+});
+
+
+/**
+ * point up a Task to fetch and show up
  * @param {event: Event} an event object
  */
 function onTaskListHolder({ target }: any) {
-
+  activeTaskId.value = +target.dataset?.id || -1;
 }
 
 
@@ -59,20 +54,16 @@ function onTaskListHolder({ target }: any) {
       <input type="text" class="border border-gray-400 p-1 mb-2 focus:outline-none w-full" />
 
       <div @click="onTaskListHolder" v-if="taskStore.collection.length">
-        <ListItem v-for="(task, ind) of taskStore.collection" 
-        :key="ind" class="mt-2" 
-        :item-data="task"
-          :data-id="task.id" 
-          />
+        <ListItem v-for="(task, ind) of taskStore.collection" :key="ind" class="mt-2" :item-data="task" />
       </div>
       <!-- <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" /> -->
     </section>
 
-    <section class="grow">dddd</section>
+    <section class="grow">
+      <div>activeTaskId = {{ activeTaskId }}</div>
+      <div>items == {{ taskStore.items }}</div>
+    </section>
   </q-page>
 </template>
 
-
-<style lang="scss">
-
-</style>
+<style lang="scss"></style>
