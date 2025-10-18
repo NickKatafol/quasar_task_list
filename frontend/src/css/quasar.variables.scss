@@ -1,7 +1,6 @@
 
 @use "sass:math";
 
-
 /* sizing */
 $generalFontSize_px: 16px;
 $generalFontSize_number: 16;
@@ -9,11 +8,6 @@ $generalFontSize_number: 16;
 @function rem($n) {
   @return math.div($n, $generalFontSize_number) * 1rem;  
 }
-
-@function percent($aa, $bb) {
-  @return math.div($aa, $bb)*100%; 
-}
-
 
 $commonGap: rem(20);
 

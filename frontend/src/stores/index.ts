@@ -1,13 +1,16 @@
 import { defineStore } from '#q-app/wrappers';
 import { createPinia } from 'pinia';
 import { BaseStorePlugin } from './baseStorePlugin.pinia';
-import type {ITaskItem, ITaskCollection} from '../types/API_types'
+import type {ITaskItem, ITaskCollectionItem} from '../types/TaskTypes'
 
 declare module 'pinia' {
   export interface PiniaCustomProperties {
     item: ITaskItem
-    collection: ITaskCollection
+    collection: ITaskCollectionItem[]
     loading: boolean
+    getItem: (url: string) => Promise<boolean>
+    getCollection: (url: string) => Promise<boolean>
+    postItem: (url: string) => Promise<boolean>
   }
 }
 

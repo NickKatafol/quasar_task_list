@@ -9,7 +9,7 @@ import type { AxiosResponse } from 'axios';
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
   const item = ref({}); // single item e.g. book in books
-  const collection = ref([{name: 'kola'}]); // array of items e.g. books
+  const collection = ref([]); // array of items e.g. books
   const loading = ref(false); // loading status of current store
 
   // util
@@ -77,30 +77,61 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       });
   };
 
+
   /**
-   * calls GET function and assigns response to collection value
+   * calls GET function and assigns response to item value
    * @param {String} url API endpoint
    */
-  const getCollection = (url: string) => {
+  const postItem = <R>(url: string) => {
     loading.value = true;
 
     api
       .get(url)
-      .then(async (response: AxiosResponse<object[]>) => {
+      .then(async (response: AxiosResponse<R[]>) => {
+        await handleApiResponse(response);
+
+        item.value = response.data;
+
+        handleApiSuccess(`${context.store.$id} retrieved successfully`);
+      })
+      .catch(() => {
+        handleApiError(`error getting ${context.store.$id}`);
+      })
+      .finally(() => {
+        loading.value = false;
+      });
+  };
+
+
+
+  /**
+   * calls GET function and assigns response to collection value
+   * @param {String} url API endpoint
+   */
+  const getCollection = async (url: string) => {
+    loading.value = true;
+
+    return await api
+      .get(url)
+      .then(async(response: AxiosResponse<object[]>) => {
         await handleApiResponse(response);
 
         // @ts-expect-error: Temporary workaround
-        collection.value = response.data;
+        collection.value = response.data.data;
 
         console.log(response);
 
         handleApiSuccess(`${context.store.$id}s retrieved successfully`);
+        return true;
       })
       .catch(() => {
         handleApiError(`error getting ${context.store.$id}s`);
+        return false;
       })
-      .finally(() => {
+      // @ts-expect-error: Temporary workaround
+      .finally((isSuccess: boolean) => {
         loading.value = false;
+        return isSuccess;
       });
   };
 
@@ -113,5 +144,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     // Actions
     getItem,
     getCollection,
+    postItem
   };
 };

@@ -1,4 +1,4 @@
-export interface ITaskCollection {
+export interface ITaskCollectionItem {
   id: number
   name: string
   subHeading: string
