@@ -12,8 +12,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
   const items = ref<ITaskItem[]>([]); // single item e.g. book in books
   const collection = ref<ITaskCollectionItem[]>([]); // array of items e.g. books
-  const loading = ref(false); // loading status of current store
-
 
   // util
   /**
@@ -55,8 +53,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     });
   };
 
-
-
   // actions
   /**
    * calls GET function and assigns response to item value
@@ -67,40 +63,36 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     //Preventing an innesesary fetch while the item is downloaded already
     let isItemPersist = items.value.some(item => item.id === id)
 
-    if (!isItemPersist) {
-      const fullURL = url.replace(/:[^\/]+/, String(id))
+    if (isItemPersist)
+      return Promise.resolve(true)
 
-      return await api
-        .get(fullURL)
-        .then(async (response: AxiosResponse<ITaskItem[]>) => {
-          await handleApiResponse(response);
+    const fullURL = url.replace(/:[^\/]+/, String(id))
 
-          items.value.push(response.data.data[0]);
+    return await api
+      .get(fullURL)
+      .then(async (response: AxiosResponse<ITaskItem[]>) => {
+        await handleApiResponse(response);
 
-          handleApiSuccess(`${context.store.$id} retrieved successfully`);
-          return true;
-        })
-        .catch(() => {
-          handleApiError(`error getting ${context.store.$id}`);
-          return false;
-        })
-        // @ts-expect-error: Temporary workaround
-        .finally((isSuccess: boolean) => {
-          return isSuccess;
-        });
-    }
+        items.value.push(response.data.data[0]);
 
-    return Promise.resolve(true)
+        handleApiSuccess(`${context.store.$id} retrieved successfully`);
+        return true;
+      })
+      .catch(() => {
+        handleApiError(`error getting ${context.store.$id}`);
+        return false;
+      })
+      // @ts-expect-error: Temporary workaround
+      .finally((isSuccess: boolean) => {
+        return isSuccess;
+      });
   };
-
 
   /**
    * calls GET function and assigns response to item value
    * @param {enum} url API endpoint
    */
   const postItem = async (url: ETaskAPIs): Promise<boolean> => {
-    // loading.value = true;
-
     return await api
       .get(url)
       .then(async (response: AxiosResponse<ITaskItem>) => {
@@ -122,41 +114,38 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       });
   };
 
-
   /**
    * calls GET function and assigns response to collection value
    * @param {enum} url API endpoint
    */
   const getCollection = async (url: ETaskAPIs): Promise<boolean> => {
-    if (!collection.value.length)
-      return await api
-        .get(url)
-        .then(async (response: AxiosResponse<ITaskCollectionItem[]>) => {
-          await handleApiResponse(response);
+    if (collection.value.length)
+      return Promise.resolve(true);
+    return await api
+      .get(url)
+      .then(async (response: AxiosResponse<ITaskCollectionItem[]>) => {
+        await handleApiResponse(response);
 
-          // @ts-expect-error: Temporary workaround
-          collection.value = response.data.data;
-
-          handleApiSuccess(`${context.store.$id}s retrieved successfully`);
-          return true;
-        })
-        .catch(() => {
-          handleApiError(`error getting ${context.store.$id}s`);
-          return false;
-        })
         // @ts-expect-error: Temporary workaround
-        .finally((isSuccess: boolean) => {
-          return isSuccess;
-        });
+        collection.value = response.data.data;
 
-    return Promise.resolve(true);
+        handleApiSuccess(`${context.store.$id}s retrieved successfully`);
+        return true;
+      })
+      .catch(() => {
+        handleApiError(`error getting ${context.store.$id}s`);
+        return false;
+      })
+      // @ts-expect-error: Temporary workaround
+      .finally((isSuccess: boolean) => {
+        return isSuccess;
+      });
   };
 
   return {
     // State
     items,
     collection,
-    // loading,
 
     // Actions
     getItem,

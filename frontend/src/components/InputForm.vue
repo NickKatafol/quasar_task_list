@@ -1,16 +1,21 @@
 <script setup lang="ts">
-const { isItemActive } = defineProps<{
-  isItemActive: boolean
-}>()
+// const { isItemActive } = defineProps<{
+//   isItemActive: boolean
+// }>()
+
+
+
+
+
+
+
 
 
 
 </script>
 
 <template>
-  <div class="list-wrapper">
-  </div>
+  <div class="input-form-wrapper">INPUT</div>
 </template>
 
-<style scoped lang="scss">
-</style>
+<style scoped lang="scss"></style>
