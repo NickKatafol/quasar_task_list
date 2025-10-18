@@ -39,6 +39,8 @@ watch(activeTaskId, async (newVal) => {
  */
 function onTaskListHolder({ target }: any) {
   activeTaskId.value = +target.dataset?.id || -1;
+
+  console.log('activeTaskId.value ======', activeTaskId.value)
 }
 
 
@@ -54,7 +56,7 @@ function onTaskListHolder({ target }: any) {
       <input type="text" class="border border-gray-400 p-1 mb-2 focus:outline-none w-full" />
 
       <div @click="onTaskListHolder" v-if="taskStore.collection.length">
-        <ListItem v-for="(task, ind) of taskStore.collection" :key="ind" class="mt-2" :item-data="task" />
+        <ListItem v-for="(task, ind) of taskStore.collection" :key="ind" :isItemActive="task.id === activeTaskId" v-memo="[task.id, task.id === activeTaskId]"  class="mt-2" :item-data="task" />
       </div>
       <!-- <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" /> -->
     </section>

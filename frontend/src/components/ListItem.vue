@@ -3,6 +3,7 @@ import type { ITaskCollectionItem } from "../types/TaskTypes";
 
 const { itemData } = defineProps<{
   itemData: ITaskCollectionItem
+  isItemActive: boolean
 }>()
 
 
@@ -11,7 +12,7 @@ const { itemData } = defineProps<{
 
 <template>
   <div class="list-wrapper">
-    <div :data-id="itemData.id" class="section-top">
+    <div :data-id="itemData.id" :class="{'active-item': isItemActive}" class="section-top">
       <div class="description">
         <div class="description__title" :data-id="itemData.id">{{ itemData.name }}</div>
         <div class="description__subtitle">{{ itemData.subHeading }}</div>
@@ -32,11 +33,9 @@ const { itemData } = defineProps<{
  * as the skills demonstration along with the implementating tailwind css as well.
  */
 .list-wrapper {
-
   .section-top {
     display: flex;
     align-items: center;
-    background: #daf5ff;
     padding: rem(8) rem(16);
     transition: all ease 0.5s;
 
@@ -83,8 +82,11 @@ const { itemData } = defineProps<{
     width: calc(100% - 2rem);
     height: rem(8);
     border-bottom: $gray_light 1px solid;
-    margin: 0 auto;
-    
+    margin: 0 auto;    
   }
+}
+
+.active-item {
+  background: #daf5ff;
 }
 </style>

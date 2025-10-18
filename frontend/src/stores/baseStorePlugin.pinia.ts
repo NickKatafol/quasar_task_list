@@ -64,17 +64,19 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    */
   const getItem = async (url: ETaskAPIs, id: ITaskItem['id']): Promise<boolean> => {
     //preventing an innesesary fetch while the item is downloaded already
-    const isItemPersist = items.value.find(item => item.id === id)
+    let isItemPersist = items.value.some(item => item.id === id)
 
     if (!isItemPersist) {
       const fullURL = url.replace(/:[^\/]+/, String(id))
 
       return await api
         .get(fullURL)
-        .then(async (response: AxiosResponse<ITaskItem>) => {
+        .then(async (response: AxiosResponse<ITaskItem[]>) => {
           await handleApiResponse(response);
 
-          items.value.push(response.data);
+          items.value.push(response.data.data[0]);
+
+          console.log('response.data ===', response.data)
 
           handleApiSuccess(`${context.store.$id} retrieved successfully`);
           return true;
@@ -130,7 +132,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     if (!collection.value.length)
       return await api
         .get(url)
-        .then(async (response: AxiosResponse<object[]>) => {
+        .then(async (response: AxiosResponse<ITaskCollectionItem[]>) => {
           await handleApiResponse(response);
 
           // @ts-expect-error: Temporary workaround

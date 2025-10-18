@@ -26,7 +26,7 @@ server.get('/tasks/:id', function (request, response) {
 	let task = TASK_ITEMS.filter(item => item.id.toString() === request.params.id);
 	let data = {
 		status: true,
-		data: task
+		data: task				//wrong. It's item[], NOT the single item.
 	};
 
 	setTimeout(() => {
