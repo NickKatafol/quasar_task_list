@@ -63,7 +63,8 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {enum} url API endpoint
    */
   const getItem = async (url: ETaskAPIs, id: ITaskItem['id']): Promise<boolean> => {
-    //preventing an innesesary fetch while the item is downloaded already
+
+    //Preventing an innesesary fetch while the item is downloaded already
     let isItemPersist = items.value.some(item => item.id === id)
 
     if (!isItemPersist) {
@@ -75,8 +76,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
           await handleApiResponse(response);
 
           items.value.push(response.data.data[0]);
-
-          console.log('response.data ===', response.data)
 
           handleApiSuccess(`${context.store.$id} retrieved successfully`);
           return true;
@@ -137,8 +136,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
           // @ts-expect-error: Temporary workaround
           collection.value = response.data.data;
-
-          console.log(response);
 
           handleApiSuccess(`${context.store.$id}s retrieved successfully`);
           return true;
