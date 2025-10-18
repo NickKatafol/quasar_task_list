@@ -32,13 +32,13 @@ const { itemData } = defineProps<{
  * as the skills demonstration along with the implementating tailwind css as well.
  */
 .list-wrapper {
-  transition: all ease 0.5s;
 
   .section-top {
     display: flex;
     align-items: center;
     background: #daf5ff;
     padding: rem(8) rem(16);
+    transition: all ease 0.5s;
 
     .description {
       flex: 1;
@@ -67,6 +67,11 @@ const { itemData } = defineProps<{
         transform: rotate(-135deg);
       }
     }
+
+    &:hover {
+      cursor: pointer;
+      background: $gray_extralight;
+    }
   }
 
   .section-battom {
@@ -75,11 +80,5 @@ const { itemData } = defineProps<{
     border-bottom: $gray_light 1px solid;
     margin: 0 auto;
   }
-}
-
-.list-wrapper:hover {
-  cursor: pointer;
-  background: $gray_extralight;
-
 }
 </style>
