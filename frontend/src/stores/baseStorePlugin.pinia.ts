@@ -109,7 +109,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {String} url API endpoint
    */
   const getCollection = async (url: string) => {
-    loading.value = true;
+    // loading.value = true;
 
     return await api
       .get(url)
@@ -130,7 +130,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       })
       // @ts-expect-error: Temporary workaround
       .finally((isSuccess: boolean) => {
-        loading.value = false;
+        // loading.value = false;
         return isSuccess;
       });
   };
@@ -139,7 +139,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     // State
     item,
     collection,
-    loading,
+    // loading,
 
     // Actions
     getItem,

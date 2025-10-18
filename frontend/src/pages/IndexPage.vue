@@ -10,7 +10,7 @@ import { useQuasar } from 'quasar'
 const $q = useQuasar();
 const taskStore = useTaskStore();
 
-await taskStore.getCollection("/tasks")
+await taskStore.getCollection(ETaskAPIs.getTaskCollection)
   .then(isSuccess => {
     if (isSuccess)
       console.log('getCollection ==============', isSuccess)
