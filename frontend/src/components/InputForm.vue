@@ -54,7 +54,6 @@ const { id } = defineProps<{
   background: url(../assets/search.jpeg);
   background-size: contain;
   margin-right: rem(8);
-  cursor: pointer;
 
   &:hover {
     opacity: 0.7;

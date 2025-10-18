@@ -3,47 +3,60 @@ import type { ITaskItem, ITaskCollectionItem } from "../types/TaskTypes";
 import { ETaskAPIs } from "../types/TaskAPIs"; //An Enum need to be imported as a variable.
 import { storeToRefs } from "pinia";
 import { useTaskStore } from "src/stores/taskStore";
-import { onMounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import ListItem from "../components/ListItem.vue";
 import InputForm from "../components/InputForm.vue";
 import { useQuasar } from "quasar";
+import debounce from "src/utils/debounce";
 
-const $q = useQuasar();
+// const $q = useQuasar();
 const taskStore = useTaskStore();
 const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
-const runCascadeAppearance = ref(false)
+const runCascadeAppearance = ref(false);
+
+const collectionList = computed<ITaskCollectionItem[]>(() => {
+
+  return taskStore.collection
+})
 
 /**
  * initial fetching the Collection_data
- * then a fetching the first Task_data
+ * then a triggering to fetch the first Task_data and run the cascad of the card appearances.
  * @param {enum} url API endpoint
  */
 await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
   if (isSuccess) {
     activeTaskId.value = taskStore.collection[0]?.id || -1;
-    setTimeout(() => runCascadeAppearance.value = true, 300);
+    setTimeout(() => (runCascadeAppearance.value = true), 300);
   }
 });
 
 /**
- * fetch the Task pointed
+ * fetch the task pointed
  */
-watch(activeTaskId, async (newVal) => await taskStore.getItem(ETaskAPIs.getTask, newVal), { immediate: true });
-
+watch(
+  activeTaskId,
+  async (newVal) => await taskStore.getItem(ETaskAPIs.getTask, newVal),
+  { immediate: true }
+);
 
 /**
- * point up a Task to fetch and show it up
+ * point up a task to fetch and show it up
  * @param {event: Event} an event object
  */
-function onTaskListHolder({ target }: any) {
-  activeTaskId.value = +target.dataset?.id || -1;
-};
-
+function onTaskListHolder(ev: Event) {
+  const targetElement = event?.target as HTMLElement;
+  activeTaskId.value = Number(targetElement.dataset.id);
+  // activeTaskId.value = +ev?.target?.dataset?.id || -1;           //<<<<<<<<<<<<<
+}
 
 /**
- * get an autofocus into the search input
+ * set an Autofocus into the search input
  */
-onMounted(() => document.getElementById('search_input')?.focus())
+onMounted(() => {
+  document.getElementById("search_input")?.focus();
+});
+
 
 
 
@@ -52,23 +65,17 @@ onMounted(() => document.getElementById('search_input')?.focus())
 <template>
   <q-page class="flex md:flex-row flex-col">
     <section class="border-r border-[#93989a] w-full md:w-[28%] p-2">
-      <header>{{ $t("task_list") }}</header>
+      <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
-      <!-- <input type="text" class="border border-gray-400 p-1 mb-2 focus:outline-none w-full" /> -->
+      <InputForm id="search_input" :index="0" injectionKeyName="searchInput" class="mt-2" />
 
-      <InputForm class="mt-2" :id="'search_input'"/>
-
-
-
-
-      <div @click="onTaskListHolder" v-if="taskStore.collection.length" :class="{ 'show': runCascadeAppearance }">
-        <ListItem v-for="(task, ind) of taskStore.collection" :key="ind" :isItemActive="task.id === activeTaskId"
+      <div @click="onTaskListHolder" v-if="collectionList.length" :class="{ show: runCascadeAppearance }">
+        <ListItem v-for="(task, ind) of collectionList" :key="ind" :isItemActive="task.id === activeTaskId"
           v-memo="[task.id, task.id === activeTaskId]" class="list-item" :item-data="task" />
       </div>
     </section>
   </q-page>
 </template>
-
 
 <style lang="scss" scoped>
 //Cascading appearance of the task cards.
@@ -79,10 +86,10 @@ onMounted(() => document.getElementById('search_input')?.focus())
 }
 
 @function trns($how, $properties...) {
-  $result: '';
+  $result: "";
 
   @each $property in $properties {
-    $result: $result + $property + ' ' + $how + ', ';
+    $result: $result + $property + " " + $how + ", ";
   }
 
   @return #{$result};
