@@ -16,7 +16,7 @@ const INJ = inject<Ref<IInputFormInject>>(injectionKeyName, () => ({
   label: '',
   optional: false,
   validation: null,
-  size: { lg: 12, md: 12, sm: 12, xs: 12 },
+  size: { lg: 12, md: 12, sm: 12, xs: 12, 'max-sm': 12 },
   placeholder: '',
   icon: ''
 }), true);
@@ -34,45 +34,77 @@ const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
 };
 
 
-
+//CSS
 /**
  * set the width css
  * like ' sm:w-[calc(100%/12*10)]  md:w-[calc(100%/12*5)] '
  */
 const CSS = computed(() => {
   let style = ''
-
   // @ts-expect-error: TS bug for a provide/inject
-  for(let [key, val] of Object.entries(INJ.value.size)) {
-    style += ` ${key}:w-[calc(100%/12*${val})] `
+  for (let [key, val] of Object.entries(INJ.value.size)) {
+    if (key === 'xs')
+      style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
+    else
+      style += ` ${key}:w-[calc(100%/12*${val})] `
   }
   return style
 })
 
-const warning = ref('kola')
-const deletedWarning = computed(() => {})
+
+//Validation
+const warnings = ref({min: '', max: '', attachmentType: ''})
+
+const output = computed({
+  get() {
+    return INJ.value.content || ''
+  },
+  set(val) {
+
+    if (INJ.value.validation?.min) {
+      if (val?.length < INJ.value.validation?.min && val?.length > 0)
+        warnings.value.min = `minimum line length: ${INJ.value.validation?.min} characters`
+      else
+        warnings.value.min = ''
+    }
+
+    if (INJ.value.validation?.max) {
+      if (val?.length > INJ.value.validation?.max)
+        warnings.value.max = `maximum line length: ${INJ.value.validation?.max} characters`
+      else
+        warnings.value.max = ''
+    }
+
+    INJ.value.content = val
+  }
+})
+
+
+
+
 
 </script>
 
 
 <template>
-  <div class="form-wrapper border-t border-b border-red-600" :class="[CSS]" >
+  <div class="form-wrapper border-t border-b border-red-600" :class="[CSS]">
     <div v-if="INJ.label" class="">
       <span>{{ INJ.label }} </span><span v-if="INJ.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
     </div>
 
     <div class="input-container">
-      <input 
-      v-model="INJ.content"
-      :type="toHTMLinputType[INJ.type]" 
-      :placeholder="INJ.placeholder || ''" 
-      :id="html_ID"
-      class="input-container__input"
-      >
-      <div :class="{'input-container__search-icon': INJ.icon === 'search', 'input-container__attachment-icon': INJ.icon === 'attachment'}"></div>
+      <input v-model="output" :type="toHTMLinputType[INJ.type]" :placeholder="INJ.placeholder || ''" :id="html_ID"
+        class="input-container__input">
+      <div
+        :class="{ 'input-container__search-icon': INJ.icon === 'search', 'input-container__attachment-icon': INJ.icon === 'attachment' }">
+      </div>
     </div>
 
-    <div class="h-7 pt-1 text-red-600 w-full">{{ warning }}</div>
+    <div class="min-h-7 pt-1 text-red-600 w-full">
+      <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'">
+        {{ warning }}
+      </div>
+    </div>
   </div>
 </template>
 

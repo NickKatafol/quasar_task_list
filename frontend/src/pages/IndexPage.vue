@@ -63,7 +63,7 @@ onMounted(() => {
 
 const filterFormInjectionKeyName = 'FILTER'
 const filterForm = ref<IInputFormInject>({
-  content: '',
+  // content: '',         //will be auto-cured
   id: 'filterForm',
   type: 'inputText',
   label: 'Label',
@@ -76,7 +76,7 @@ const filterForm = ref<IInputFormInject>({
     lg: 4,
     md: 5,
     sm: 10,
-    xs: 4
+    xs: 4, 
   },
   icon: 'search'
 })
@@ -95,6 +95,7 @@ provide(filterFormInjectionKeyName, filterForm)
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
+      <div>filterForm.content === {{ filterForm.content }}</div>
       <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" />
 
       <div @click="onTaskListHolder" v-if="collectionList.length" :class="{ show: runCascadeAppearance }">
@@ -106,10 +107,6 @@ provide(filterFormInjectionKeyName, filterForm)
     <section class="max-md:border-t max-md:border-[#93989a] max-md:mt-6  max-md:mx-2 flex-1 p-2">
       DDD
     </section>
-
-
-
-
   </q-page>
 </template>
 
