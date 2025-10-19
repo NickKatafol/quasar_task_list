@@ -6,9 +6,10 @@ import { computed, inject, type Ref, ref } from 'vue';
 const { index, injectionKeyName } = withDefaults(defineProps<IInputFormProps>(), {
   index: 0,
   injectionKeyName: 'key'
-})
+});
 
-const INJ = inject(injectionKeyName, () => ({
+// @ts-expect-error: TS bug for a provide/inject
+const INJ = inject<Ref<IInputFormInject>>(injectionKeyName, () => ({
   content: '',
   id: 'input',
   type: 'inputText',
@@ -19,8 +20,7 @@ const INJ = inject(injectionKeyName, () => ({
   placeholder: ''
 }), true);
 
-const html_ID = computed(() => { if (INJ.value.id) return INJ.value.id + index; return 'input'; });
-
+const html_ID = computed(() => INJ.value.id ? INJ.value.id + index : 'input0');
 type U_html_inputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph'
 
 const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
@@ -28,70 +28,73 @@ const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
   'inputText': 'text',
   'inputDocument': 'file',
   'inputSelect': 'select',
-  'inputTextArea': 'textarea'
+  'inputTextArea': 'textarea',
+  'checkbox': 'checkbox'
 };
 
-const toHTMLwidth = {
-
-}
-
-const warning = ref('')
 
 
-const www = 'md:w-[calc(100%/12*4)]'
-// <div class="bg-red-300" :class="[www]">kola</div>
+/**
+ * set the width css
+ * like ' sm:w-[calc(100%/12*10)]  md:w-[calc(100%/12*5)] '
+ */
+const CSS = computed(() => {
+  let style = ''
 
+  // @ts-expect-error: TS bug for a provide/inject
+  for(let [key, val] of Object.entries(INJ.value.size)) {
+    style += ` ${key}:w-[calc(100%/12*${val})] `
+  }
+  return style
+})
 
+const warning = ref('kola')
+const deletedWarning = computed(() => {})
 
 </script>
 
 
 <template>
-  <div class="form-wrapper">
-
-    <div v-if="INJ.label" class="label">
-      <span>{{ INJ.label }} </span><span v-if="INJ.optional"> (Optional)</span>
+  <div class="form-wrapper border-t border-b border-red-600" :class="[CSS]" >
+    <div v-if="INJ.label" class="">
+      <span>{{ INJ.label }} </span><span v-if="INJ.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
     </div>
-
-<div>html_ID = {{ html_ID }}</div>
-    <pre>INJ = {{ INJ }}</pre>
 
     <div class="input-container">
       <input 
       v-model="INJ.content"
-      :type="toHTMLinputType[INJ.type || 'inputText']" 
-      :placeholder="INJ.placeholder || ''" :id="html_ID"
-      class="input-container__input w-1/2"
+      :type="toHTMLinputType[INJ.type]" 
+      :placeholder="INJ.placeholder || ''" 
+      :id="html_ID"
+      class="input-container__input"
       >
-      <div class="input-container__icon"></div>
+      <div class="input-container__search-icon"></div>
     </div>
 
-    <div class="warning">{{ warning }}</div>
+    <div class="h-7 pt-1 text-red-600 w-full">{{ warning }}</div>
   </div>
 </template>
 
 
 <style scoped lang="scss">
 .form-wrapper {
-  width: 100%;
-  min-height: rem(50);
 
   .input-container {
     display: flex;
     align-items: center;
     border: $gray_medium 1px solid;
-    height: rem(40);
+    min-height: rem(40);
     border-radius: rem(6);
 
     &__input {
       padding: rem(4) rem(35) rem(4) 0;
-      // width: 100%;
-      height: 100%;
+      width: 100%;
       flex: 1;
       margin: 0 rem(8) 0 rem(16);
+      border: blue 1px solid;
     }
 
-    &__icon {
+    &__search-icon {
       width: rem(16);
       height: rem(16);
       background: url(../assets/search.jpeg);

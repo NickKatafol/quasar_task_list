@@ -66,17 +66,17 @@ const filterForm = ref<IInputFormInject>({
   content: '',
   id: 'filterForm',
   type: 'inputText',
-  // label: '',
-  // optional: false,
+  label: 'Label',
+  optional: true,
   validation: {
     min: 3,
     max: 300,
   },
   size: {
-    lg: 12,
-    md: 12,
-    sm: 12,
-    xs: 12
+    lg: 4,
+    md: 5,
+    sm: 10,
+    xs: 4
   }
 })
 
