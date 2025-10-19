@@ -23,18 +23,18 @@ const runCascadeAppearance = ref(false);
  */
 function filterUp() {
   console.log("filter =====");
-  if (filterForm.value.content?.length >= filterForm.value.validation.min)
+  if (filterForm.value[0].content?.length >= filterForm.value[0].validation.min)
     return taskStore.collection.filter((item) =>
-      item.name.toLowerCase().includes(filterForm.value.content.toLowerCase())
+      item.name.toLowerCase().includes(filterForm.value[0].content.toLowerCase())
     );
   return taskStore.collection;
 }
 const debouncedFunction = debounce(filterUp, 50);
 
 const collectionList = computed(() => {
-  if (filterForm.value.content?.length >= filterForm.value.validation.min)
+  if (filterForm.value[0].content?.length >= filterForm.value[0].validation.min)
     return taskStore.collection.filter((item) =>
-      item.name.toLowerCase().includes(filterForm.value.content.toLowerCase())
+      item.name.toLowerCase().includes(filterForm.value[0].content.toLowerCase())
     );
   return taskStore.collection;
 });
@@ -74,11 +74,11 @@ function onTaskListHolder(ev: Event) {
  * set the search_input Autofocused
  */
 onMounted(() => {
-  document.getElementById(filterForm.value.id + "0")?.focus();
+  document.getElementById(filterForm.value[0].id + "0")?.focus();
 });
 
 const filterFormInjectionKeyName = "FILTER";
-const filterForm = ref<IInputFormInject>({
+const filterForm = ref<IInputFormInject[]>([{
   content: "", //will be auto-cured
   id: "filterForm",
   type: "inputText",
@@ -93,7 +93,7 @@ const filterForm = ref<IInputFormInject>({
     xs: 12,
   },
   icon: "search",
-});
+}]);
 
 provide(filterFormInjectionKeyName, filterForm);
 

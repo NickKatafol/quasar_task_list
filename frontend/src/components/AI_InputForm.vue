@@ -9,7 +9,7 @@ const { index, injectionKeyName } = withDefaults(defineProps<IInputFormProps>(),
 });
 
 // @ts-expect-error: TS bug for a provide/inject
-const INJ = inject<Ref<IInputFormInject>>(injectionKeyName, () => ({
+const INJ = inject<Ref<IInputFormInject[]>>(injectionKeyName, () => ([{
   content: '',
   id: 'input',
   type: 'inputText',
@@ -19,9 +19,9 @@ const INJ = inject<Ref<IInputFormInject>>(injectionKeyName, () => ({
   size: { lg: 12, md: 12, sm: 12, xs: 12, 'max-sm': 12 },
   placeholder: '',
   icon: ''
-}), true);
+}]), true);
 
-const html_ID = computed(() => INJ.value.id ? INJ.value.id + index : 'input0');
+const html_ID = computed(() => INJ.value[index].id ? INJ.value[index].id + index : 'input0');
 type U_html_inputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph'
 
 const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
@@ -41,7 +41,7 @@ const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
 const CSS = computed(() => {
   let style = ''
   // @ts-expect-error: TS bug for a provide/inject
-  for (let [key, val] of Object.entries(INJ.value.size)) {
+  for (let [key, val] of Object.entries(INJ.value[index].size)) {
     if (key === 'xs')
       style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
     else
@@ -56,25 +56,25 @@ const warnings = ref({min: '', max: '', attachmentType: ''})
 
 const output = computed({
   get() {
-    return INJ.value.content || ''
+    return INJ.value[index].content || ''
   },
   set(val) {
 
-    if (INJ.value.validation?.min) {
-      if (val?.length < INJ.value.validation?.min && val?.length > 0)
-        warnings.value.min = `minimum line length: ${INJ.value.validation?.min} characters`
+    if (INJ.value[index].validation?.min) {
+      if (val?.length < INJ.value[index].validation?.min && val?.length > 0)
+        warnings.value.min = `minimum line length: ${INJ.value[index].validation?.min} characters`
       else
         warnings.value.min = ''
     }
 
-    if (INJ.value.validation?.max) {
-      if (val?.length > INJ.value.validation?.max)
-        warnings.value.max = `maximum line length: ${INJ.value.validation?.max} characters`
+    if (INJ.value[index].validation?.max) {
+      if (val?.length > INJ.value[index].validation?.max)
+        warnings.value.max = `maximum line length: ${INJ.value[index].validation?.max} characters`
       else
         warnings.value.max = ''
     }
 
-    INJ.value.content = val
+    INJ.value[index].content = val
   }
 })
 
