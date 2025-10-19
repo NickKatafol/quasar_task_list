@@ -3,17 +3,20 @@ import type { ITaskItem, ITaskCollectionItem } from "../types/TaskTypes";
 import { ETaskAPIs } from "../types/TaskAPIs"; //An Enum need to be imported as a variable.
 import { storeToRefs } from "pinia";
 import { useTaskStore } from "src/stores/taskStore";
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, onMounted, onUnmounted, provide, ref, watch } from "vue";
 import ListItem from "../components/ListItem.vue";
 import AI_InputForm from "../components/AI_InputForm.vue";
 import { useQuasar } from "quasar";
 import debounce from "src/utils/debounce";
 import { IInputFormInject } from "src/types/InputFormTypes";
 
+//1. Common data
 const taskStore = useTaskStore();
 const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
 
+
+//2. Collection List
 const collectionList = computed<ITaskCollectionItem[]>(() => {
 
   return taskStore.collection
@@ -49,16 +52,16 @@ function onTaskListHolder(ev: Event) {
   activeTaskId.value = Number(targetElement.dataset.id);
 }
 
+
+//3. Filter FORM
 /**
  * set the search_input Autofocused
  */
 onMounted(() => {
-  document.getElementById("search_input")?.focus();
+  document.getElementById('filterForm0')?.focus();
 });
 
-
-//FORMS
-const injectionKeyName = 'KEY'
+const filterFormInjectionKeyName = 'FILTER'
 
 const filterForm = ref<IInputFormInject>({
   content: '',
@@ -71,17 +74,17 @@ const filterForm = ref<IInputFormInject>({
     max: 300,
   },
   size: {
-    lg: 6,
-    md: 6,
-    sm: 6,
+    lg: 12,
+    md: 12,
+    sm: 12,
     xs: 12
   }
 })
 
+provide(filterFormInjectionKeyName, filterForm)
 
 
-
-
+//4. Task section
 
 
 
@@ -92,7 +95,8 @@ const filterForm = ref<IInputFormInject>({
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
-      <AI_InputForm :injectionKeyName class="mt-2" />
+      <div>filterForm === {{ filterForm.content }}</div>
+      <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" />
 
       <div @click="onTaskListHolder" v-if="collectionList.length" :class="{ show: runCascadeAppearance }">
         <ListItem v-for="(task, ind) of collectionList" :key="ind" :isItemActive="task.id === activeTaskId"
@@ -101,7 +105,7 @@ const filterForm = ref<IInputFormInject>({
     </section>
 
     <section class="max-md:border-t max-md:border-[#93989a] max-md:mt-6  max-md:mx-2 flex-1 p-2">
-    DDD
+      DDD
     </section>
 
 
