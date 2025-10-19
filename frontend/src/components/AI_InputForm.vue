@@ -8,18 +8,18 @@ const { index, injectionKeyName } = withDefaults(defineProps<IInputFormProps>(),
   injectionKeyName: 'key'
 })
 
-const INJ = inject<Ref<IInputFormInject>>(injectionKeyName, {
+const INJ = inject(injectionKeyName, () => ({
   content: '',
   id: 'input',
   type: 'inputText',
   label: '',
   optional: false,
   validation: null,
-  size: {lg: 12, md: 12, sm: 12, xs: 12},
+  size: { lg: 12, md: 12, sm: 12, xs: 12 },
   placeholder: ''
-});
+}), true);
 
-const html_ID =  computed(() => {if(INJ.value.id) return INJ.value.id + index; return 'input';});
+const html_ID = computed(() => { if (INJ.value.id) return INJ.value.id + index; return 'input'; });
 
 type U_html_inputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph'
 
@@ -52,13 +52,15 @@ const www = 'md:w-[calc(100%/12*4)]'
     <div v-if="INJ.label" class="label">
       <span>{{ INJ.label }} </span><span v-if="INJ.optional"> (Optional)</span>
     </div>
+
 <div>html_ID = {{ html_ID }}</div>
-<pre>INJ = {{ INJ }}</pre>
+    <pre>INJ = {{ INJ }}</pre>
 
     <div class="input-container">
-      <input :type="toHTMLinputType[INJ.type || 'inputText']" 
-      :placeholder="INJ.placeholder || ''" 
-      :id="html_ID" 
+      <input 
+      v-model="INJ.content"
+      :type="toHTMLinputType[INJ.type || 'inputText']" 
+      :placeholder="INJ.placeholder || ''" :id="html_ID"
       class="input-container__input w-1/2"
       >
       <div class="input-container__icon"></div>
