@@ -51,16 +51,6 @@ const collectionList = computed(() => {
   return taskStore.collection;
 });
 
-
-/**
- * point up a task (to fetch and show it up then)
- * @param {event: Event} an event object
- */
-function onTaskListHolder(ev: Event) {
-  const targetElement = event?.target as HTMLElement;
-  activeTaskId.value = Number(targetElement.dataset.id);
-}
-
 //3. Filter FORM
 /**
  * set the search_input Autofocused
@@ -100,23 +90,30 @@ const targetTask = ref({})
 const isLoaded = ref(false)
 
 /**
+ * point up a task 
+ * @param {event: Event} an event object
+ */
+function onTaskListHolder(ev: Event) {
+  const targetElement = event?.target as HTMLElement;
+  activeTaskId.value = Number(targetElement.dataset.id);
+}
+
+/**
  * fetch the task pointed
  */
 watch(activeTaskId, async (newVal) => {
   isLoaded.value = false
   await taskStore.getItem(ETaskAPIs.getTask, newVal)
-    .then(isSuccess => {
-      if (isSuccess){
-        targetTask.value = taskStore.RETRIVE_TARGET_TASK(newVal)
-        isLoaded.value = isSuccess
-      }
+    .then((item) => {
+      targetTask.value = item
+      isLoaded.value = true
     })
 },
   { immediate: true }
 );
 
 
-provide(taskFormInjectionKeyName, isLoaded.value ? targetTask.value.fields : {});
+provide(taskFormInjectionKeyName, targetTask.value ? targetTask.value.fields : {});
 
 
 

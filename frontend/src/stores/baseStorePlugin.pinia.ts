@@ -64,13 +64,13 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * calls GET function and assigns response to item value
    * @param {enum} url API endpoint
    */
-  const getItem = async (url: ETaskAPIs, id: ITaskItem['id']): Promise<boolean> => {
+  const getItem = async (url: ETaskAPIs, id: ITaskItem['id']): Promise<ITaskItem | null> => {
 
     //Preventing an innesesary fetch while the item is downloaded already
-    let isItemPersist = items.value.some(item => item.id === id)
+    let item = items.value.find(item => item.id === id)
 
-    if (isItemPersist)
-      return Promise.resolve(true)
+    if (item)
+      return Promise.resolve(item)
 
     const fullURL = url.replace(/:[^\/]+/, String(id))
 
@@ -82,15 +82,17 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         items.value.push(response.data.data[0]);
 
         handleApiSuccess(`${context.store.$id} retrieved successfully`);
-        return true;
+        return response.data.data[0];
       })
       .catch(() => {
         handleApiError(`error getting ${context.store.$id}`);
-        return false;
+        return null;
       })
       // @ts-expect-error: Temporary workaround
-      .finally((isSuccess: boolean) => {
-        return isSuccess;
+      .finally((item: ITaskItem | null) => {
+        if(item)
+          return item;
+        return null
       });
   };
 
@@ -148,16 +150,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       });
   };
 
-
-
-  function RETRIVE_TARGET_TASK(taskId: ITaskCollectionItem['id']) {
-    return items.value.find((item: ITaskCollectionItem) => item.id === taskId)
-  }
-
-
-
-
-
   return {
     // State
     items,
@@ -167,6 +159,5 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     getItem,
     getCollection,
     postItem,
-    RETRIVE_TARGET_TASK
   };
 };
