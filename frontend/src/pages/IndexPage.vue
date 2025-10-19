@@ -15,31 +15,33 @@ const taskStore = useTaskStore();
 const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
 
-
 //2. Collection List
 /**
  * delivering the Collection List to show up,
- * upon a production needs when the filtering goes on a backend 
+ * upon a production needs when the filtering goes on a backend
  * here have added the minimum length validation and debouncing
  */
 function filterUp() {
-  console.log('filter =====')
-  if(filterForm.value.content?.length >= filterForm.value.validation.min)
-   return taskStore.collection.filter(item => item.name.toLowerCase().includes(filterForm.value.content.toLowerCase()))
-  return taskStore.collection
+  console.log("filter =====");
+  if (filterForm.value.content?.length >= filterForm.value.validation.min)
+    return taskStore.collection.filter((item) =>
+      item.name.toLowerCase().includes(filterForm.value.content.toLowerCase())
+    );
+  return taskStore.collection;
 }
-const debouncedFunction =  debounce(filterUp, 50)
+const debouncedFunction = debounce(filterUp, 50);
 
 const collectionList = computed(() => {
-  if(filterForm.value.content?.length >= filterForm.value.validation.min)
-   return taskStore.collection.filter(item => item.name.toLowerCase().includes(filterForm.value.content.toLowerCase()))
-  return taskStore.collection
-})
-
+  if (filterForm.value.content?.length >= filterForm.value.validation.min)
+    return taskStore.collection.filter((item) =>
+      item.name.toLowerCase().includes(filterForm.value.content.toLowerCase())
+    );
+  return taskStore.collection;
+});
 
 /**
  * initial fetching the Collection_data
- * then a triggering to fetch the first Task_data and run the cascad of the card appearances.
+ * then a triggering to FETCH THE FIRST TASK and run the cascad of the card appearances.
  * @param {enum} url API endpoint
  */
 await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
@@ -59,7 +61,7 @@ watch(
 );
 
 /**
- * point up a task to fetch and show it up
+ * point up a task (to fetch and show it up then)
  * @param {event: Event} an event object
  */
 function onTaskListHolder(ev: Event) {
@@ -67,20 +69,19 @@ function onTaskListHolder(ev: Event) {
   activeTaskId.value = Number(targetElement.dataset.id);
 }
 
-
 //3. Filter FORM
 /**
  * set the search_input Autofocused
  */
 onMounted(() => {
-  document.getElementById(filterForm.value.id + '0')?.focus();
+  document.getElementById(filterForm.value.id + "0")?.focus();
 });
 
-const filterFormInjectionKeyName = 'FILTER'
+const filterFormInjectionKeyName = "FILTER";
 const filterForm = ref<IInputFormInject>({
-  content: '',         //will be auto-cured
-  id: 'filterForm',
-  type: 'inputText',
+  content: "", //will be auto-cured
+  id: "filterForm",
+  type: "inputText",
   validation: {
     min: 3,
     max: 300,
@@ -89,25 +90,22 @@ const filterForm = ref<IInputFormInject>({
     lg: 12,
     md: 12,
     sm: 12,
-    xs: 12, 
+    xs: 12,
   },
-  icon: 'search'
-})
+  icon: "search",
+});
 
-provide(filterFormInjectionKeyName, filterForm)
-
-
-
-
-
+provide(filterFormInjectionKeyName, filterForm);
 
 
 
 
 //4. Task section
 
-
-
+const targetTask = computed(() => {
+  if (taskStore.items.length) 
+    return taskStore.RETRIVE_TARGET_TASK(activeTaskId.value);
+});
 </script>
 
 <template>
@@ -117,19 +115,40 @@ provide(filterFormInjectionKeyName, filterForm)
 
       <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" />
 
-      <div @click="onTaskListHolder" v-if="collectionList.length" :class="{ show: runCascadeAppearance }">
-        <ListItem v-for="(task, ind) of collectionList" :key="ind" :isItemActive="task.id === activeTaskId"
-          v-memo="[task.id, task.id === activeTaskId]" class="list-item" :item-data="task" />
+      <div
+        @click="onTaskListHolder"
+        v-if="collectionList.length"
+        :class="{ show: runCascadeAppearance }"
+      >
+        <ListItem
+          v-for="(task, ind) of collectionList"
+          :key="ind"
+          :isItemActive="task.id === activeTaskId"
+          v-memo="[task.id, task.id === activeTaskId]"
+          class="list-item"
+          :item-data="task"
+        />
       </div>
-      <div v-else class="uppercase w-full text-center text-yellow-500">the tasks matched the filter is absent</div>
+      <div v-else class="uppercase w-full text-center text-yellow-500">
+        the tasks matched the filter is absent
+      </div>
     </section>
 
-    <section class="max-md:border-t max-md:border-[#93989a] max-md:mt-6  max-md:mx-2 flex-1 p-2">
-      DDD
+    <section
+      v-if="targetTask"
+      class="max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2"
+    >
+      <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
+
+      <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" />
+
+      <q-btn color="primary" label="SUBMIT" />
+
+      <div v-if="targetTask">targetTask == {{ targetTask }}</div>
     </section>
+    <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>
 </template>
-
 
 <style lang="scss" scoped>
 //Cascading appearance of the task cards.

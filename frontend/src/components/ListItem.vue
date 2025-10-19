@@ -28,10 +28,6 @@ const { itemData, isItemActive } = defineProps<{
 </template>
 
 <style scoped lang="scss">
-/**
- * SCSS & BEM implementation
- * as the skills demonstration along with the implementating tailwind css as well.
- */
 .list-wrapper {
   .section-top {
     display: flex;

@@ -9,6 +9,12 @@ import type { ITaskItem, ITaskCollectionItem } from "../types/TaskTypes";
 
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
+
+// console.log('context Base ====', context)
+
+
+
+
   // base state
   const items = ref<ITaskItem[]>([]); // single item e.g. book in books
   const collection = ref<ITaskCollectionItem[]>([]); // array of items e.g. books
@@ -142,6 +148,16 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       });
   };
 
+
+
+  function RETRIVE_TARGET_TASK(taskId: ITaskCollectionItem['id']) {
+    return items.value.find((item: ITaskCollectionItem) => item.id === taskId)
+  }
+
+
+
+
+
   return {
     // State
     items,
@@ -150,6 +166,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     // Actions
     getItem,
     getCollection,
-    postItem
+    postItem,
+    RETRIVE_TARGET_TASK
   };
 };
