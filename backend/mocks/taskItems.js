@@ -197,7 +197,7 @@ const TASK_ITEMS = [
 			},
 			{
 				id: '2-7',
-				type: content,
+				type: 'inputText',		//	<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
 				size: {
 					lg: 12,
@@ -320,7 +320,7 @@ const TASK_ITEMS = [
 		],
 	},
 	{
-		id: 4,
+		id: '4',			//	<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 		name: 'Financial Records',
 		subHeading: 'Provide details of financial transactions',
 		requiresSubmit: true,

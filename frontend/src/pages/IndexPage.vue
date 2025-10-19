@@ -5,11 +5,11 @@ import { storeToRefs } from "pinia";
 import { useTaskStore } from "src/stores/taskStore";
 import { computed, onMounted, onUnmounted, ref, watch } from "vue";
 import ListItem from "../components/ListItem.vue";
-import InputForm from "../components/InputForm.vue";
+import AI_InputForm from "../components/AI_InputForm.vue";
 import { useQuasar } from "quasar";
 import debounce from "src/utils/debounce";
+import { IInputFormInject } from "src/types/InputFormTypes";
 
-// const $q = useQuasar();
 const taskStore = useTaskStore();
 const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
@@ -57,24 +57,59 @@ onMounted(() => {
 });
 
 
+//FORMS
+const injectionKeyName = 'KEY'
+
+const filterForm = ref<IInputFormInject>({
+  content: '',
+  id: 'filterForm',
+  type: 'inputText',
+  // label: '',
+  // optional: false,
+  validation: {
+    min: 3,
+    max: 300,
+  },
+  size: {
+    lg: 6,
+    md: 6,
+    sm: 6,
+    xs: 12
+  }
+})
+
+
+
+
+
+
 
 
 </script>
 
 <template>
   <q-page class="flex md:flex-row flex-col">
-    <section class="border-r border-[#93989a] w-full md:w-[28%] p-2">
+    <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
-      <InputForm class="mt-2"/>
+      <AI_InputForm :injectionKeyName class="mt-2" />
 
       <div @click="onTaskListHolder" v-if="collectionList.length" :class="{ show: runCascadeAppearance }">
         <ListItem v-for="(task, ind) of collectionList" :key="ind" :isItemActive="task.id === activeTaskId"
           v-memo="[task.id, task.id === activeTaskId]" class="list-item" :item-data="task" />
       </div>
     </section>
+
+    <section class="max-md:border-t max-md:border-[#93989a] max-md:mt-6  max-md:mx-2 flex-1 p-2">
+    DDD
+    </section>
+
+
+
+
   </q-page>
 </template>
+
 
 <style lang="scss" scoped>
 //Cascading appearance of the task cards.
