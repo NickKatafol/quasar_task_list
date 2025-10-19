@@ -86,7 +86,7 @@ provide(filterFormInjectionKeyName, filterForm);
 
 //4. Task section
 const taskFormInjectionKeyName = "TASK"
-const targetTask = ref({})
+const targetTask = ref<ITaskItem | boolean>()
 const isLoaded = ref(false)
 
 /**
@@ -136,26 +136,25 @@ provide(taskFormInjectionKeyName, targetTask.value ? targetTask.value.fields : {
     </section>
 
     <section v-if="isLoaded" class="max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2">
-      <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
+      <div v-if="targetTask" class="succes-loaded">
+        <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
 
-      <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" />
+        <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" />
 
 
-      <!-- <AI_InputForm v-for="(field, ind) of targetTask.fields" :key="field.id" 
+        <!-- <AI_InputForm v-for="(field, ind) of targetTask.fields" :key="field.id" 
       :index="ind" :injectionKeyName="taskFormInjectionKeyName" class="mt-2" /> -->
 
 
 
-      <q-btn color="primary" label="SUBMIT" />
+        <q-btn color="primary" label="SUBMIT" />
 
-      <div>targetTask == {{ targetTask }}</div>
-
-
-
-
-
-
+        <div>targetTask == {{ targetTask }}</div>
+      </div>
+      <div v-else class="loading-error uppercase w-full text-center text-yellow-500">
+        The server is temporarily unavailable, please try again
+      </div>
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>
