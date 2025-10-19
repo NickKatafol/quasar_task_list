@@ -1,18 +1,20 @@
 <script setup lang="ts">
-const { id } = defineProps<{
-  id: string
-}>()
+import type { IInputFormProps, IInputFormInject } from 'src/types/InputFormTypes';
+import { inject } from 'vue';
 
+const {id, index, injectionKeyName} = withDefaults(defineProps<IInputFormProps>(), {
+  id: 'input',
+  index: 0,
+  injectionKeyName: 'key'
+})
 
-
-
-
-
+const inj = inject<IInputFormInject>(injectionKeyName)
 
 
 
 
 </script>
+
 
 <template>
   <div class="form-wrapper">
@@ -24,6 +26,7 @@ const { id } = defineProps<{
 
   </div>
 </template>
+
 
 <style scoped lang="scss">
 .form-wrapper {

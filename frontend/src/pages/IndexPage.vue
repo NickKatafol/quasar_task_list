@@ -47,11 +47,10 @@ watch(
 function onTaskListHolder(ev: Event) {
   const targetElement = event?.target as HTMLElement;
   activeTaskId.value = Number(targetElement.dataset.id);
-  // activeTaskId.value = +ev?.target?.dataset?.id || -1;           //<<<<<<<<<<<<<
 }
 
 /**
- * set an Autofocus into the search input
+ * set the search_input Autofocused
  */
 onMounted(() => {
   document.getElementById("search_input")?.focus();
@@ -67,7 +66,7 @@ onMounted(() => {
     <section class="border-r border-[#93989a] w-full md:w-[28%] p-2">
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
-      <InputForm id="search_input" :index="0" injectionKeyName="searchInput" class="mt-2" />
+      <InputForm class="mt-2"/>
 
       <div @click="onTaskListHolder" v-if="collectionList.length" :class="{ show: runCascadeAppearance }">
         <ListItem v-for="(task, ind) of collectionList" :key="ind" :isItemActive="task.id === activeTaskId"
