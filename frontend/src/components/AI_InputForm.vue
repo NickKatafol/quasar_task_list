@@ -37,7 +37,6 @@ const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
 //CSS
 /**
  * set the width css
- * like ' sm:w-[calc(100%/12*10)]  md:w-[calc(100%/12*5)] '
  */
 const CSS = computed(() => {
   let style = ''
@@ -87,7 +86,7 @@ const output = computed({
 
 
 <template>
-  <div class="form-wrapper border-t border-b border-red-600" :class="[CSS]">
+  <div class="form-wrapper" :class="[CSS]">
     <div v-if="INJ.label" class="">
       <span>{{ INJ.label }} </span><span v-if="INJ.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
     </div>

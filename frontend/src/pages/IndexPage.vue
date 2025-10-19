@@ -17,10 +17,25 @@ const runCascadeAppearance = ref(false);
 
 
 //2. Collection List
-const collectionList = computed<ITaskCollectionItem[]>(() => {
+/**
+ * delivering the Collection List to show up,
+ * upon a production needs when the filtering goes on a backend 
+ * here have added the minimum length validation and debouncing
+ */
+function filterUp() {
+  console.log('filter =====')
+  if(filterForm.value.content?.length >= filterForm.value.validation.min)
+   return taskStore.collection.filter(item => item.name.toLowerCase().includes(filterForm.value.content.toLowerCase()))
+  return taskStore.collection
+}
+const debouncedFunction =  debounce(filterUp, 50)
 
+const collectionList = computed(() => {
+  if(filterForm.value.content?.length >= filterForm.value.validation.min)
+   return taskStore.collection.filter(item => item.name.toLowerCase().includes(filterForm.value.content.toLowerCase()))
   return taskStore.collection
 })
+
 
 /**
  * initial fetching the Collection_data
@@ -63,7 +78,7 @@ onMounted(() => {
 
 const filterFormInjectionKeyName = 'FILTER'
 const filterForm = ref<IInputFormInject>({
-  // content: '',         //will be auto-cured
+  content: '',         //will be auto-cured
   id: 'filterForm',
   type: 'inputText',
   label: 'Label',
@@ -73,15 +88,22 @@ const filterForm = ref<IInputFormInject>({
     max: 300,
   },
   size: {
-    lg: 4,
-    md: 5,
-    sm: 10,
-    xs: 4, 
+    lg: 12,
+    md: 12,
+    sm: 12,
+    xs: 12, 
   },
   icon: 'search'
 })
 
 provide(filterFormInjectionKeyName, filterForm)
+
+
+
+
+
+
+
 
 
 //4. Task section

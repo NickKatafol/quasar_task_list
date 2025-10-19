@@ -3,6 +3,7 @@ export default function (ff: Function, silence_ms: number) {
   
   return (...args: any[]) => {
     clearTimeout(stopLastOne);
+    
     stopLastOne = setTimeout(() => ff(...args), silence_ms);
   }
 }
