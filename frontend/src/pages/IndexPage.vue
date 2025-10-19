@@ -77,7 +77,8 @@ const filterForm = ref<IInputFormInject>({
     md: 5,
     sm: 10,
     xs: 4
-  }
+  },
+  icon: 'search'
 })
 
 provide(filterFormInjectionKeyName, filterForm)
@@ -94,7 +95,6 @@ provide(filterFormInjectionKeyName, filterForm)
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
-      <div>filterForm.content === {{ filterForm.content }}</div>
       <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" />
 
       <div @click="onTaskListHolder" v-if="collectionList.length" :class="{ show: runCascadeAppearance }">

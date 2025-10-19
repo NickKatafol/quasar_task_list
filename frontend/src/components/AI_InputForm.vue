@@ -17,7 +17,8 @@ const INJ = inject<Ref<IInputFormInject>>(injectionKeyName, () => ({
   optional: false,
   validation: null,
   size: { lg: 12, md: 12, sm: 12, xs: 12 },
-  placeholder: ''
+  placeholder: '',
+  icon: ''
 }), true);
 
 const html_ID = computed(() => INJ.value.id ? INJ.value.id + index : 'input0');
@@ -68,7 +69,7 @@ const deletedWarning = computed(() => {})
       :id="html_ID"
       class="input-container__input"
       >
-      <div class="input-container__search-icon"></div>
+      <div :class="{'input-container__search-icon': INJ.icon === 'search', 'input-container__attachment-icon': INJ.icon === 'attachment'}"></div>
     </div>
 
     <div class="h-7 pt-1 text-red-600 w-full">{{ warning }}</div>
@@ -90,8 +91,8 @@ const deletedWarning = computed(() => {})
       padding: rem(4) rem(35) rem(4) 0;
       width: 100%;
       flex: 1;
-      margin: 0 rem(8) 0 rem(16);
-      border: blue 1px solid;
+      margin: 0 rem(8);
+      order: 2;
     }
 
     &__search-icon {
@@ -100,6 +101,17 @@ const deletedWarning = computed(() => {})
       background: url(../assets/search.jpeg);
       background-size: contain;
       margin-right: rem(8);
+      order: 3;
+    }
+
+    &__attachment-icon {
+      width: rem(30);
+      height: rem(30);
+      background: url(../assets/att.jpg);
+      background-size: contain;
+      margin-left: rem(8);
+      order: 1;
+      opacity: 0.7;
 
       &:hover {
         opacity: 0.7;

@@ -7,6 +7,7 @@ export interface IInputFormProps {
 
 export interface IInputFormInject extends ITaskItemField  {
   placeholder?: string
+  icon?: 'search' | 'attachment'
 }
 
 
