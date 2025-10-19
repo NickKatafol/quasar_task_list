@@ -74,38 +74,57 @@ function onTaskListHolder(ev: Event) {
  * set the search_input Autofocused
  */
 onMounted(() => {
-  document.getElementById(filterForm.value[0].id + "0")?.focus();
+  if (filterForm.value) document.getElementById(filterForm.value[0].id + "0")?.focus();
 });
 
 const filterFormInjectionKeyName = "FILTER";
-const filterForm = ref<IInputFormInject[]>([{
-  content: "", //will be auto-cured
-  id: "filterForm",
-  type: "inputText",
-  validation: {
-    min: 3,
-    max: 300,
+const filterForm = ref<IInputFormInject[]>([
+  {
+    content: "", //will be auto-cured
+    id: "filterForm",
+    type: "inputText",
+    validation: {
+      min: 3,
+      max: 300,
+    },
+    size: {
+      lg: 12,
+      md: 12,
+      sm: 12,
+      xs: 12,
+    },
+    icon: "search",
   },
-  size: {
-    lg: 12,
-    md: 12,
-    sm: 12,
-    xs: 12,
-  },
-  icon: "search",
-}]);
+]);
 
 provide(filterFormInjectionKeyName, filterForm);
 
 
 
-
 //4. Task section
+const taskFormInjectionKeyName = "TASK"
+// const targetTask = ref({})
+
+
 
 const targetTask = computed(() => {
   if (taskStore.items.length) 
     return taskStore.RETRIVE_TARGET_TASK(activeTaskId.value);
 });
+
+// watch(() => taskStore.items, newVal => {
+//   targetTask.value = newVal.find((item: ITaskCollectionItem) => item.id === activeTaskId.value)
+
+
+// })
+
+
+
+
+// provide(taskFormInjectionKeyName, targetTask.value.fields);
+
+
+
 </script>
 
 <template>
@@ -138,9 +157,19 @@ const targetTask = computed(() => {
       v-if="targetTask"
       class="max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2"
     >
-      <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
+      <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
-      <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" />
+
+
+
+      <!-- <AI_InputForm v-for="(field, ind) of targetTask.fields" :key="field.id" 
+      :index="ind" :injectionKeyName="taskFormInjectionKeyName" class="mt-2" /> -->
+
+
+
+
+
+
 
       <q-btn color="primary" label="SUBMIT" />
 

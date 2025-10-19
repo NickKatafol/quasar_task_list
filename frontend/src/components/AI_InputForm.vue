@@ -8,7 +8,7 @@ const { index, injectionKeyName } = withDefaults(defineProps<IInputFormProps>(),
   injectionKeyName: 'key'
 });
 
-// @ts-expect-error: TS bug for a provide/inject
+// @ts-expect-error: a TS bug for a provide/inject
 const INJ = inject<Ref<IInputFormInject[]>>(injectionKeyName, () => ([{
   content: '',
   id: 'input',
@@ -40,7 +40,7 @@ const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
  */
 const CSS = computed(() => {
   let style = ''
-  // @ts-expect-error: TS bug for a provide/inject
+  // @ts-expect-error: a TS bug for a provide/inject
   for (let [key, val] of Object.entries(INJ.value[index].size)) {
     if (key === 'xs')
       style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
