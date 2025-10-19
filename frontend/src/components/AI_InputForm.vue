@@ -21,7 +21,7 @@ const INJ = inject<Ref<IInputFormInject[]>>(injectionKeyName, () => ([{
   icon: ''
 }]), true);
 
-// const html_ID = computed(() => INJ.value[index].id ? INJ.value[index].id + index : 'input0');
+
 type U_html_inputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph'
 
 const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
@@ -38,90 +38,87 @@ const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
 /**
  * set the width css
  */
-// const CSS = computed(() => {
-//   let style = ''
-//   // @ts-expect-error: a TS bug for a provide/inject
-//   for (let [key, val] of Object.entries(INJ.value[index].size)) {        //<<<<<<<<<<<<<
-//     if (key === 'xs')
-//       style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
-//     else
-//       style += ` ${key}:w-[calc(100%/12*${val})] `
-//   }
-//   return style
-// })
+const CSS = computed(() => {
+  let style = ''
+  // // @ts-expect-error: a TS bug for a provide/inject
+  // for (let [key, val] of Object.entries(INJ.value[index].size)) {        //<<<<<<<<<<<<<
+  //   if (key === 'xs')
+  //     style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
+  //   else
+  //     style += ` ${key}:w-[calc(100%/12*${val})] `
+  // }
+  return style
+})
 
 
 //Validation
-const warnings = ref({min: '', max: '', attachmentType: ''})
+const warnings = ref({ min: '', max: '', attachmentType: '' })
 
-// const output = computed({
-//   get() {
-//     return INJ.value[index].content || ''
-//   },
-//   set(val) {
+const output = computed({
+  get() {
+    if (INJ.value && INJ.value[index])
+      return INJ.value[index].content
+    return ''
+  },
+  set(val) {
+    if (INJ.value && INJ.value[index] && INJ.value[index].validation?.min) {
+      if (val && val.length < INJ.value[index].validation?.min && val?.length > 0)
+        warnings.value.min = `minimum line length: ${INJ.value[index].validation?.min} characters`
+      else
+        warnings.value.min = ''
+    }
 
-//     if (INJ.value[index].validation?.min) {
-//       if (val?.length < INJ.value[index].validation?.min && val?.length > 0)
-//         warnings.value.min = `minimum line length: ${INJ.value[index].validation?.min} characters`
-//       else
-//         warnings.value.min = ''
-//     }
+    if (INJ.value && INJ.value[index] && INJ.value[index].validation?.max) {
+      if (val && val.length > INJ.value[index].validation?.max)
+        warnings.value.max = `maximum line length: ${INJ.value[index].validation?.max} characters`
+      else
+        warnings.value.max = ''
+    }
 
-//     if (INJ.value[index].validation?.max) {
-//       if (val?.length > INJ.value[index].validation?.max)
-//         warnings.value.max = `maximum line length: ${INJ.value[index].validation?.max} characters`
-//       else
-//         warnings.value.max = ''
-//     }
-
-//     INJ.value[index].content = val
-//   }
-// })
-
-
-
-
-
+    // @ts-expect-error: the TS wisdom
+    INJ.value[index].content = val
+  }
+})
 </script>
 
-
 <template>
-  <div>
-  <div>================================</div>
-  <div>ind = {{ index }}</div>
-  <div>injectionKeyName = {{ injectionKeyName }}</div>
-  <div>INJ = {{ INJ }}</div>
-  
-  </div>
-
-
-
-
-  <!-- <div class="form-wrapper" :class="[CSS]">
-    <div v-if="INJ.label" class="">
-      <span>{{ INJ.label }} </span><span v-if="INJ.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
+  <div class="form-wrapper" :class="[CSS]">
+    <div v-if="INJ[index].label" class="">
+      <span class="capitalize">{{ INJ[index].label }} </span><span v-if="INJ[index].optional" class="text-[0.7rem] opacity-80">
+        (Optional)</span>
     </div>
 
-    <div class="input-container">
-      <input v-model="output" :type="toHTMLinputType[INJ.type]" :placeholder="INJ.placeholder || ''" :id="html_ID"
+    <div v-if="INJ[index].type === 'paragraph'">
+      {{ INJ[index].content }}
+    </div>
+
+    <div v-else-if="INJ[index].type === 'inputSelect'">
+      <select>
+      <option value="">OPTION-1</option>
+      </select>
+    </div>
+
+
+    <div v-else class="input-container">
+      <input v-model="output" :type="toHTMLinputType[INJ[index].type]" 
+      :id="INJ[index].id + index"
+      :placeholder="INJ[index].placeholder || ''"
         class="input-container__input">
       <div
-        :class="{ 'input-container__search-icon': INJ.icon === 'search', 'input-container__attachment-icon': INJ.icon === 'attachment' }">
+        :class="{ 'input-container__search-icon': INJ[index].icon === 'search', 'input-container__attachment-icon': INJ[index].icon === 'attachment' }">
       </div>
     </div>
 
-    <div class="min-h-7 pt-1 text-red-600 w-full">
+    <div class="warning min-h-7 pt-1 text-red-600 w-full">
       <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'">
         {{ warning }}
       </div>
     </div>
-  </div> -->
+  </div>
 </template>
-
 
 <style scoped lang="scss">
 .form-wrapper {
-
   .input-container {
     display: flex;
     align-items: center;
@@ -160,6 +157,5 @@ const warnings = ref({min: '', max: '', attachmentType: ''})
       }
     }
   }
-
 }
 </style>

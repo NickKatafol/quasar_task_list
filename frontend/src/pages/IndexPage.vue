@@ -9,6 +9,7 @@ import AI_InputForm from "../components/AI_InputForm.vue";
 import { useQuasar } from "quasar";
 import debounce from "src/utils/debounce";
 import { IInputFormInject } from "src/types/InputFormTypes";
+import Task from '../components/Task.vue'
 
 //1. Common data
 const taskStore = useTaskStore();
@@ -85,8 +86,6 @@ provide(filterFormInjectionKeyName, filterForm);
 
 
 //4. Task section
-const taskFormInjectionKeyName = "TASK"
-const targetTask = ref<ITaskItem | boolean>({name: 'Kola'})
 const isLoaded = ref(false)
 
 /**
@@ -105,15 +104,11 @@ watch(activeTaskId, async (newVal) => {
   isLoaded.value = false
   await taskStore.getItem(ETaskAPIs.getTask, newVal)
     .then((item) => {
-      targetTask.value = item
       isLoaded.value = true
     })
 },
   { immediate: true }
 );
-
-
-provide(taskFormInjectionKeyName, targetTask.value );
 
 
 
@@ -131,30 +126,23 @@ provide(taskFormInjectionKeyName, targetTask.value );
           v-memo="[task.id, task.id === activeTaskId]" class="list-item" :item-data="task" />
       </div>
       <div v-else class="uppercase w-full text-center text-yellow-500">
-        the tasks matched the filter is absent
+        the tasks matched the filter are absent
       </div>
     </section>
 
-    <section v-if="isLoaded" class="max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2">
-      <div v-if="targetTask" class="succes-loaded">
-        <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
 
 
-        <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="form.id" 
-      :index="ind" :injectionKeyName="taskFormInjectionKeyName" class="mt-2" />
-
-
-
-        <q-btn color="primary" label="SUBMIT" />
-
-        <div>targetTask == {{ targetTask }}</div>
-      </div>
-      <div v-else class="loading-error uppercase w-full text-center text-yellow-500">
-        The server is temporarily unavailable, please try again
-      </div>
+    <section v-if="isLoaded" 
+      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2"
+    >
+        <Task :activeTaskId />
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
+
+
+
+
   </q-page>
 </template>
 
@@ -195,4 +183,21 @@ $appear: $OutCubic 0.5s;
   transform: translateY(-30px);
   margin-top: 0.5rem;
 }
+
+// .dd {
+//   position: relative;
+//   opacity: 1;
+// }
+
+// .task-enter-active, .task-leave-active {
+//   transition: all 0.1s ealse;
+// }
+
+// .task-enter-from, .task-leave-to {
+//   opacity: 0;
+//   left: -40px;
+// }
+
+
+
 </style>

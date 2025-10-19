@@ -21,9 +21,8 @@ export interface ITaskItemField {
   validation?: {
 					min?: number
 					max?: number
-				} | {
-					acceptType: UFileAcceptedType
-				} 
+          acceptType?: UFileAcceptedType
+				}
 
   size?: {
     "max-sm"?: UFieldSizeRange
