@@ -86,7 +86,7 @@ provide(filterFormInjectionKeyName, filterForm);
 
 //4. Task section
 const taskFormInjectionKeyName = "TASK"
-const targetTask = ref<ITaskItem | boolean>()
+const targetTask = ref<ITaskItem | boolean>({name: 'Kola'})
 const isLoaded = ref(false)
 
 /**
@@ -113,7 +113,7 @@ watch(activeTaskId, async (newVal) => {
 );
 
 
-provide(taskFormInjectionKeyName, targetTask.value ? targetTask.value.fields : {});
+provide(taskFormInjectionKeyName, targetTask.value );
 
 
 
@@ -140,11 +140,9 @@ provide(taskFormInjectionKeyName, targetTask.value ? targetTask.value.fields : {
         <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
 
-        <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" />
 
-
-        <!-- <AI_InputForm v-for="(field, ind) of targetTask.fields" :key="field.id" 
-      :index="ind" :injectionKeyName="taskFormInjectionKeyName" class="mt-2" /> -->
+        <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="form.id" 
+      :index="ind" :injectionKeyName="taskFormInjectionKeyName" class="mt-2" />
 
 
 

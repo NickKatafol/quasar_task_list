@@ -21,7 +21,7 @@ const INJ = inject<Ref<IInputFormInject[]>>(injectionKeyName, () => ([{
   icon: ''
 }]), true);
 
-const html_ID = computed(() => INJ.value[index].id ? INJ.value[index].id + index : 'input0');
+// const html_ID = computed(() => INJ.value[index].id ? INJ.value[index].id + index : 'input0');
 type U_html_inputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph'
 
 const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
@@ -38,45 +38,45 @@ const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
 /**
  * set the width css
  */
-const CSS = computed(() => {
-  let style = ''
-  // @ts-expect-error: a TS bug for a provide/inject
-  for (let [key, val] of Object.entries(INJ.value[index].size)) {
-    if (key === 'xs')
-      style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
-    else
-      style += ` ${key}:w-[calc(100%/12*${val})] `
-  }
-  return style
-})
+// const CSS = computed(() => {
+//   let style = ''
+//   // @ts-expect-error: a TS bug for a provide/inject
+//   for (let [key, val] of Object.entries(INJ.value[index].size)) {        //<<<<<<<<<<<<<
+//     if (key === 'xs')
+//       style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
+//     else
+//       style += ` ${key}:w-[calc(100%/12*${val})] `
+//   }
+//   return style
+// })
 
 
 //Validation
 const warnings = ref({min: '', max: '', attachmentType: ''})
 
-const output = computed({
-  get() {
-    return INJ.value[index].content || ''
-  },
-  set(val) {
+// const output = computed({
+//   get() {
+//     return INJ.value[index].content || ''
+//   },
+//   set(val) {
 
-    if (INJ.value[index].validation?.min) {
-      if (val?.length < INJ.value[index].validation?.min && val?.length > 0)
-        warnings.value.min = `minimum line length: ${INJ.value[index].validation?.min} characters`
-      else
-        warnings.value.min = ''
-    }
+//     if (INJ.value[index].validation?.min) {
+//       if (val?.length < INJ.value[index].validation?.min && val?.length > 0)
+//         warnings.value.min = `minimum line length: ${INJ.value[index].validation?.min} characters`
+//       else
+//         warnings.value.min = ''
+//     }
 
-    if (INJ.value[index].validation?.max) {
-      if (val?.length > INJ.value[index].validation?.max)
-        warnings.value.max = `maximum line length: ${INJ.value[index].validation?.max} characters`
-      else
-        warnings.value.max = ''
-    }
+//     if (INJ.value[index].validation?.max) {
+//       if (val?.length > INJ.value[index].validation?.max)
+//         warnings.value.max = `maximum line length: ${INJ.value[index].validation?.max} characters`
+//       else
+//         warnings.value.max = ''
+//     }
 
-    INJ.value[index].content = val
-  }
-})
+//     INJ.value[index].content = val
+//   }
+// })
 
 
 
@@ -86,7 +86,18 @@ const output = computed({
 
 
 <template>
-  <div class="form-wrapper" :class="[CSS]">
+  <div>
+  <div>================================</div>
+  <div>ind = {{ index }}</div>
+  <div>injectionKeyName = {{ injectionKeyName }}</div>
+  <div>INJ = {{ INJ }}</div>
+  
+  </div>
+
+
+
+
+  <!-- <div class="form-wrapper" :class="[CSS]">
     <div v-if="INJ.label" class="">
       <span>{{ INJ.label }} </span><span v-if="INJ.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
     </div>
@@ -104,7 +115,7 @@ const output = computed({
         {{ warning }}
       </div>
     </div>
-  </div>
+  </div> -->
 </template>
 
 
