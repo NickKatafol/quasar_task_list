@@ -173,8 +173,6 @@ const rerenderingKey = ref('5')
       <div v-if="!isParagraphOnly" class="flex mt-4">
         <q-btn @click="onFormSubmit" :disable="isBtnDisabled" color="primary" label="submit" class="ml-auto left-0 uppercase" />
       </div>
-
-      <div>targetTask === {{ targetTask.fields[4] }}</div>
     </div>
   </div>
 </template>

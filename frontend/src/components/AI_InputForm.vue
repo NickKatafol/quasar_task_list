@@ -18,7 +18,8 @@ const pr = defineProps({
       validation: null,
       size: { lg: 12, md: 12, sm: 12, xs: 12, 'max-sm': 12 },
       placeholder: '',
-      icon: ''
+      icon: '',
+      isDisabled: false
     })
   },
   index: {
@@ -133,6 +134,7 @@ function onFileHolder({ target }: any) {
   if (!['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'pdf'].includes(fileType))
     warnings.value.attachmentType = `The .${fileType} document you downloaded is not permitted by its format.`
   else {
+    warnings.value.attachmentType = ''
     let fd = new FormData()
     fd.append('file', target.files[0])
     formErrorCount.value = countTheErrors()
@@ -153,20 +155,21 @@ function onFileHolder({ target }: any) {
       {{ form.content }}
     </div>
 
-    <select v-else-if="form.type === 'inputSelect'" class="select-form">
+    <select v-else-if="form.type === 'inputSelect'" :disabled="form.isDisabled == undefined ? false : true"  class="select-form">
       <option disabled :value="''">Select Country</option>
-      <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value">
+      <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" 
+      :disabled="form.isDisabled == undefined ? false : true">
         {{ set.label }}
       </option>
     </select>
 
     <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper" style="width: 100%">
-      <textarea v-model="output" rows="10" maxlength="400" minlength="3"
+      <textarea v-model="output" :disabled="form.isDisabled == undefined ? false : true" rows="10" maxlength="400" minlength="3"
         class="border border-gray-500 rounded-[6px] w-full" style="width: 100%"></textarea>
     </div>
 
     <div v-else class="input-container">
-      <input v-model="output" @change="onFileHolder" accept="'image/*" :type="toHTMLinputType[form.type]" :id="htmlID"
+      <input v-model="output" :disabled="form.isDisabled == undefined ? false : true" @change="onFileHolder" accept="'image/*" :type="toHTMLinputType[form.type]" :id="htmlID"
         :placeholder="form.placeholder || ''" class="input-container__input" />
       <div :class="{
         'input-container__search-icon': form.icon === 'search',
