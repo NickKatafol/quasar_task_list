@@ -320,9 +320,9 @@ const TASK_ITEMS = [
 		],
 	},
 	{
-		id: '4',
-		name: 'Financial Records',
-		subHeading: 'Provide details of financial transactions',
+		id: 55,
+		name: 'Address Validation - 2',
+		subHeading: 'Provide valid proof of address',
 		requiresSubmit: true,
 		status: 'open',
 		fields: [
@@ -339,7 +339,7 @@ const TASK_ITEMS = [
 			},
 			{
 				id: '2-7',
-				type: 'paragraph',
+				type: 'inputText',
 				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
 				size: {
 					lg: 12,
@@ -349,9 +349,9 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-1',
+				id: '3-1',
 				type: 'inputText',
-				label: 'bank address line 1',
+				label: 'address line 1',
 				optional: false,
 				validation: {
 					min: 3,
@@ -366,9 +366,9 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-2',
+				id: '3-2',
 				type: 'inputText',
-				label: 'bank address line 2',
+				label: 'address line 2',
 				optional: false,
 				validation: {
 					min: 3,
@@ -383,9 +383,9 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-3',
+				id: '3-3',
 				type: 'inputText',
-				label: 'bank address line 3',
+				label: 'address line 3',
 				optional: false,
 				validation: {
 					min: 3,
@@ -400,9 +400,9 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-4',
+				id: '3-4',
 				type: 'inputText',
-				label: 'bank city',
+				label: 'city',
 				optional: false,
 				validation: {
 					min: 3,
@@ -417,9 +417,9 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-5',
+				id: '3-5',
 				type: 'inputSelect',
-				label: 'bank country',
+				label: 'country',
 				optional: false,
 				options: [
 					{
@@ -444,12 +444,12 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-6',
+				id: '3-6',
 				type: 'inputDocument',
 				label: 'copy of bill with address',
 				optional: false,
 				validation: {
-					acceptType: 'pdf',
+					acceptType: 'image',
 				},
 
 				size: {
@@ -458,21 +458,9 @@ const TASK_ITEMS = [
 					sm: 6,
 					xs: 12,
 				},
-			},
-			{
-				id: '4-7',
-				type: 'inputTextArea',
-				label: 'additional information',
-				optional: true,
-				size: {
-					lg: 12,
-					md: 12,
-					sm: 12,
-					xs: 12,
-				},
 			}
 		],
-	}
+	},
 ];
 
 module.exports.tasks = TASK_ITEMS;
