@@ -29,7 +29,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     });
   };
 
-
   /**
    * displays error notification
    * @param {String} message to display
@@ -61,16 +60,16 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   const getItem = async (url: ETaskAPIs, id: ITaskItem['id']): Promise<ITaskItem | null> => {
 
     //Preventing an innesesary fetch while the item is downloaded already
-    let item = items.value.find(item => item.id === id)
+    let item = items.value.find(item => item.id === id);
 
     if (item)
-      return Promise.resolve(item)
+      return Promise.resolve(item);
 
-    const fullURL = url.replace(/:[^\/]+/, String(id))
+    const fullURL = url.replace(/:[^\/]+/, String(id));
 
     return await api
       .get(fullURL)
-      .then(async (response: AxiosResponse<ITaskItem[]>) => {
+      .then(async (response: AxiosResponse<any>) => {
         await handleApiResponse(response);
 
         items.value.push(response.data.data[0]);
@@ -118,17 +117,16 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
   /**
    * calls GET function and assigns response to collection value
-   * @param {enum} url API endpoint
+   * @param {Enum} url API endpoint
    */
   const getCollection = async (url: ETaskAPIs): Promise<boolean> => {
     if (collection.value.length)
       return Promise.resolve(true);
     return await api
       .get(url)
-      .then(async (response: AxiosResponse<ITaskCollectionItem[]>) => {
+      .then(async (response: AxiosResponse<{data: ITaskCollectionItem[]}>) => {
         await handleApiResponse(response);
 
-        // @ts-expect-error: Temporary workaround
         collection.value = response.data.data;
 
         handleApiSuccess(`${context.store.$id}s retrieved successfully`);
