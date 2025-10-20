@@ -1,23 +1,17 @@
 <script setup lang="ts">
-import { useTaskStore } from 'src/stores/taskStore';
-import type { IFormProps, IFormSet } from 'src/types/InputFormTypes';
-import { ITaskItem, UFieldType } from 'src/types/TaskTypes';
-import { computed, provide, ref } from 'vue';
+import type { IOnFormCollHolder } from 'src/types/InputFormTypes';
+import { ITaskItem } from 'src/types/TaskTypes';
+import { computed } from 'vue';
 import AI_InputForm from "./AI_InputForm.vue";
 
 const { targetTask } = defineProps<{
   targetTask: ITaskItem
 }>()
 
-const taskFormInjectionKeyName = "TASK"
-
-// provide(taskFormInjectionKeyName, targetTask.fields);
-
-
 /**
  * is the Btn appeared
  */
-const isParagraphOnly = computed(() => {
+const isParagraphOnly = computed<boolean>(() => {
   const formNames = new Set()
   for (let item of targetTask.fields) {
     formNames.add(item.type)
@@ -26,8 +20,8 @@ const isParagraphOnly = computed(() => {
 })
 
 
-function onFormCollHolder({index, val}: any) {
-  console.log('onFormCollHolder ===', index.value, '=/=', val)
+function onFormCallHolder({index, val}: IOnFormCollHolder) {
+  console.log('onFormCollHolder ===', index, '=/=', val)
 }
 
 
@@ -40,8 +34,8 @@ function onFormCollHolder({index, val}: any) {
       <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
       <div class="flex">
-        <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'task'" :index="ind"
-           class="mt-2" @formColling="onFormCollHolder" :form/>
+        <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'task'" :form :index="ind"
+           @formColling="onFormCallHolder" class="mt-2"/>
       </div>
 
       <div v-if="!isParagraphOnly" class="flex">

@@ -141,7 +141,7 @@ watch(
   { immediate: true }
 );
 
-function onFormCollHolder({ index, val }: IOnFormCollHolder) {
+function onFormCallHolder({ index, val }: IOnFormCollHolder) {
   filterForm.value.content = val;
 }
 
@@ -155,7 +155,7 @@ function onFormCollHolder({ index, val }: IOnFormCollHolder) {
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
       <AI_InputForm
-        @formColling="onFormCollHolder"
+        @formColling="onFormCallHolder"
         :form="filterForm"
         :index="0"
         class="mt-2"
