@@ -53,6 +53,7 @@ if (form.value && form.value.id)
  * set the CSS
  */
 const repaint = ref(true);
+const key = ref(Date.now());
 
 const CSS = computed<string>(() => {
   let style = ''
@@ -70,8 +71,9 @@ const CSS = computed<string>(() => {
 
 
 watch(() => CSS.value, () => {
-  repaint.value = false
-  nextTick(() => repaint.value = true)
+  repaint.value = false;
+  // setTimeout(() => repaint.value = true, 200)
+  nextTick(() => {repaint.value = true; key.value = Date.now();});
 })
 
 
@@ -126,11 +128,10 @@ const output = computed({
 </script>
 
 <template>
-    <div v-if="repaint" :class="[CSS]" class="form-wrapper ">
+    <div v-if="repaint" :key="key" :class="{CSS: repaint}" class="form-wrapper w-full">
       <div v-if="form.label" style="width: 100%;">
         <span class="capitalize">{{ form.label }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
           (Optional)</span>
-        <span>buffer === {{ buffer }}</span>
       </div>
 
       <div v-if="form.type === 'paragraph'">
@@ -173,7 +174,15 @@ const output = computed({
 .form-wrapper {
   border: red 1px solid;
 
-  .input-container {
+  .select-form {
+    width: 100%;
+    min-height: rem(40);
+    border: $gray_medium 1px solid;
+    border-radius: rem(6);
+    background: transparent;
+  }
+
+  .input-container,  {
     display: flex;
     align-items: center;
     border: $gray_medium 1px solid;
