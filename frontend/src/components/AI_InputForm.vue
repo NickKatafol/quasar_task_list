@@ -1,29 +1,48 @@
 <script setup lang="ts">
 import type { IInputFormProps, IInputFormInject } from 'src/types/InputFormTypes';
 import { UFieldType } from 'src/types/TaskTypes';
-import { computed, inject, type Ref, ref } from 'vue';
+import { computed, inject, type Ref, ref, toRefs } from 'vue';
 
-const { index, injectionKeyName } = withDefaults(defineProps<IInputFormProps>(), {
-  index: 0,
-  injectionKeyName: 'key'
-});
+const pr = defineProps({
+  form: {
+    type: Object,
+    default: () => ({
+      content: '',
+      id: 'input',
+      type: 'inputText',
+      label: '',
+      optional: false,
+      validation: null,
+      size: { lg: 12, md: 12, sm: 12, xs: 12, 'max-sm': 12 },
+      placeholder: '',
+      icon: ''
+    })
+  },
+  index: {
+    type: Number,
+    default: 0
+  }
+
+})
+
+const { form, index } = toRefs(pr)
 
 const emits = defineEmits<{
   formColling: [pl: any]
 }>()
 
-// @ts-expect-error: a TS bug for a provide/inject
-const INJ = inject<Ref<IInputFormInject[]>>(injectionKeyName, () => ([{
-  content: '',
-  id: 'input',
-  type: 'inputText',
-  label: '',
-  optional: false,
-  validation: null,
-  size: { lg: 12, md: 12, sm: 12, xs: 12, 'max-sm': 12 },
-  placeholder: '',
-  icon: ''
-}]), true);
+// // @ts-expect-error: a TS bug for a provide/inject
+// const INJ = inject<Ref<IInputFormInject[]>>(injectionKeyName, () => ([{
+//   content: '',
+//   id: 'input',
+//   type: 'inputText',
+//   label: '',
+//   optional: false,
+//   validation: null,
+//   size: { lg: 12, md: 12, sm: 12, xs: 12, 'max-sm': 12 },
+//   placeholder: '',
+//   icon: ''
+// }]), true);
 
 
 type U_html_inputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph'
@@ -69,8 +88,7 @@ const output = computed({
     buffer.value = val
     console.log('val =====', val)
 
-    // if (INJ.value[index] && INJ.value[index].id)
-      emits('formColling', { formId: 'INJ.value[index].id', val })
+    emits('formColling', { index, val })
 
 
 
@@ -99,18 +117,17 @@ const output = computed({
 
 <template>
   <div class="form-wrapper" :class="[CSS]">
-    <div v-if="INJ[index].label" class="">
-      <span class="capitalize">{{ INJ[index].label }} </span><span v-if="INJ[index].optional"
-        class="text-[0.7rem] opacity-80">
+    <div v-if="form.label" class="">
+      <span class="capitalize">{{ form.label }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
         (Optional)</span>
       <span>buffer === {{ buffer }}</span>
     </div>
 
-    <div v-if="INJ[index].type === 'paragraph'">
-      {{ INJ[index].content }}
+    <div v-if="form.type === 'paragraph'">
+      {{ form.content }}
     </div>
 
-    <div v-else-if="INJ[index].type === 'inputSelect'">
+    <div v-else-if="form.type === 'inputSelect'">
       <select>
         <option value="">OPTION-1</option>
       </select>
@@ -118,10 +135,10 @@ const output = computed({
 
 
     <div v-else class="input-container">
-      <input v-model="output" :type="toHTMLinputType[INJ[index].type]" :id="INJ[index].id + index"
-        :placeholder="INJ[index].placeholder || ''" class="input-container__input">
+      <input v-model="output" :type="toHTMLinputType[form.type]" :id="form.id + index"
+        :placeholder="form.placeholder || ''" class="input-container__input">
       <div
-        :class="{ 'input-container__search-icon': INJ[index].icon === 'search', 'input-container__attachment-icon': INJ[index].icon === 'attachment' }">
+        :class="{ 'input-container__search-icon': form.icon === 'search', 'input-container__attachment-icon': form.icon === 'attachment' }">
       </div>
     </div>
 

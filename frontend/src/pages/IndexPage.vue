@@ -146,7 +146,7 @@ watch(activeTaskId, async (newVal) => {
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
-      <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" />
+      <!-- <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" /> -->
 
       <div @click="onTaskListHolder" v-if="collectionList.length" :class="{ show: runCascadeAppearance }">
         <ListItem v-for="(task, ind) of collectionList" :key="ind" :isItemActive="task.id === activeTaskId"

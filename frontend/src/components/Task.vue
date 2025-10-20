@@ -11,7 +11,7 @@ const { targetTask } = defineProps<{
 
 const taskFormInjectionKeyName = "TASK"
 
-provide(taskFormInjectionKeyName, targetTask.fields);
+// provide(taskFormInjectionKeyName, targetTask.fields);
 
 
 /**
@@ -26,8 +26,8 @@ const isParagraphOnly = computed(() => {
 })
 
 
-function onFormCollHolder({formId, val}: any) {
-  console.log('onFormCollHolder ========', formId, '======', val)
+function onFormCollHolder({index, val}: any) {
+  console.log('onFormCollHolder ===', index.value, '=/=', val)
 }
 
 
@@ -41,7 +41,7 @@ function onFormCollHolder({formId, val}: any) {
 
       <div class="flex">
         <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'task'" :index="ind"
-          :injectionKeyName="taskFormInjectionKeyName" class="mt-2" @formColling="onFormCollHolder"/>
+           class="mt-2" @formColling="onFormCollHolder" :form/>
       </div>
 
       <div v-if="!isParagraphOnly" class="flex">
