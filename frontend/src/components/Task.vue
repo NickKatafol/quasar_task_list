@@ -27,16 +27,18 @@ provide(taskFormInjectionKeyName, targetTask.value?.fields);
 
 <template>
   <div>
-    <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
+    <div v-if="targetTask">
+      <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
-    <div class="flex">
-      <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="form.id" :index="ind"
-        :injectionKeyName="taskFormInjectionKeyName" class="mt-2" />
-    </div>
+      <div class="flex">
+        <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'task'" :index="ind"
+          :injectionKeyName="taskFormInjectionKeyName" class="mt-2" />
+      </div>
 
-    <div class="flex">
-      <q-btn color="primary" label="submit" class="ml-auto left-0 uppercase" />
+      <div class="flex">
+        <q-btn color="primary" label="submit" class="ml-auto left-0 uppercase" />
 
+      </div>
     </div>
   </div>
 </template>

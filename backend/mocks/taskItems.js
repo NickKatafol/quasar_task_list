@@ -197,7 +197,7 @@ const TASK_ITEMS = [
 			},
 			{
 				id: '2-7',
-				type: 'inputText',
+				type: 'paragraph',
 				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
 				size: {
 					lg: 12,
@@ -321,13 +321,13 @@ const TASK_ITEMS = [
 	},
 	{
 		id: 4,
-		name: 'Address Validation - 2',
-		subHeading: 'Provide valid proof of address',
+		name: 'Financial Records',
+		subHeading: 'Provide details of financial transactions',
 		requiresSubmit: true,
 		status: 'open',
 		fields: [
 			{
-				id: '2-6',
+				id: '4-8',
 				type: 'paragraph',
 				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
 				size: {
@@ -338,8 +338,8 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '2-7',
-				type: 'inputText',
+				id: '4-9',
+				type: 'paragraph',
 				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
 				size: {
 					lg: 12,
@@ -349,9 +349,9 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-1',
+				id: '4-1',
 				type: 'inputText',
-				label: 'address line 1',
+				label: 'bank address line 1',
 				optional: false,
 				validation: {
 					min: 3,
@@ -366,9 +366,9 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-2',
+				id: '4-2',
 				type: 'inputText',
-				label: 'address line 2',
+				label: 'bank address line 2',
 				optional: false,
 				validation: {
 					min: 3,
@@ -383,9 +383,9 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-3',
+				id: '4-1',
 				type: 'inputText',
-				label: 'address line 3',
+				label: 'bank address line 3',
 				optional: false,
 				validation: {
 					min: 3,
@@ -400,9 +400,9 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-4',
+				id: '4-2',
 				type: 'inputText',
-				label: 'city',
+				label: 'bank city',
 				optional: false,
 				validation: {
 					min: 3,
@@ -417,9 +417,9 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-5',
+				id: '4-5',
 				type: 'inputSelect',
-				label: 'country',
+				label: 'bank country',
 				optional: false,
 				options: [
 					{
@@ -444,18 +444,30 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-6',
+				id: '4-6',
 				type: 'inputDocument',
 				label: 'copy of bill with address',
 				optional: false,
 				validation: {
-					acceptType: 'image',
+					acceptType: 'pdf',
 				},
 
 				size: {
 					lg: 6,
 					md: 6,
 					sm: 6,
+					xs: 12,
+				},
+			},
+			{
+				id: '4-7',
+				type: 'inputTextArea',
+				label: 'additional information',
+				optional: true,
+				size: {
+					lg: 12,
+					md: 12,
+					sm: 12,
 					xs: 12,
 				},
 			}
