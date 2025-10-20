@@ -73,7 +73,7 @@ const CSS = computed<string>(() => {
 watch(() => CSS.value, () => {
   repaint.value = false;
   // setTimeout(() => repaint.value = true, 200)
-  nextTick(() => {repaint.value = true; key.value = Date.now();});
+  nextTick(() => { repaint.value = true; key.value = Date.now(); });
 })
 
 
@@ -123,52 +123,74 @@ const output = computed({
   }
 });
 
+function onFileHolder(ev: Event) {
+ const fileInfo = ev?.target?.files[0]
+
+ console.log
+}
+
 
 </script>
 
 <template>
-    <div v-if="repaint" :key="key" :class="{CSS: repaint}" class="form-wrapper w-full">
-      <div v-if="form.label" style="width: 100%;">
-        <span class="capitalize">{{ form.label }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
-          (Optional)</span>
-      </div>
+  <div v-if="repaint" :key="key" :class="{ CSS: repaint }" class="form-wrapper w-full">
+    <div v-if="form.label" style="width: 100%;">
+      <span class="capitalize">{{ form.label }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
+        (Optional)</span>
+    </div>
 
-      <div v-if="form.type === 'paragraph'">
-        {{ form.content }}
-      </div>
+    <div v-if="form.type === 'paragraph'">
+      {{ form.content }}
+    </div>
 
-      <select v-else-if="form.type === 'inputSelect'" class="select-form">
-        <option disabled :value="''">Select Country</option>
-        <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value">
-          {{ set.label }}
-        </option>
-      </select>
+    <select v-else-if="form.type === 'inputSelect'" class="select-form">
+      <option disabled :value="''">Select Country</option>
+      <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value">
+        {{ set.label }}
+      </option>
+    </select>
 
-      <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper" style="width: 100%;">
-        <textarea v-model="output" rows="10" maxlength="400" minlength="3"
-          class="border border-gray-500 rounded-[6px] w-full" style="width: 100%;"></textarea>
-      </div>
+    <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper" style="width: 100%;">
+      <textarea v-model="output" rows="10" maxlength="400" minlength="3"
+        class="border border-gray-500 rounded-[6px] w-full" style="width: 100%;"></textarea>
+    </div>
 
-      <div v-else class="input-container">
-        <input v-model="output" :type="toHTMLinputType[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
-          class="input-container__input" />
-        <div :class="{
-          'input-container__search-icon': form.icon === 'search',
-          'input-container__attachment-icon': form.icon === 'attachment',
-        }"></div>
-      </div>
+    <div v-else class="input-container">
+      <input v-model="output" @click="onFileHolder" accept="'image/*" :type="toHTMLinputType[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
+        class="input-container__input" />
+      <div :class="{
+        'input-container__search-icon': form.icon === 'search',
+        'input-container__attachment-icon': form.icon === 'attachment',
+      }"></div>
+    </div>
 
-      <div class="warning min-h-7 pt-1 text-red-600 w-full">
-        <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'">
-          {{ warning }}
-        </div>
+    <div class="warning min-h-7 pt-1 text-red-600 w-full">
+      <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'">
+        {{ warning }}
       </div>
     </div>
+  </div>
 </template>
 
 
 
 <style scoped lang="scss">
+input[type="file"]::file-selector-button {
+  width: rem(50);
+  height: rem(30);
+  background: url(../assets/attachment.jpg) no-repeat;
+  opacity: 0.6;
+  background-size: contain;
+  background-color: transparent;
+  color: transparent;
+  border: none;
+  cursor: pointer;
+  margin-left: rem(4);
+}
+
+input[type="file"] {
+  cursor: pointer;
+}
 
 .form-wrapper {
   border: red 1px solid;
