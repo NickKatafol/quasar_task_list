@@ -24,7 +24,7 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
   if (isSuccess) {
     activeTaskId.value = taskStore.collection[0]?.id || -1;
     setTimeout(() => (runCascadeAppearance.value = true), 300);
-  }
+  };
 });
 
 /**
@@ -123,7 +123,7 @@ const targetTask = ref<ITaskItem>({
 function onTaskListHolder(ev: Event) {
   const targetElement = event?.target as HTMLElement;
   activeTaskId.value = Number(targetElement.dataset.id);
-}
+};
 
 /**
  * fetch the task pointed
@@ -143,7 +143,7 @@ watch(
 
 function onFormCallHolder({ index, val }: IOnFormCollHolder) {
   filterForm.value.content = val;
-}
+};
 
 
 
@@ -155,7 +155,7 @@ function onFormCallHolder({ index, val }: IOnFormCollHolder) {
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
       <AI_InputForm
-        @formColling="onFormCallHolder"
+        @formCalling="onFormCallHolder"
         :form="filterForm"
         :index="0"
         class="mt-2"

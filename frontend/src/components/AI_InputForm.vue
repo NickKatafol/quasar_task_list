@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IFormProps, IFormSet } from 'src/types/InputFormTypes';
+import type { IFormProps } from 'src/types/InputFormTypes';
 import { UFieldType } from 'src/types/TaskTypes';
 import { computed, inject, type Ref, ref, toRefs } from 'vue';
 
@@ -22,30 +22,15 @@ const pr = defineProps({
     type: Number,
     default: 0
   }
-})
+});
 
-const { form, index } = toRefs(pr)
+const { form, index } = toRefs<IFormProps>(pr);
 
 const emits = defineEmits<{
-  formColling: [pl: any]
-}>()
+  formCalling: [pl: any]
+}>();
 
-// // @ts-expect-error: a TS bug for a provide/inject
-// const INJ = inject<Ref<IFormSet[]>>(injectionKeyName, () => ([{
-//   content: '',
-//   id: 'input',
-//   type: 'inputText',
-//   label: '',
-//   optional: false,
-//   validation: null,
-//   size: { lg: 12, md: 12, sm: 12, xs: 12, 'max-sm': 12 },
-//   placeholder: '',
-//   icon: ''
-// }]), true);
-
-
-type U_html_inputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph'
-
+type U_html_inputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph';
 const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
   'paragraph': 'paragraph',
   'inputText': 'text',
@@ -58,62 +43,59 @@ const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
 
 //CSS
 /**
- * set the width css
+ * set the CSS
  */
-const CSS = computed(() => {
+const CSS = computed<string>(() => {
   let style = ''
-  // // @ts-expect-error: a TS bug for a provide/inject
-  // for (let [key, val] of Object.entries(INJ.value[index].size)) { 
-  //   if (key === 'xs')
-  //     style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
-  //   else
-  //     style += ` ${key}:w-[calc(100%/12*${val})] `
-  // }
-  return style
-})
+  if (form.value && form.value.size)
+    for (let [key, val] of Object.entries(form.value.size)) {
+      if (key === 'xs')
+        style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
+      else
+        style += ` ${key}:w-[calc(100%/12*${val})] `
+    }
+  return style;
+});
 
+const warnings = ref({ min: '', max: '', attachmentType: '' });
 
-//Validation
-const warnings = ref({ min: '', max: '', attachmentType: '' })
-
-const buffer = ref('')
+const buffer = ref('');
 
 const output = computed({
   get() {
     return buffer.value
   },
   set(val) {
+    if (form.value && form.value.validation?.min) {
+      if (val && val.length < form.value.validation?.min && val?.length > 0)
+        warnings.value.min = `minimum line length: ${form.value.validation?.min} characters`
+      else
+        warnings.value.min = ''
+    }
+
+    if (form.value && form.value.validation?.max) {
+      if (val && val.length > form.value.validation?.max)
+        warnings.value.max = `maximum line length: ${form.value.validation?.max} characters`
+      else
+        warnings.value.max = '';
+    }
+
     buffer.value = val
-    emits('formColling', { index, val })
-
-
-    // if (INJ.value && INJ.value[index] && INJ.value[index].validation?.min) {
-    //   if (val && val.length < INJ.value[index].validation?.min && val?.length > 0)
-    //     warnings.value.min = `minimum line length: ${INJ.value[index].validation?.min} characters`
-    //   else
-    //     warnings.value.min = ''
-    // }
-
-    // if (INJ.value && INJ.value[index] && INJ.value[index].validation?.max) {
-    //   if (val && val.length > INJ.value[index].validation?.max)
-    //     warnings.value.max = `maximum line length: ${INJ.value[index].validation?.max} characters`
-    //   else
-    //     warnings.value.max = ''
-    // }
-
-    // INJ.value[index].content = val
+    emits('formCalling', { index, val })
   }
-})
+});
 
 
-
+const htmlID = ref('');
+if (form.value && form.value.id)
+  htmlID.value = form.value.id + index?.value;
 </script>
 
 <template>
   <div class="form-wrapper" :class="[CSS]">
     <div v-if="form.label" class="">
-      <span class="capitalize">{{ form.label }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
-        (Optional)</span>
+      <span class="capitalize">{{ form.label }} </span
+      ><span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
       <span>buffer === {{ buffer }}</span>
     </div>
 
@@ -127,13 +109,20 @@ const output = computed({
       </select>
     </div>
 
-
     <div v-else class="input-container">
-      <input v-model="output" :type="toHTMLinputType[form.type]" :id="form.id + index"
-        :placeholder="form.placeholder || ''" class="input-container__input">
+      <input
+        v-model="output"
+        :type="toHTMLinputType[form.type]"
+        :id="htmlID"
+        :placeholder="form.placeholder || ''"
+        class="input-container__input"
+      />
       <div
-        :class="{ 'input-container__search-icon': form.icon === 'search', 'input-container__attachment-icon': form.icon === 'attachment' }">
-      </div>
+        :class="{
+          'input-container__search-icon': form.icon === 'search',
+          'input-container__attachment-icon': form.icon === 'attachment',
+        }"
+      ></div>
     </div>
 
     <div class="warning min-h-7 pt-1 text-red-600 w-full">

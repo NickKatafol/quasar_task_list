@@ -6,22 +6,22 @@ import AI_InputForm from "./AI_InputForm.vue";
 
 const { targetTask } = defineProps<{
   targetTask: ITaskItem
-}>()
+}>();
 
 /**
  * is the Btn appeared
  */
 const isParagraphOnly = computed<boolean>(() => {
-  const formNames = new Set()
+  const formNames = new Set();
   for (let item of targetTask.fields) {
-    formNames.add(item.type)
-  }
-  return formNames.has('paragraph') && formNames.size === 1
+    formNames.add(item.type);
+  };
+  return formNames.has('paragraph') && formNames.size === 1;
 })
 
 
 function onFormCallHolder({index, val}: IOnFormCollHolder) {
-  console.log('onFormCollHolder ===', index, '=/=', val)
+  console.log('onFormCollHolder ===', index, '=/=', val);
 }
 
 
@@ -35,7 +35,7 @@ function onFormCallHolder({index, val}: IOnFormCollHolder) {
 
       <div class="flex">
         <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'task'" :form :index="ind"
-           @formColling="onFormCallHolder" class="mt-2"/>
+           @formCalling="onFormCallHolder" class="mt-2"/>
       </div>
 
       <div v-if="!isParagraphOnly" class="flex">

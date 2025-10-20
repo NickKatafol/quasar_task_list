@@ -1,8 +1,8 @@
 import { ITaskItemField } from "./TaskTypes"
 
 export interface IFormProps {
-  index?: number
   form: IFormSet
+  index?: number
 }
 
 export interface IFormSet extends ITaskItemField  {
