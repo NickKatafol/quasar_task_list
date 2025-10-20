@@ -108,6 +108,7 @@ const targetTask = ref<ITaskItem>({
         sm: 12,
         xs: 12,
       },
+      isDisabled: false
     },
   ],
 });

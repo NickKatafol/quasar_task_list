@@ -181,7 +181,7 @@ const output = computed({
     background: transparent;
   }
 
-  .input-container,  {
+  .input-container {
     display: flex;
     align-items: center;
     border: $gray_medium 1px solid;

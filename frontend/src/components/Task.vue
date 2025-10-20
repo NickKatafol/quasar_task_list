@@ -1,20 +1,73 @@
 <script setup lang="ts">
 import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
 import { ITaskItem } from 'src/types/TaskTypes';
-import { computed, ref } from 'vue';
+import { computed, ref, watch } from 'vue';
 import AI_InputForm from "./AI_InputForm.vue";
 import { useTaskStore } from 'src/stores/taskStore';
 import { ETaskAPIs } from 'src/types/TaskAPIs';
 import { Notify } from 'quasar';
 
+//1. get initial data
 const { targetTask: targetTask_ } = defineProps<{
   targetTask: ITaskItem
 }>();
 
-const targetTask = ref<ITaskItem>(JSON.parse(JSON.stringify(targetTask_)));
+const targetTask = ref<ITaskItem>({
+  id: 1,
+  name: "Onboarding Introduction",
+  subHeading: "A brief introduction to the tasks required.",
+  requiresSubmit: false,
+  status: "completed",
+  fields: [
+    {
+      content: "",
+      id: "filterForms",
+      type: "inputText",
+      validation: {
+        min: 3,
+        max: 300,
+      },
+      size: {
+        lg: 12,
+        md: 12,
+        sm: 12,
+        xs: 12,
+      },
+      isDisabled: false
+    },
+  ],
+})
+
+/**
+ * all the fields correction
+ * @param {Pick<ITaskItem, 'fields'>} the fields key of the task
+ * @param {keyValue[]} key and value to fix
+ */
+type TKeyValue = [string, any]
+function refreshFormDataThroughOut ({fields}: Pick<ITaskItem, 'fields'>, keyValueArr: TKeyValue[]) {
+  for(let form of fields) {
+    // @ts-expect-error: TS is smart too mach
+    for(let i; i < keyValueArr.length; i++) {
+      // @ts-expect-error: TS is smart too mach
+      form[keyValueArr[i][0]] = keyValueArr[i][1]
+    }
+  }
+}
+
+/**
+ * targetTask get refreshed by new props data
+ */
+watch(() => targetTask_, newVal => {
+  targetTask.value = newVal
+  refreshFormDataThroughOut(targetTask.value, [['isDisabled', false], ['content', '']])
+}, {immediate: true})
 
 const taskStore = useTaskStore();
 
+// JSON.parse(JSON.stringify(targetTask_)
+
+
+//2. interface adjusting
 /**
  * is the Btn appeared
  */
@@ -27,8 +80,10 @@ const isParagraphOnly = computed<boolean>(() => {
 });
 
 
+//3. Submit support
 const formDataCollection = ref({});  // The Map will be better. For next improvement.
 const warningMessage = ref('');
+const isBtnDisabled = ref(false);
 
 /**
  * collect the form errors to a message
@@ -87,26 +142,10 @@ function onFormSubmit() {
   taskStore.postItem(ETaskAPIs.getTask, targetTask.value.id, formDataCollection.value)
     .then(isSuccess => {
       if(isSuccess) {
-        refreshFormDataThroughOut(targetTask.value, 'isDisabled', true)
+        refreshFormDataThroughOut(targetTask.value, [['isDisabled', true]])
+        isBtnDisabled.value = true 
       }
     });
-}
-
-const isBtnDisabled = ref(false)
-
-/**
- * all the fields correction
- * @param {Pick<ITaskItem, 'fields'>} the fields key of the task
- * @param {String} key of the field
- * @param {any} new value of the key
- */
-function refreshFormDataThroughOut ({fields}: Pick<ITaskItem, 'fields'>, key: string, newVal: any) {
-  for(let form of fields) {
-    form[key] = newVal
-    isBtnDisabled.value = true        
-  }
-
-    //with nexTick() reloud
 }
 
 
