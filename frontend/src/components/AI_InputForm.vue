@@ -58,6 +58,18 @@ const CSS = computed<string>(() => {
 });
 
 const warnings = ref({ min: '', max: '', attachmentType: '' });
+const formErrorCount = ref(0);
+/**
+ * count the form errors 
+ */
+function countTheErrors(): number {
+  let errorCount = 0
+  for (let [key, val] of Object.entries(warnings.value)) {
+    if (val)
+      errorCount++
+  }
+  return errorCount
+}
 
 const buffer = ref('');
 if (form.value && form.value.content)
@@ -83,7 +95,10 @@ const output = computed({
     }
 
     buffer.value = val
-    emits('formCalling', { index, val })
+    formErrorCount.value = countTheErrors()
+
+    console.log('emit from the form ==', { index: index?.value, val, formErrorCount: formErrorCount.value })
+    emits('formCalling', { index: index?.value, val, formErrorCount: formErrorCount.value })
   }
 });
 
@@ -140,9 +155,9 @@ if (form.value && form.value.id)
 
 <style scoped lang="scss">
 .form-wrapper.textarea-wrapper {
- border: red 1px solid;
- width: 1000px;
- flex: 1;
+  border: red 1px solid;
+  width: 1000px;
+  flex: 1;
 }
 
 

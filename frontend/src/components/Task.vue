@@ -1,12 +1,18 @@
 <script setup lang="ts">
-import type { IOnFormCollHolder } from 'src/types/InputFormTypes';
+import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
 import { ITaskItem } from 'src/types/TaskTypes';
-import { computed } from 'vue';
+import { computed, isReactive, isRef, ref } from 'vue';
 import AI_InputForm from "./AI_InputForm.vue";
+import { useTaskStore } from 'src/stores/taskStore';
+import { ETaskAPIs } from 'src/types/TaskAPIs';
+import { Notify } from 'quasar';
+import { isProxy } from 'util/types';
 
 const { targetTask } = defineProps<{
   targetTask: ITaskItem
 }>();
+
+const taskStore = useTaskStore();
 
 /**
  * is the Btn appeared
@@ -20,8 +26,63 @@ const isParagraphOnly = computed<boolean>(() => {
 })
 
 
-function onFormCallHolder({index, val}: IOnFormCollHolder) {
-  console.log('onFormCollHolder ===', index, '=/=', val);
+const formDataCollection = ref({})        //Map
+const warningMessage = ref('')
+
+/**
+ * collect the form errors to a message
+ */
+function collectTheErrors() {
+  let errorCount = 0;
+  let emptyValueCount = 0;
+  let totalFieldCount = 0;
+  let errorCountMessage = '';
+  let emptyValueCountMessage = '';
+
+  for (let [key, val] of Object.entries(formDataCollection.value)) {
+    //emty value
+    // @ts-expect-error: Temporary workaround
+    if (!val.val)
+      emptyValueCount++
+
+    //error value
+    // @ts-expect-error: Temporary workaround
+    errorCount += val.formErrorCount
+  };
+
+  for(let field of targetTask.fields) {
+    if(field.type !== 'paragraph')
+      totalFieldCount++
+  }
+  const untouchedFormCount = totalFieldCount - Object.keys(formDataCollection.value).length
+
+
+  errorCountMessage = errorCount ? `you have ${errorCount} errors` : ''
+  emptyValueCountMessage = emptyValueCount || untouchedFormCount ? `you have ${emptyValueCount + untouchedFormCount} unfilled fields` : ''
+  warningMessage.value = `${errorCountMessage} ${errorCountMessage && emptyValueCountMessage ? ' , ' : ''} ${emptyValueCountMessage}`
+}
+
+
+
+function onFormCallHolder({ index, val, formErrorCount }: IOnFormCallHolder) {
+  // @ts-expect-error: Temporary workaround
+  formDataCollection.value[index] = { index, val, formErrorCount }
+}
+
+
+function onFormSubmit() {
+  collectTheErrors()
+
+  if (warningMessage.value) {
+    Notify.create({
+      type: 'negative',
+      message: warningMessage.value,
+    });
+
+    return
+  };
+
+  taskStore.postItem(ETaskAPIs.getTask, targetTask.value, formDataCollection.value)
 }
 
 
@@ -30,16 +91,16 @@ function onFormCallHolder({index, val}: IOnFormCollHolder) {
 
 <template>
   <div>
-    <div v-if="targetTask" >
+    <div v-if="targetTask">
       <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
       <div class="flex justify-between">
         <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'task'" :form :index="ind"
-           @formCalling="onFormCallHolder" class="mt-2"/>
+          @formCalling="onFormCallHolder" class="mt-2" />
       </div>
 
       <div v-if="!isParagraphOnly" class="flex">
-        <q-btn @click="" color="primary" label="submit" class="ml-auto left-0 uppercase" />
+        <q-btn @click="onFormSubmit" color="primary" label="submit" class="ml-auto left-0 uppercase" />
       </div>
     </div>
   </div>

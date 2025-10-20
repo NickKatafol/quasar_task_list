@@ -10,9 +10,10 @@ export interface IFormSet extends ITaskItemField  {
   icon?: 'search' | 'attachment'
 }
 
-export interface IOnFormCollHolder {
+export interface IOnFormCallHolder {
   index: number
   val: any
+  formErrorCount: number
 }
 
 

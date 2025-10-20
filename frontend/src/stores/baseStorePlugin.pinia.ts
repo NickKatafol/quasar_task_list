@@ -93,7 +93,11 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * calls GET function and assigns response to item value
    * @param {enum} url API endpoint
    */
-  const postItem = async (url: ETaskAPIs): Promise<boolean> => {
+  const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: any): Promise<boolean> => {
+    
+    console.log('postItem pl=====', formDataCollection)
+    
+    
     return await api
       .get(url)
       .then(async (response: AxiosResponse<ITaskItem>) => {

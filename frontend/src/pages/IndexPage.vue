@@ -6,7 +6,7 @@ import { computed, onMounted, ref, watch } from "vue";
 import ListItem from "../components/ListItem.vue";
 import AI_InputForm from "../components/AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
-import { IFormSet, IOnFormCollHolder } from "src/types/InputFormTypes";
+import { IFormSet, IOnFormCallHolder } from "src/types/InputFormTypes";
 import Task from "../components/Task.vue";
 
 //1. Common data
@@ -139,7 +139,7 @@ watch(
   { immediate: true }
 );
 
-function onFormCallHolder({ index, val }: IOnFormCollHolder) {
+function onFormCallHolder({ index, val }: IOnFormCallHolder) {
   filterForm.value.content = val;
 };
 
