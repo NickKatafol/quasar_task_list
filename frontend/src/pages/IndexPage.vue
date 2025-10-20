@@ -87,6 +87,32 @@ provide(filterFormInjectionKeyName, filterForm);
 
 //4. Task section
 const isLoaded = ref(false)
+const targetTask = ref<ITaskItem>(
+  {
+    id: 1,
+    name: 'Onboarding Introduction',
+    subHeading: 'A brief introduction to the tasks required.',
+    requiresSubmit: false,
+    status: 'completed',
+    fields: [
+      {
+        content: "",
+        id: "filterForm",
+        type: "inputText",
+        validation: {
+          min: 3,
+          max: 300,
+        },
+        size: {
+          lg: 12,
+          md: 12,
+          sm: 12,
+          xs: 12,
+        }
+      }
+    ]
+  },
+);
 
 /**
  * point up a task 
@@ -104,6 +130,7 @@ watch(activeTaskId, async (newVal) => {
   isLoaded.value = false
   await taskStore.getItem(ETaskAPIs.getTask, newVal)
     .then((item) => {
+      targetTask.value = JSON.parse(JSON.stringify(item))
       isLoaded.value = true
     })
 },
@@ -133,10 +160,9 @@ watch(activeTaskId, async (newVal) => {
 
 
 
-    <section v-if="isLoaded" 
-      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2"
-    >
-        <Task :activeTaskId />
+    <section v-if="isLoaded"
+      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2">
+      <Task :targetTask />
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
 
@@ -196,8 +222,4 @@ $appear: $OutCubic 0.5s;
 // .task-enter-from, .task-leave-to {
 //   opacity: 0;
 //   left: -40px;
-// }
-
-
-
-</style>
+// }</style>

@@ -75,10 +75,12 @@ const output = computed({
         warnings.value.max = ''
     }
 
-    // @ts-expect-error: the TS wisdom
     INJ.value[index].content = val
   }
 })
+
+
+
 </script>
 
 <template>

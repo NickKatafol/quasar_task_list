@@ -5,21 +5,25 @@ import { ITaskItem, UFieldType } from 'src/types/TaskTypes';
 import { computed, provide, ref } from 'vue';
 import AI_InputForm from "./AI_InputForm.vue";
 
-const { activeTaskId } = defineProps<{
-  activeTaskId: number
+const { targetTask } = defineProps<{
+  targetTask: ITaskItem
 }>()
 
-const taskStore = useTaskStore();
 const taskFormInjectionKeyName = "TASK"
-const targetTask = ref<ITaskItem>()
 
-targetTask.value = taskStore.items.find((item: ITaskItem) => item.id === activeTaskId)
-
+provide(taskFormInjectionKeyName, targetTask.fields);
 
 
-provide(taskFormInjectionKeyName, targetTask.value?.fields);
-
-
+/**
+ * is the Btn appeared
+ */
+const isParagraphOnly = computed(() => {
+  const formNames = new Set()
+  for (let item of targetTask.fields) {
+    formNames.add(item.type)
+  }
+  return formNames.has('paragraph') && formNames.size === 1
+})
 
 
 </script>
@@ -35,9 +39,8 @@ provide(taskFormInjectionKeyName, targetTask.value?.fields);
           :injectionKeyName="taskFormInjectionKeyName" class="mt-2" />
       </div>
 
-      <div class="flex">
+      <div v-if="!isParagraphOnly" class="flex">
         <q-btn color="primary" label="submit" class="ml-auto left-0 uppercase" />
-
       </div>
     </div>
   </div>
