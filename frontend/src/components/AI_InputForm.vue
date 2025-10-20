@@ -124,15 +124,20 @@ const output = computed({
 });
 
 function onFileHolder({ target }: any) {
-  if (target?.type !== 'file') 
+  if (target?.type !== 'file')
     return
 
   const fileType = target.files[0].name.split('.').pop()
 
-  console.log('type ===', fileType)
 
   if (!['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg', 'pdf'].includes(fileType))
-    warnings.value.attachmentType = 'the document you downloaded is not permitted by its format'
+    warnings.value.attachmentType = `The .${fileType} document you downloaded is not permitted by its format.`
+  else {
+    let fd = new FormData()
+    fd.append('file', target.files[0])
+    formErrorCount.value = countTheErrors()
+    emits('formCalling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value })
+  }
 }
 
 </script>
