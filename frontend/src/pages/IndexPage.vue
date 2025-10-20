@@ -122,7 +122,7 @@ function onTaskListHolder(ev: Event) {
 }
 
 /**
- * fetch the task pointed
+ * fetch the task ID pointed
  */
 watch(
   activeTaskId,
@@ -130,14 +130,16 @@ watch(
     isLoaded.value = false;
     // @ts-expect-error: a TS bug
     await taskStore.getItem(ETaskAPIs.getTask, newId).then((item) => {
-      targetTask.value = JSON.parse(JSON.stringify(item));
-      isLoaded.value = true;
+      if(typeof item != 'boolean') {
+        targetTask.value = item;
+        isLoaded.value = true;
+      }
     });
   },
   { immediate: true }
 );
 
-function onFormCallHolder({ formIndex, val }: IOnFormCallHolder) {
+function onFormCallHolder({ val }: IOnFormCallHolder) {
   filterForm.value.content = val;
 }
 </script>
@@ -168,7 +170,7 @@ function onFormCallHolder({ formIndex, val }: IOnFormCallHolder) {
           :item-data="task"
         />
       </div>
-      <div v-else class="uppercase w-full text-center text-yellow-500">
+      <div v-else class="uppercase w-full text-center text-yellow-500 mt-10">
         the tasks matched the filter are absent
       </div>
     </section>
