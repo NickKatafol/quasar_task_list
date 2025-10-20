@@ -6,6 +6,7 @@ import AI_InputForm from "./AI_InputForm.vue";
 import { useTaskStore } from 'src/stores/taskStore';
 import { ETaskAPIs } from 'src/types/TaskAPIs';
 import { Notify } from 'quasar';
+import { nextTick } from 'process';
 
 //1. get initial data
 const { targetTask: targetTask_ } = defineProps<{
@@ -54,17 +55,22 @@ function refreshFormDataThroughOut ({fields}: Pick<ITaskItem, 'fields'>, keyValu
   }
 }
 
+const showUp = ref(false)
 /**
  * targetTask get refreshed by new props data
  */
-watch(() => targetTask_, newVal => {
+watch(() => targetTask_, async newVal => {
+  showUp.value = false
   targetTask.value = newVal
   refreshFormDataThroughOut(targetTask.value, [['isDisabled', false], ['content', '']])
+
+  await nextTick(() => {
+    rerenderingKey.value += 1
+    showUp.value = true
+  })
 }, {immediate: true})
 
-const taskStore = useTaskStore();
 
-// JSON.parse(JSON.stringify(targetTask_)
 
 
 //2. interface adjusting
@@ -81,6 +87,7 @@ const isParagraphOnly = computed<boolean>(() => {
 
 
 //3. Submit support
+const taskStore = useTaskStore();
 const formDataCollection = ref({});  // The Map will be better. For next improvement.
 const warningMessage = ref('');
 const isBtnDisabled = ref(false);
@@ -88,7 +95,7 @@ const isBtnDisabled = ref(false);
 /**
  * collect the form errors to a message
  */
-function collectTheErrors() {
+function collectTheErrorsToTheMessage() {
   let errorCount = 0;
   let emptyValueCount = 0;
   let totalFieldCount = 0;
@@ -127,7 +134,7 @@ function onFormCallHolder({ formIndex, val, formErrorCount }: IOnFormCallHolder)
 
 
 function onFormSubmit() {
-  collectTheErrors()
+  // collectTheErrorsToTheMessage()
 
   if (warningMessage.value) {
     Notify.create({
@@ -144,17 +151,18 @@ function onFormSubmit() {
       if(isSuccess) {
         refreshFormDataThroughOut(targetTask.value, [['isDisabled', true]])
         isBtnDisabled.value = true 
+        rerenderingKey.value += 1
       }
     });
 }
 
-
+const rerenderingKey = ref('5')
 </script>
 
 
 <template>
   <div>
-    <div v-if="targetTask">
+    <div v-if="showUp" :key="rerenderingKey">
       <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
       <div class="flex justify-between">

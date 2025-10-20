@@ -105,7 +105,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         // (!)in the response is not the data refreshed
         console.log('postItem RESPONCE =====', response.data)
     
-        handleApiSuccess(`${context.store.$id} SAVED successfully: ${response.data.data[0]}`);
+        handleApiSuccess(`${context.store.$id} SAVED successfully`);
         return true;
       })
       .catch(() => {
