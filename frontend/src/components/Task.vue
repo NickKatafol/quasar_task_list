@@ -33,7 +33,7 @@ function onFormCallHolder({index, val}: IOnFormCollHolder) {
     <div v-if="targetTask" >
       <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
-      <div class="flex">
+      <div class="flex justify-between">
         <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'task'" :form :index="ind"
            @formCalling="onFormCallHolder" class="mt-2"/>
       </div>

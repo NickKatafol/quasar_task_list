@@ -278,6 +278,7 @@ const TASK_ITEMS = [
 				id: '3-5',
 				type: 'inputSelect',
 				label: 'country',
+				content: '',
 				optional: false,
 				options: [
 					{
@@ -421,6 +422,7 @@ const TASK_ITEMS = [
 				type: 'inputSelect',
 				label: 'bank country',
 				optional: false,
+				content: '',
 				options: [
 					{
 						value: 'ie',

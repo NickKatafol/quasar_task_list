@@ -4,6 +4,10 @@
   box-sizing: border-box;
   margin: 0;
   position: relative;
+  padding-inline-end: 0;
+  padding-inline-start: 0;
+  padding-block-end: 0;
+  padding-block-start: 0;
 }
 
 :focus-visible {
@@ -21,4 +25,5 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
 

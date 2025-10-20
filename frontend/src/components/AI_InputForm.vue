@@ -60,6 +60,8 @@ const CSS = computed<string>(() => {
 const warnings = ref({ min: '', max: '', attachmentType: '' });
 
 const buffer = ref('');
+if (form.value && form.value.content)
+  buffer.value = form.value.content
 
 const output = computed({
   get() {
@@ -93,9 +95,9 @@ if (form.value && form.value.id)
 
 <template>
   <div class="form-wrapper" :class="[CSS]">
-    <div v-if="form.label" class="">
-      <span class="capitalize">{{ form.label }} </span
-      ><span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
+    <div v-if="form.label" style="width: 100%;">
+      <span class="capitalize">{{ form.label }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
+        (Optional)</span>
       <span>buffer === {{ buffer }}</span>
     </div>
 
@@ -105,24 +107,25 @@ if (form.value && form.value.id)
 
     <div v-else-if="form.type === 'inputSelect'">
       <select>
-        <option value="">OPTION-1</option>
+        <option disabled :value="''">Select Country</option>
+        <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value">
+          {{ set.label }}
+        </option>
       </select>
     </div>
 
+    <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper" style="width: 100%;">
+      <textarea v-model="output" rows="10" maxlength="400" minlength="3"
+        class="border border-gray-500 rounded-[6px] w-full" style="width: 100%;"></textarea>
+    </div>
+
     <div v-else class="input-container">
-      <input
-        v-model="output"
-        :type="toHTMLinputType[form.type]"
-        :id="htmlID"
-        :placeholder="form.placeholder || ''"
-        class="input-container__input"
-      />
-      <div
-        :class="{
-          'input-container__search-icon': form.icon === 'search',
-          'input-container__attachment-icon': form.icon === 'attachment',
-        }"
-      ></div>
+      <input v-model="output" :type="toHTMLinputType[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
+        class="input-container__input" />
+      <div :class="{
+        'input-container__search-icon': form.icon === 'search',
+        'input-container__attachment-icon': form.icon === 'attachment',
+      }"></div>
     </div>
 
     <div class="warning min-h-7 pt-1 text-red-600 w-full">
@@ -133,8 +136,23 @@ if (form.value && form.value.id)
   </div>
 </template>
 
+
+
 <style scoped lang="scss">
+.form-wrapper.textarea-wrapper {
+ border: red 1px solid;
+ width: 1000px;
+ flex: 1;
+}
+
+
+
+
+
+
+
 .form-wrapper {
+
   .input-container {
     display: flex;
     align-items: center;
@@ -143,7 +161,6 @@ if (form.value && form.value.id)
     border-radius: rem(6);
 
     &__input {
-      padding: rem(4) rem(35) rem(4) 0;
       width: 100%;
       flex: 1;
       margin: 0 rem(8);

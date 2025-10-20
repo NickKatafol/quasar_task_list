@@ -18,6 +18,7 @@ export interface ITaskItemField {
   type?: UFieldType
   label?: string
   optional?: boolean
+  options?: {value: string, label: string}[]
   validation?: {
     min?: number
     max?: number
