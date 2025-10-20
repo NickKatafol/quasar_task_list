@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { watch } from 'vue';
+import { nextTick } from 'process';
 import type { IFormProps } from 'src/types/InputFormTypes';
 import { UFieldType } from 'src/types/TaskTypes';
 import { computed, inject, type Ref, ref, toRefs } from 'vue';
 
+//1. common
 const pr = defineProps({
   form: {
     type: Object,
@@ -40,23 +43,39 @@ const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
   'checkbox': 'checkbox'
 };
 
+const htmlID = ref('');
+if (form.value && form.value.id)
+  htmlID.value = form.value.id + index?.value;
 
-//CSS
+
+//2. CSS
 /**
  * set the CSS
  */
+const repaint = ref(true);
+
 const CSS = computed<string>(() => {
   let style = ''
   if (form.value && form.value.size)
     for (let [key, val] of Object.entries(form.value.size)) {
+      const width = 100 / 12 * val + '%'
+
       if (key === 'xs')
-        style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
+        style += ` max-sm:w-[${width}] `       //'xs' do NOT work with tailwind
       else
-        style += ` ${key}:w-[calc(100%/12*${val})] `
+        style += ` ${key}:w-[${width}] `
     }
   return style;
 });
 
+
+watch(() => CSS.value, () => {
+  repaint.value = false
+  nextTick(() => repaint.value = true)
+})
+
+
+//3. Validation
 const warnings = ref({ min: '', max: '', attachmentType: '' });
 const formErrorCount = ref(0);
 /**
@@ -71,6 +90,7 @@ function countTheErrors(): number {
   return errorCount
 }
 
+//4. Data output
 const buffer = ref('');
 if (form.value && form.value.content)
   buffer.value = form.value.content
@@ -103,70 +123,55 @@ const output = computed({
 });
 
 
-const htmlID = ref('');
-if (form.value && form.value.id)
-  htmlID.value = form.value.id + index?.value;
 </script>
 
 <template>
-  <div class="form-wrapper" :class="[CSS]">
-    <div v-if="form.label" style="width: 100%;">
-      <span class="capitalize">{{ form.label }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
-        (Optional)</span>
-      <span>buffer === {{ buffer }}</span>
-    </div>
+    <div v-if="repaint" :class="[CSS]" class="form-wrapper ">
+      <div v-if="form.label" style="width: 100%;">
+        <span class="capitalize">{{ form.label }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
+          (Optional)</span>
+        <span>buffer === {{ buffer }}</span>
+      </div>
 
-    <div v-if="form.type === 'paragraph'">
-      {{ form.content }}
-    </div>
+      <div v-if="form.type === 'paragraph'">
+        {{ form.content }}
+      </div>
 
-    <div v-else-if="form.type === 'inputSelect'">
-      <select>
+      <select v-else-if="form.type === 'inputSelect'" class="select-form">
         <option disabled :value="''">Select Country</option>
         <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value">
           {{ set.label }}
         </option>
       </select>
-    </div>
 
-    <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper" style="width: 100%;">
-      <textarea v-model="output" rows="10" maxlength="400" minlength="3"
-        class="border border-gray-500 rounded-[6px] w-full" style="width: 100%;"></textarea>
-    </div>
+      <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper" style="width: 100%;">
+        <textarea v-model="output" rows="10" maxlength="400" minlength="3"
+          class="border border-gray-500 rounded-[6px] w-full" style="width: 100%;"></textarea>
+      </div>
 
-    <div v-else class="input-container">
-      <input v-model="output" :type="toHTMLinputType[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
-        class="input-container__input" />
-      <div :class="{
-        'input-container__search-icon': form.icon === 'search',
-        'input-container__attachment-icon': form.icon === 'attachment',
-      }"></div>
-    </div>
+      <div v-else class="input-container">
+        <input v-model="output" :type="toHTMLinputType[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
+          class="input-container__input" />
+        <div :class="{
+          'input-container__search-icon': form.icon === 'search',
+          'input-container__attachment-icon': form.icon === 'attachment',
+        }"></div>
+      </div>
 
-    <div class="warning min-h-7 pt-1 text-red-600 w-full">
-      <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'">
-        {{ warning }}
+      <div class="warning min-h-7 pt-1 text-red-600 w-full">
+        <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'">
+          {{ warning }}
+        </div>
       </div>
     </div>
-  </div>
 </template>
 
 
 
 <style scoped lang="scss">
-.form-wrapper.textarea-wrapper {
-  border: red 1px solid;
-  width: 1000px;
-  flex: 1;
-}
-
-
-
-
-
-
 
 .form-wrapper {
+  border: red 1px solid;
 
   .input-container {
     display: flex;
@@ -205,5 +210,6 @@ if (form.value && form.value.id)
       }
     }
   }
+
 }
 </style>
