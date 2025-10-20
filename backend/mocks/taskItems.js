@@ -320,7 +320,7 @@ const TASK_ITEMS = [
 		],
 	},
 	{
-		id: 55,
+		id: 4,
 		name: 'Address Validation - 2',
 		subHeading: 'Provide valid proof of address',
 		requiresSubmit: true,

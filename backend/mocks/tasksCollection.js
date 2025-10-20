@@ -18,8 +18,8 @@ const TASK_COLLECTION = [
 		status: 'open'
 	},
 	{
-		id: 55,
-		name: 'Address Validation - 2',
+		id: 4,
+		name: 'Financial Records',
 		subHeading: 'Provide details of financial transactions',
 		status: 'open'
 	}
