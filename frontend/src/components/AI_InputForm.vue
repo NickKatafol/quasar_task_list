@@ -8,6 +8,10 @@ const { index, injectionKeyName } = withDefaults(defineProps<IInputFormProps>(),
   injectionKeyName: 'key'
 });
 
+const emits = defineEmits<{
+  formColling: [pl: any]
+}>()
+
 // @ts-expect-error: a TS bug for a provide/inject
 const INJ = inject<Ref<IInputFormInject[]>>(injectionKeyName, () => ([{
   content: '',
@@ -41,7 +45,7 @@ const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
 const CSS = computed(() => {
   let style = ''
   // // @ts-expect-error: a TS bug for a provide/inject
-  // for (let [key, val] of Object.entries(INJ.value[index].size)) {        //<<<<<<<<<<<<<
+  // for (let [key, val] of Object.entries(INJ.value[index].size)) { 
   //   if (key === 'xs')
   //     style += ` max-sm:w-[calc(100%/12*${val})] `       //'xs' do NOT work with tailwind
   //   else
@@ -54,28 +58,38 @@ const CSS = computed(() => {
 //Validation
 const warnings = ref({ min: '', max: '', attachmentType: '' })
 
+const buffer = ref('')
+
 const output = computed({
   get() {
-    if (INJ.value && INJ.value[index])
-      return INJ.value[index].content
-    return ''
+    return buffer.value
   },
   set(val) {
-    if (INJ.value && INJ.value[index] && INJ.value[index].validation?.min) {
-      if (val && val.length < INJ.value[index].validation?.min && val?.length > 0)
-        warnings.value.min = `minimum line length: ${INJ.value[index].validation?.min} characters`
-      else
-        warnings.value.min = ''
-    }
 
-    if (INJ.value && INJ.value[index] && INJ.value[index].validation?.max) {
-      if (val && val.length > INJ.value[index].validation?.max)
-        warnings.value.max = `maximum line length: ${INJ.value[index].validation?.max} characters`
-      else
-        warnings.value.max = ''
-    }
+    buffer.value = val
+    console.log('val =====', val)
 
-    INJ.value[index].content = val
+    // if (INJ.value[index] && INJ.value[index].id)
+      emits('formColling', { formId: 'INJ.value[index].id', val })
+
+
+
+
+    // if (INJ.value && INJ.value[index] && INJ.value[index].validation?.min) {
+    //   if (val && val.length < INJ.value[index].validation?.min && val?.length > 0)
+    //     warnings.value.min = `minimum line length: ${INJ.value[index].validation?.min} characters`
+    //   else
+    //     warnings.value.min = ''
+    // }
+
+    // if (INJ.value && INJ.value[index] && INJ.value[index].validation?.max) {
+    //   if (val && val.length > INJ.value[index].validation?.max)
+    //     warnings.value.max = `maximum line length: ${INJ.value[index].validation?.max} characters`
+    //   else
+    //     warnings.value.max = ''
+    // }
+
+    // INJ.value[index].content = val
   }
 })
 
@@ -86,8 +100,10 @@ const output = computed({
 <template>
   <div class="form-wrapper" :class="[CSS]">
     <div v-if="INJ[index].label" class="">
-      <span class="capitalize">{{ INJ[index].label }} </span><span v-if="INJ[index].optional" class="text-[0.7rem] opacity-80">
+      <span class="capitalize">{{ INJ[index].label }} </span><span v-if="INJ[index].optional"
+        class="text-[0.7rem] opacity-80">
         (Optional)</span>
+      <span>buffer === {{ buffer }}</span>
     </div>
 
     <div v-if="INJ[index].type === 'paragraph'">
@@ -96,16 +112,14 @@ const output = computed({
 
     <div v-else-if="INJ[index].type === 'inputSelect'">
       <select>
-      <option value="">OPTION-1</option>
+        <option value="">OPTION-1</option>
       </select>
     </div>
 
 
     <div v-else class="input-container">
-      <input v-model="output" :type="toHTMLinputType[INJ[index].type]" 
-      :id="INJ[index].id + index"
-      :placeholder="INJ[index].placeholder || ''"
-        class="input-container__input">
+      <input v-model="output" :type="toHTMLinputType[INJ[index].type]" :id="INJ[index].id + index"
+        :placeholder="INJ[index].placeholder || ''" class="input-container__input">
       <div
         :class="{ 'input-container__search-icon': INJ[index].icon === 'search', 'input-container__attachment-icon': INJ[index].icon === 'attachment' }">
       </div>

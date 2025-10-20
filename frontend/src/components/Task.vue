@@ -26,21 +26,26 @@ const isParagraphOnly = computed(() => {
 })
 
 
+function onFormCollHolder({formId, val}: any) {
+  console.log('onFormCollHolder ========', formId, '======', val)
+}
+
+
 </script>
 
 
 <template>
   <div>
-    <div v-if="targetTask">
+    <div v-if="targetTask" >
       <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
       <div class="flex">
         <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'task'" :index="ind"
-          :injectionKeyName="taskFormInjectionKeyName" class="mt-2" />
+          :injectionKeyName="taskFormInjectionKeyName" class="mt-2" @formColling="onFormCollHolder"/>
       </div>
 
       <div v-if="!isParagraphOnly" class="flex">
-        <q-btn color="primary" label="submit" class="ml-auto left-0 uppercase" />
+        <q-btn @click="" color="primary" label="submit" class="ml-auto left-0 uppercase" />
       </div>
     </div>
   </div>
