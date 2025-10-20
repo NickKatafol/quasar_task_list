@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IInputFormProps, IInputFormInject } from 'src/types/InputFormTypes';
+import type { IFormProps, IFormSet } from 'src/types/InputFormTypes';
 import { UFieldType } from 'src/types/TaskTypes';
 import { computed, inject, type Ref, ref, toRefs } from 'vue';
 
@@ -22,7 +22,6 @@ const pr = defineProps({
     type: Number,
     default: 0
   }
-
 })
 
 const { form, index } = toRefs(pr)
@@ -32,7 +31,7 @@ const emits = defineEmits<{
 }>()
 
 // // @ts-expect-error: a TS bug for a provide/inject
-// const INJ = inject<Ref<IInputFormInject[]>>(injectionKeyName, () => ([{
+// const INJ = inject<Ref<IFormSet[]>>(injectionKeyName, () => ([{
 //   content: '',
 //   id: 'input',
 //   type: 'inputText',
@@ -84,13 +83,8 @@ const output = computed({
     return buffer.value
   },
   set(val) {
-
     buffer.value = val
-    console.log('val =====', val)
-
     emits('formColling', { index, val })
-
-
 
 
     // if (INJ.value && INJ.value[index] && INJ.value[index].validation?.min) {

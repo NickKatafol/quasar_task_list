@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useTaskStore } from 'src/stores/taskStore';
-import type { IInputFormProps, IInputFormInject } from 'src/types/InputFormTypes';
+import type { IFormProps, IFormSet } from 'src/types/InputFormTypes';
 import { ITaskItem, UFieldType } from 'src/types/TaskTypes';
 import { computed, provide, ref } from 'vue';
 import AI_InputForm from "./AI_InputForm.vue";

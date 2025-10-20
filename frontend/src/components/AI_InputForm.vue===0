@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import type { IInputFormProps, IInputFormInject } from 'src/types/InputFormTypes';
+import type { IFormProps, IFormSet } from 'src/types/InputFormTypes';
 import { UFieldType } from 'src/types/TaskTypes';
 import { computed, inject, type Ref, ref } from 'vue';
 
-const { index, injectionKeyName } = withDefaults(defineProps<IInputFormProps>(), {
+const { index, injectionKeyName } = withDefaults(defineProps<IFormProps>(), {
   index: 0,
   injectionKeyName: 'key'
 });
 
 // @ts-expect-error: a TS bug for a provide/inject
-const INJ = inject<Ref<IInputFormInject[]>>(injectionKeyName, () => ([{
+const INJ = inject<Ref<IFormSet[]>>(injectionKeyName, () => ([{
   content: '',
   id: 'input',
   type: 'inputText',

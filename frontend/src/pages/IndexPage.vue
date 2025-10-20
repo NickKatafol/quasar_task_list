@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import type { ITaskItem, ITaskCollectionItem } from "../types/TaskTypes";
 import { ETaskAPIs } from "../types/TaskAPIs"; //An Enum need to be imported as a variable.
-import { storeToRefs } from "pinia";
 import { useTaskStore } from "src/stores/taskStore";
-import { computed, onMounted, onUnmounted, provide, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import ListItem from "../components/ListItem.vue";
 import AI_InputForm from "../components/AI_InputForm.vue";
-import { useQuasar } from "quasar";
-import debounce from "src/utils/debounce";
-import { IInputFormInject } from "src/types/InputFormTypes";
-import Task from '../components/Task.vue'
+// import debounce from "src/utils/debounce";
+import { IFormSet, IOnFormCollHolder } from "src/types/InputFormTypes";
+import Task from "../components/Task.vue";
 
 //1. Common data
 const taskStore = useTaskStore();
@@ -36,19 +34,28 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
  */
 // function filterUp() {
 //   console.log("filter =====");
-//   if (filterForm.value[0].content?.length >= filterForm.value[0].validation.min)
+//   if (filterForm.value.content?.length >= filterForm.value.validation.min)
 //     return taskStore.collection.filter((item) =>
-//       item.name.toLowerCase().includes(filterForm.value[0].content.toLowerCase())
+//       item.name.toLowerCase().includes(filterForm.value.content.toLowerCase())
 //     );
 //   return taskStore.collection;
 // }
 // const debouncedFunction = debounce(filterUp, 50);
 
 const collectionList = computed(() => {
-  if (filterForm.value[0].content?.length >= filterForm.value[0].validation.min)
-    return taskStore.collection.filter((item) =>
-      item.name.toLowerCase().includes(filterForm.value[0].content.toLowerCase())
-    );
+  if (
+    filterForm.value &&
+    filterForm.value &&
+    filterForm.value.content &&
+    filterForm.value.validation &&
+    filterForm.value.validation.min
+  )
+    if (filterForm.value.content?.length >= filterForm.value.validation.min)
+      return taskStore.collection.filter((item) => {
+        if (filterForm.value && filterForm.value && filterForm.value.content)
+          return item.name.toLowerCase().includes(filterForm.value.content.toLowerCase());
+        return true;
+      });
   return taskStore.collection;
 });
 
@@ -57,65 +64,60 @@ const collectionList = computed(() => {
  * set the search_input Autofocused
  */
 onMounted(() => {
-  if (filterForm.value) document.getElementById(filterForm.value[0].id + "0")?.focus();
+  if (filterForm.value && filterForm.value)
+    document.getElementById(filterForm.value.id + "0")?.focus();
 });
 
-const filterFormInjectionKeyName = "FILTER";
+// const filterFormInjectionKeyName = "FILTER";
 
-const filterForm = ref<IInputFormInject[]>([
-  {
-    content: "",
-    id: "filterForm",
-    type: "inputText",
-    validation: {
-      min: 3,
-      max: 300,
-    },
-    size: {
-      lg: 12,
-      md: 12,
-      sm: 12,
-      xs: 12,
-    },
-    icon: "search",
+const filterForm = ref<IFormSet>({
+  content: "",
+  id: "filterForm",
+  type: "inputText",
+  validation: {
+    min: 3,
+    max: 300,
   },
-]);
+  size: {
+    lg: 12,
+    md: 12,
+    sm: 12,
+    xs: 12,
+  },
+  icon: "search",
+});
 
-provide(filterFormInjectionKeyName, filterForm);
-
-
+// provide(filterFormInjectionKeyName, filterForm);
 
 //4. Task section
-const isLoaded = ref(false)
-const targetTask = ref<ITaskItem>(
-  {
-    id: 1,
-    name: 'Onboarding Introduction',
-    subHeading: 'A brief introduction to the tasks required.',
-    requiresSubmit: false,
-    status: 'completed',
-    fields: [
-      {
-        content: "",
-        id: "filterForm",
-        type: "inputText",
-        validation: {
-          min: 3,
-          max: 300,
-        },
-        size: {
-          lg: 12,
-          md: 12,
-          sm: 12,
-          xs: 12,
-        }
-      }
-    ]
-  },
-);
+const isLoaded = ref(false); 
+const targetTask = ref<ITaskItem>({
+  id: 1,
+  name: "Onboarding Introduction",
+  subHeading: "A brief introduction to the tasks required.",
+  requiresSubmit: false,
+  status: "completed",
+  fields: [
+    {
+      content: "",
+      id: "filterForms",
+      type: "inputText",
+      validation: {
+        min: 3,
+        max: 300,
+      },
+      size: {
+        lg: 12,
+        md: 12,
+        sm: 12,
+        xs: 12,
+      },
+    },
+  ],
+});
 
 /**
- * point up a task 
+ * point up a task
  * @param {event: Event} an event object
  */
 function onTaskListHolder(ev: Event) {
@@ -126,16 +128,22 @@ function onTaskListHolder(ev: Event) {
 /**
  * fetch the task pointed
  */
-watch(activeTaskId, async (newVal) => {
-  isLoaded.value = false
-  await taskStore.getItem(ETaskAPIs.getTask, newVal)
-    .then((item) => {
-      targetTask.value = JSON.parse(JSON.stringify(item))
-      isLoaded.value = true
-    })
-},
+watch(
+  activeTaskId,
+  async (newId) => {
+    isLoaded.value = false;
+    // @ts-expect-error: a TS bug
+    await taskStore.getItem(ETaskAPIs.getTask, newId).then((item) => {
+      targetTask.value = JSON.parse(JSON.stringify(item));
+      isLoaded.value = true;
+    });
+  },
   { immediate: true }
 );
+
+function onFormCollHolder({ index, val }: IOnFormCollHolder) {
+  filterForm.value.content = val;
+}
 
 
 
@@ -146,29 +154,39 @@ watch(activeTaskId, async (newVal) => {
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
-      <!-- <AI_InputForm :injectionKeyName="filterFormInjectionKeyName" class="mt-2" /> -->
+      <AI_InputForm
+        @formColling="onFormCollHolder"
+        :form="filterForm"
+        :index="0"
+        class="mt-2"
+      />
 
-      <div @click="onTaskListHolder" v-if="collectionList.length" :class="{ show: runCascadeAppearance }">
-        <ListItem v-for="(task, ind) of collectionList" :key="ind" :isItemActive="task.id === activeTaskId"
-          v-memo="[task.id, task.id === activeTaskId]" class="list-item" :item-data="task" />
+      <div
+        @click="onTaskListHolder"
+        v-if="collectionList.length"
+        :class="{ show: runCascadeAppearance }"
+      >
+        <ListItem
+          v-for="(task, ind) of collectionList"
+          :key="ind"
+          :isItemActive="task.id === activeTaskId"
+          v-memo="[task.id, task.id === activeTaskId]"
+          class="list-item"
+          :item-data="task"
+        />
       </div>
       <div v-else class="uppercase w-full text-center text-yellow-500">
         the tasks matched the filter are absent
       </div>
     </section>
 
-
-
-
-    <section v-if="isLoaded"
-      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2">
+    <section
+      v-if="isLoaded"
+      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2"
+    >
       <Task :targetTask />
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
-
-
-
-
   </q-page>
 </template>
 
@@ -222,4 +240,5 @@ $appear: $OutCubic 0.5s;
 // .task-enter-from, .task-leave-to {
 //   opacity: 0;
 //   left: -40px;
-// }</style>
+// }
+</style>

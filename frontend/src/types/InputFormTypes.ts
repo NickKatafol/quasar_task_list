@@ -1,15 +1,18 @@
 import { ITaskItemField } from "./TaskTypes"
 
-export interface IInputFormProps {
+export interface IFormProps {
   index?: number
-  injectionKeyName?: string
+  form: IFormSet
 }
 
-export interface IInputFormInject extends ITaskItemField  {
+export interface IFormSet extends ITaskItemField  {
   placeholder?: string
   icon?: 'search' | 'attachment'
 }
 
-
+export interface IOnFormCollHolder {
+  index: number
+  val: any
+}
 
 

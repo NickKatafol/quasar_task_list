@@ -1,5 +1,5 @@
 //main
-export interface ITaskItem extends ITaskCollectionItem{
+export interface ITaskItem extends ITaskCollectionItem {
   requiresSubmit: boolean
   fields: ITaskItemField[]
 }
@@ -19,11 +19,10 @@ export interface ITaskItemField {
   label?: string
   optional?: boolean
   validation?: {
-					min?: number
-					max?: number
-          acceptType?: UFileAcceptedType
-				}
-
+    min?: number
+    max?: number
+    acceptType?: UFileAcceptedType
+  }
   size?: {
     "max-sm"?: UFieldSizeRange
     xs?: UFieldSizeRange
@@ -31,7 +30,6 @@ export interface ITaskItemField {
     md?: UFieldSizeRange
     lg?: UFieldSizeRange
   }
-  // size?: Record<UViewportSize, UFieldSizeRange>
 }
 
 export type UViewportSize = 'max-sm' | 'xs' | 'sm' | 'md' | 'lg'
