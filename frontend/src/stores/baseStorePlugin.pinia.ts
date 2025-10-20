@@ -91,21 +91,23 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
   /**
    * calls GET function and assigns response to item value
-   * @param {enum} url API endpoint
+   * @param {Enum} url API endpoint
    */
   const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: any): Promise<boolean> => {
+    const fullURL = url.replace(/:[^\/]+/, String(taskId));
     
-    console.log('postItem pl=====', formDataCollection)
-    
-    
+    console.log('formDataCollection ==postItem===', formDataCollection)
+
     return await api
-      .get(url)
+      .get(fullURL)
       .then(async (response: AxiosResponse<ITaskItem>) => {
         await handleApiResponse(response);
 
-        items.value.push(response.data);
-
-        handleApiSuccess(`${context.store.$id} retrieved successfully`);
+        // items.value.push(response.data);
+        // (!)in the response is not the data refreshed
+        console.log('postItem RESPONCE =====', response.data)
+    
+        handleApiSuccess(`${context.store.$id} SAVED successfully: ${response.data.data[0]}`);
         return true;
       })
       .catch(() => {
@@ -114,7 +116,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       })
       // @ts-expect-error: Temporary workaround
       .finally((isSuccess: boolean) => {
-        // loading.value = false;
         return isSuccess;
       });
   };

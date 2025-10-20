@@ -11,7 +11,7 @@ export interface IFormSet extends ITaskItemField  {
 }
 
 export interface IOnFormCallHolder {
-  index: number
+  formIndex: number
   val: any
   formErrorCount: number
 }

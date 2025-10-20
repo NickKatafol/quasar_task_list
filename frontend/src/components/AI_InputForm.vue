@@ -118,9 +118,7 @@ const output = computed({
 
     buffer.value = val
     formErrorCount.value = countTheErrors()
-
-    console.log('emit from the form ==', { index: index?.value, val, formErrorCount: formErrorCount.value })
-    emits('formCalling', { index: index?.value, val, formErrorCount: formErrorCount.value })
+    emits('formCalling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value })
   }
 });
 

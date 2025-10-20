@@ -8,9 +8,11 @@ import { ETaskAPIs } from 'src/types/TaskAPIs';
 import { Notify } from 'quasar';
 import { isProxy } from 'util/types';
 
-const { targetTask } = defineProps<{
+const { targetTask: targetTask_ } = defineProps<{
   targetTask: ITaskItem
 }>();
+
+const targetTask = JSON.parse(JSON.stringify(targetTask_))
 
 const taskStore = useTaskStore();
 
@@ -50,8 +52,8 @@ function collectTheErrors() {
     errorCount += val.formErrorCount
   };
 
-  for(let field of targetTask.fields) {
-    if(field.type !== 'paragraph')
+  for (let field of targetTask.fields) {
+    if (field.type !== 'paragraph')
       totalFieldCount++
   }
   const untouchedFormCount = totalFieldCount - Object.keys(formDataCollection.value).length
@@ -64,25 +66,29 @@ function collectTheErrors() {
 
 
 
-function onFormCallHolder({ index, val, formErrorCount }: IOnFormCallHolder) {
+function onFormCallHolder({ formIndex, val, formErrorCount }: IOnFormCallHolder) {
   // @ts-expect-error: Temporary workaround
-  formDataCollection.value[index] = { index, val, formErrorCount }
+  formDataCollection.value[formIndex] = { formIndex, val, formErrorCount }
 }
 
 
 function onFormSubmit() {
-  collectTheErrors()
+  // collectTheErrors()
 
-  if (warningMessage.value) {
-    Notify.create({
-      type: 'negative',
-      message: warningMessage.value,
-    });
+  // if (warningMessage.value) {
+  //   Notify.create({
+  //     type: 'negative',
+  //     message: warningMessage.value,
+  //   });
 
-    return
-  };
+  //   return
+  // };
 
-  taskStore.postItem(ETaskAPIs.getTask, targetTask.value, formDataCollection.value)
+  // @ts-expect-error: TS is smart too mach
+  taskStore.postItem(ETaskAPIs.getTask, targetTask.id, formDataCollection.value)
+    .then(isSuccess => {
+      console.log('isSuccess', isSuccess)
+    })
 }
 
 
@@ -99,7 +105,9 @@ function onFormSubmit() {
           @formCalling="onFormCallHolder" class="mt-2" />
       </div>
 
-      <div v-if="!isParagraphOnly" class="flex">
+      <div>formDataCollection == {{ formDataCollection }}</div>
+
+      <div v-if="!isParagraphOnly" class="flex mt-4">
         <q-btn @click="onFormSubmit" color="primary" label="submit" class="ml-auto left-0 uppercase" />
       </div>
     </div>
