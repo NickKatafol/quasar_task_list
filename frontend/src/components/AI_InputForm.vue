@@ -80,6 +80,7 @@ watch(() => CSS.value, () => {
 //3. Validation
 const warnings = ref({ min: '', max: '', attachmentType: '' });
 const formErrorCount = ref(0);
+
 /**
  * count the form errors 
  */

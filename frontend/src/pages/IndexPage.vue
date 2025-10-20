@@ -24,7 +24,7 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
   if (isSuccess) {
     activeTaskId.value = taskStore.collection[0]?.id || -1;
     setTimeout(() => (runCascadeAppearance.value = true), 300);
-  };
+  }
 });
 
 /**
@@ -68,7 +68,6 @@ onMounted(() => {
     document.getElementById(filterForm.value.id + "0")?.focus();
 });
 
-
 const filterForm = ref<IFormSet>({
   content: "",
   id: "filterForm",
@@ -86,9 +85,8 @@ const filterForm = ref<IFormSet>({
   icon: "search",
 });
 
-
 //4. Task section
-const isLoaded = ref(false); 
+const isLoaded = ref(false);
 const targetTask = ref<ITaskItem>({
   id: 1,
   name: "Onboarding Introduction",
@@ -121,7 +119,7 @@ const targetTask = ref<ITaskItem>({
 function onTaskListHolder(ev: Event) {
   const targetElement = event?.target as HTMLElement;
   activeTaskId.value = Number(targetElement.dataset.id);
-};
+}
 
 /**
  * fetch the task pointed
@@ -139,12 +137,9 @@ watch(
   { immediate: true }
 );
 
-function onFormCallHolder({ index, val }: IOnFormCallHolder) {
+function onFormCallHolder({ formIndex, val }: IOnFormCallHolder) {
   filterForm.value.content = val;
-};
-
-
-
+}
 </script>
 
 <template>
