@@ -64,7 +64,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     //Preventing an innesesary fetch while the item is downloaded already
     let item = items.value.find(item => item.id === id);
 
-    if (item){
+    if (item) {
       loading.value = false;
       return Promise.resolve(item);
     }
@@ -99,26 +99,20 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    */
   const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: any): Promise<boolean> => {
-    loading.value = true;
-
     const fullURL = url.replace(/:[^\/]+/, String(taskId));
 
     return await api
       .get(fullURL)
       .then(async (response: AxiosResponse<ITaskItem>) => {
         await handleApiResponse(response);
-        console.log('saved data =====', formDataCollection)
-
-        handleApiSuccess(`${context.store.$id} SAVED successfully`);
+        handleApiSuccess(`${context.store.$id} SAVED successfully=== !!!`);
         return true;
       })
       .catch(() => {
         handleApiError(`error getting ${context.store.$id}`);
         return false;
       })
-      // @ts-expect-error: Temporary workaround
-      .finally((isSuccess: boolean) => {
-        loading.value = false;
+      .finally((isSuccess: boolean): boolean => {
         return isSuccess;
       });
   };
@@ -130,7 +124,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   const getCollection = async (url: ETaskAPIs): Promise<boolean> => {
     loading.value = true;
 
-    if (collection.value.length){
+    if (collection.value.length) {
       loading.value = false;
       return Promise.resolve(true);
     }
@@ -149,7 +143,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         handleApiError(`error getting ${context.store.$id}s`);
         return false;
       })
-      // @ts-expect-error: Temporary workaround
       .finally((isSuccess: boolean) => {
         loading.value = false;
         return isSuccess;

@@ -70,7 +70,7 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 
 
 //3. Submit support
-const formDataCollection = ref<{[key: string]: any}>({});
+const formDataCollection = ref<{ [key: string]: any }>({});
 const warningMessage = ref("");
 const isBtnDisabled = ref(false);
 
@@ -113,8 +113,12 @@ function onFormCallHolder({ formIndex, val, formErrorCount }: IOnFormCallHolder)
   formDataCollection.value[formIndex] = { formIndex, val, formErrorCount };
 }
 
+
+/**
+ * Submiting the task up
+ */
 async function onFormSubmit() {
-  // collectTheErrorsToTheMessage()                   <<<<<<<<<<<<<<<<<<<<<<<<<<<
+  // collectTheErrorsToTheMessage()
 
   if (warningMessage.value) {
     Notify.create({
@@ -124,23 +128,28 @@ async function onFormSubmit() {
     return;
   }
 
-  await taskStore
-    // @ts-expect-error: TS is smart too mach
-    .postItem(ETaskAPIs.getTask, targetTask.value.id, formDataCollection.value)
+  // @ts-expect-error: TS is smart too mach
+  await taskStore.postItem(ETaskAPIs.getTask, targetTask.value.id, formDataCollection.value)
     .then((isSuccess) => {
-      if (isSuccess) {
-        if (targetTask.value)
-          refreshFormDataThroughOut(targetTask.value, [["isDisabled", true]]);
-        isBtnDisabled.value = true;
-      }
+      if (isSuccess && targetTask.value && targetTask.value.fields && targetTask?.value?.fields[0] )
+        // refreshFormDataThroughOut(targetTask.value, [["isDisabled", true]]);
+      isBtnDisabled.value = true;
     })
     .catch((e) => {
       console.error(e);
     });
 }
 
-</script>
 
+
+
+
+console.log('RELOAD THE PAGE')
+
+// && targetTask?.value?.fields[0].hasOwnProperty('isDisabled')
+
+
+</script>
 
 <template>
   <div>
@@ -148,8 +157,8 @@ async function onFormSubmit() {
       <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
       <div class="flex justify-between" v-if="!LOADING && targetTask">
-        <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'ai-if'" :form
-          :taskId="targetTask.id" :index="ind" @form-calling="onFormCallHolder" />
+        <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'ai-if'" :form :taskId="targetTask.id"
+          :index="ind" @form-calling="onFormCallHolder" />
       </div>
 
       <div>formDataCollection === {{ formDataCollection }}</div>
