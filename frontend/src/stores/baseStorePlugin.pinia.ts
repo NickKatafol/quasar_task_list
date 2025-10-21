@@ -96,8 +96,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: any): Promise<boolean> => {
     const fullURL = url.replace(/:[^\/]+/, String(taskId));
 
-    console.log('saved data =====', formDataCollection)
-
     return await api
       .get(fullURL)
       .then(async (response: AxiosResponse<ITaskItem>) => {

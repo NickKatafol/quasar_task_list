@@ -55,27 +55,41 @@ if (form.value && form.value.id)
 const repaint = ref(true);
 const key = ref(Date.now());
 
-const CSS = computed<string>(() => {
-  let style = ''
-  if (form.value && form.value.size)
-    for (let [key, val] of Object.entries(form.value.size)) {
-      const width = 100 / 12 * val + '%'
 
-      if (key === 'xs')
-        style += ` max-sm:w-[${width}] `       //'xs' do NOT work with tailwind
-      else
-        style += ` ${key}:w-[${width}] `
-    }
+// const CSS = computed<string>(() => {
+//   return styleGenerator(form.value.size)
+// });
+
+
+const CSS = computed<string>(() => {
+  const arr = ['w-[0%]', 'w-[8.33%]', 'w-[16.66%]', 'w-[25%]', 'w-[33.33%]', 'w-[41.66%]', 'w-[50%]', 'w-[58.33%]', 'w-[66.66%]', 'w-[75%]', 'w-[83.33%]', 'w-[91.66%]', 'w-[100%]'];
+  const size = {
+    md: 1,
+    sm: 5,
+  }
+
+  let style = ''
+
+  for (let [key, val] of Object.entries(size)) {
+    let kk = `${key}:${arr[val]} `
+
+    if (kk === 'md:w-[8.33%] ')
+      style += 'md:w-[8.33%] '
+    if (kk === 'sm:w-[41.66%] ')
+      style += 'sm:w-[41.66%] '
+  }
+
+  console.log('====computed_style==', style)
 
   return style;
 });
 
 
-watch(() => CSS.value, async () => {
+watch(() => CSS.value, async (newVal) => {
   repaint.value = false;
   // setTimeout(() => repaint.value = true, 200)
   await nextTick(() => { repaint.value = true; key.value = Date.now(); });
-})
+}, { immediate: true })
 
 
 //3. Validation
@@ -147,7 +161,8 @@ function onFileHolder({ target }: any) {
 <template>
   <div v-if="repaint" :key="key" :class="[CSS]" class="form-wrapper">
     <div v-if="form.label">
-      <span class="capitalize">{{ form.label }} == {{ form.isDisabled }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
+      <span class="capitalize">{{ form.label }} == {{ form.isDisabled }} </span><span v-if="form.optional"
+        class="text-[0.7rem] opacity-80">
         (Optional)</span>
     </div>
 
@@ -155,23 +170,24 @@ function onFileHolder({ target }: any) {
       {{ form.content }}
     </div>
 
-    <select v-else-if="form.type === 'inputSelect'" :disabled="form.isDisabled == null ? false : form.isDisabled"  
-    class="select-form" v-model="output">
+    <select v-else-if="form.type === 'inputSelect'" :disabled="form.isDisabled == null ? false : form.isDisabled"
+      class="select-form" v-model="output">
       <option disabled :value="''">Select Country</option>
-      <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" 
-      :disabled="form.isDisabled == null ? false : form.isDisabled">
+      <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value"
+        :disabled="form.isDisabled == null ? false : form.isDisabled">
         {{ set.label }}
       </option>
     </select>
 
     <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full">
-      <textarea v-model="output" :disabled="form.isDisabled == null ? false : form.isDisabled" rows="10" maxlength="400" minlength="3"
-        class="border border-gray-500 rounded-[6px] w-full"></textarea>
+      <textarea v-model="output" :disabled="form.isDisabled == null ? false : form.isDisabled" rows="10" maxlength="400"
+        minlength="3" class="border border-gray-500 rounded-[6px] w-full"></textarea>
     </div>
 
     <div v-else class="input-container">
-      <input v-model="output" :disabled="form.isDisabled == null ? false : form.isDisabled" @change="onFileHolder" accept="'image/*" :type="toHTMLinputType[form.type]" :id="htmlID"
-        :placeholder="form.placeholder || ''" class="input-container__input" />
+      <input v-model="output" :disabled="form.isDisabled == null ? false : form.isDisabled" @change="onFileHolder"
+        accept="'image/*" :type="toHTMLinputType[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
+        class="input-container__input" />
       <div :class="{
         'input-container__search-icon': form.icon === 'search',
         'input-container__attachment-icon': form.icon === 'attachment',
