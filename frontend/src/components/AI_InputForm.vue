@@ -196,12 +196,11 @@ function onFileHolder({ target }: any) {
 <template>
   <div class="form-wrapper" :class="[`custom-${taskId}-${form.id}`]">
     <div v-if="form.label">
-      <span class="capitalize">{{ form.label }} = {{ isDisable }}</span><span v-if="form.optional"
-        class="text-[0.7rem] opacity-80">
-        (Optional)</span>
+      <span class="capitalize">{{ form.label }}</span> <span v-if="form.optional"
+        class="text-[0.7rem] opacity-80"> (Optional)</span>
     </div>
 
-    <div v-if="form.type === 'paragraph'">
+    <div v-if="form.type === 'paragraph'" :class="{title: form.isTitle}">
       {{ form.content }}
     </div>
 
@@ -236,6 +235,13 @@ function onFileHolder({ target }: any) {
 </template>
 
 <style scoped lang="scss">
+.title {
+  font-weight: 700;
+  font-size: 1.5rem;
+  line-height: 2rem;
+  margin-bottom: 0.5rem;
+}
+
 input[type="file"]::file-selector-button {
   width: rem(50);
   height: rem(25);

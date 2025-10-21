@@ -22,7 +22,21 @@ const targetTask = ref<ITaskItem>()
 watch(
   () => activeTaskId,
   async (newVal) => {
-    targetTask.value = taskStore.items.find(item => item.id === newVal)
+    targetTask.value = JSON.parse(JSON.stringify(taskStore.items.find(item => item.id === newVal)))
+
+    //Push the header as the additional field on the top into the fields.
+    targetTask.value?.fields.unshift({
+      id: '1-0',
+      type: 'paragraph',
+      content: targetTask.value.name,
+      size: {
+        lg: 12,
+        md: 12,
+        sm: 12,
+        xs: 12,
+      },
+      isTitle: true
+    })
   },
   { immediate: true }
 );
@@ -106,7 +120,7 @@ async function onFormSubmit() {
   await taskStore.postItem(ETaskAPIs.getTask, targetTask.value.id, formDataCollection.value)
     .then((isSuccess) => {
       if (isSuccess && targetTask.value) {
-        taskStore.SET_DISABLE_STATUS({taskId: targetTask.value.id, isDisable: true})
+        taskStore.SET_DISABLE_STATUS({ taskId: targetTask.value.id, isDisable: true })
       }
     })
     .catch((e) => {
@@ -125,14 +139,10 @@ const isBtnDisabled = computed(() => {
 <template>
   <div>
     <div v-if="!LOADING && targetTask">
-      <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
-
       <div class="flex justify-between" v-if="!LOADING && targetTask">
         <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'ai-if'" :form :taskId="targetTask.id"
           :index="ind" @form-calling="onFormCallHolder" />
       </div>
-
-      <div>formDataCollection === {{ formDataCollection }}</div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">
         <q-btn :disable="isBtnDisabled" color="primary" label="submit" class="ml-auto left-0 uppercase"
