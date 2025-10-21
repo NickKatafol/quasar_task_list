@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { onMounted, watch } from 'vue';
+import { watch } from 'vue';
 import type { IFormProps } from 'src/types/InputFormTypes';
 import type { ITaskItemField, UFieldType } from 'src/types/TaskTypes';
-import { computed, ref, toRefs, nextTick } from 'vue';
+import { computed, ref, toRefs } from 'vue';
 
 //1. common
 const pr = defineProps({
@@ -21,20 +21,24 @@ const pr = defineProps({
       isDisabled: false
     })
   },
+  taskId: {
+    type: Number,
+    default: 0
+  },
   index: {
     type: Number,
     default: 0
-  }
+  },
 });
 
-const { form, index } = toRefs<IFormProps>(pr);
+const { form, taskId, index } = toRefs<IFormProps>(pr);
 
 const emits = defineEmits<{
   'form-calling': [pl: any]
 }>();
 
-type U_html_inputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph';
-const toHTMLinputType: Record<UFieldType, U_html_inputTypes> = {
+type UInputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph';
+const HTMLinputTypeMatch: Record<UFieldType, UInputTypes> = {
   'paragraph': 'paragraph',
   'inputText': 'text',
   'inputDocument': 'file',
@@ -49,11 +53,7 @@ if (form.value && form.value.id)
 
 
 //2. CSS
-const repaint = ref(true);
-const key = ref(Date.now());
-
 const style = ref(``)
-const CSS = ref(``)
 
 function styleGenerator(size: ITaskItemField['size']): string {
   const widthRange = {
@@ -71,57 +71,40 @@ function styleGenerator(size: ITaskItemField['size']): string {
     '12': 100
   }
 
-  console.log('===SIZE===', size)
-    
-  if (size)
+  if (size && taskId?.value)
     return `
-      <style>
       @media (width <=40rem) {
-        .custom {
-          width: ${widthRange[size?.xs]}% !important;
+        .custom-${taskId.value}-${form.value.id} {
+          min-width: ${widthRange[size?.xs]}% !important;
         }
       }
       @media (width >=40rem) {
-        .custom {
-          width: ${widthRange[size?.sm]}% !important;
+        .custom-${taskId.value}-${form.value.id} {
+          min-width: ${widthRange[size?.sm]}% !important;
         }
       }
       @media (width >=48rem) {
-        .custom {
-          width: ${widthRange[size?.md]}% !important;
+        .custom-${taskId.value}-${form.value.id} {
+          min-width: ${widthRange[size?.md]}% !important;
         }
       }
       @media (width >=64rem) {
-        .custom {
-          width: ${widthRange[size?.lg]}% !important;
+        .custom-${taskId.value}-${form.value.id} {
+          min-width: ${widthRange[size?.lg]}% !important;
         }
       }
-      .custom {
-        color: red;
-      }
-      </style>
     `
   return ``
 }
 
 watch(() => form.value.size, newVal => {
-  console.log('newVal ====', newVal)
-
   style.value = styleGenerator(newVal)
-  CSS.value = style.value
-})
+  const styleEl = document.createElement('style')
+  styleEl.innerText = style.value
+  document.head.append((styleEl))
 
-// onMounted(() => {
-//   console.log(`css ==${index?.value}==`, form.value.size)
+}, { immediate: true, deep: true })
 
-// })
-
-  // style.value = styleGenerator({
-	// 				lg: 10,
-	// 				md: 4,
-	// 				sm: 9,
-	// 				xs: 3,
-	// 			})
 
 
 //3. Validation
@@ -139,6 +122,7 @@ function countTheErrors(): number {
   }
   return errorCount
 }
+
 
 //4. Data output
 const buffer = ref('');
@@ -170,6 +154,9 @@ const output = computed({
   }
 });
 
+/**
+ * processing the captured file
+ */
 function onFileHolder({ target }: any) {
   if (target?.type !== 'file')
     return
@@ -180,8 +167,10 @@ function onFileHolder({ target }: any) {
     warnings.value.attachmentType = `The .${fileType} document you downloaded is not permitted by its format.`
   else {
     warnings.value.attachmentType = ''
+
     let fd = new FormData()
     fd.append('file', target.files[0])
+
     formErrorCount.value = countTheErrors()
     emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value })
   }
@@ -191,13 +180,9 @@ function onFileHolder({ target }: any) {
 </script>
 
 <template>
-  <div v-if="repaint" :key="key" class="form-wrapper custom">
-    <div v-html="CSS">
-    </div>
-
+  <div class="form-wrapper" :class="[`custom-${taskId}-${form.id}`]">
     <div v-if="form.label">
-      <span class="capitalize">{{ form.label }} == {{ form.isDisabled }} </span><span v-if="form.optional"
-        class="text-[0.7rem] opacity-80">
+      <span class="capitalize">{{ form.label }}</span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
         (Optional)</span>
     </div>
 
@@ -221,7 +206,7 @@ function onFileHolder({ target }: any) {
 
     <div v-else class="input-container">
       <input v-model="output" :disabled="form.isDisabled == null ? false : form.isDisabled" @change="onFileHolder"
-        accept="'image/*" :type="toHTMLinputType[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
+        accept="'image/*" :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
         class="input-container__input" />
       <div :class="{
         'input-container__search-icon': form.icon === 'search',
@@ -257,10 +242,8 @@ input[type="file"] {
 
 .form-wrapper {
   border: red 1px solid;
-
   .select-form {
-    // width: 100%;
-    // flex: 1;
+    width: 100%;
     min-height: rem(40);
     border: $gray_medium 1px solid;
     border-radius: rem(6);

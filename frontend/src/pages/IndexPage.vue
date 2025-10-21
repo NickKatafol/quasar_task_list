@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ITaskItem, ITaskCollectionItem } from "../types/TaskTypes";
+import type { ITaskCollectionItem } from "../types/TaskTypes";
 import { ETaskAPIs } from "../types/TaskAPIs"; //An Enum need to be imported as a variable.
 import { useTaskStore } from "src/stores/taskStore";
 import { computed, onMounted, ref, watch } from "vue";
@@ -14,6 +14,7 @@ const taskStore = useTaskStore();
 const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
 const LOADING = computed(() => taskStore.loading);
+const isLoaded = ref(false);
 
 //2. Collection List
 /**
@@ -87,33 +88,6 @@ const filterForm = ref<IFormSet>({
 });
 
 //4. Task section
-const isLoaded = ref(false);
-// const targetTask = ref<ITaskItem>({
-//   id: 1,
-//   name: "Onboarding Introduction",
-//   subHeading: "A brief introduction to the tasks required.",
-//   requiresSubmit: false,
-//   status: "completed",
-//   fields: [
-//     {
-//       content: "",
-//       id: "filterForms",
-//       type: "inputText",
-//       validation: {
-//         min: 3,
-//         max: 300,
-//       },
-//       size: {
-//         lg: 9,
-//         md: 9,
-//         sm: 9,
-//         xs: 9,
-//       },
-//       isDisabled: false
-//     },
-//   ],
-// });
-
 /**
  * point up a task
  * @param {event: Event} an event object
@@ -156,8 +130,6 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
-<div>LOADING = {{ LOADING }}</div>
-
       <AI_InputForm
         class="mt-2"
         :index="0"
@@ -172,14 +144,14 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
       >
         <ListItem
           v-for="(task, ind) of collectionList"
-          :key="ind"
+          :key="ind + 'list'"
           :isItemActive="task.id === activeTaskId"
           v-memo="[task.id, task.id === activeTaskId]"
           class="list-item"
           :item-data="task"
         />
       </div>
-      <div v-else class="uppercase w-full text-center text-yellow-500 mt-10">
+      <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">
         the tasks matched the filter are absent
       </div>
     </section>

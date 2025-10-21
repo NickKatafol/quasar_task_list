@@ -107,10 +107,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       .get(fullURL)
       .then(async (response: AxiosResponse<ITaskItem>) => {
         await handleApiResponse(response);
-
-        // items.value.push(response.data);
-        // (!)in the response is not the data refreshed
-
         console.log('saved data =====', formDataCollection)
 
         handleApiSuccess(`${context.store.$id} SAVED successfully`);

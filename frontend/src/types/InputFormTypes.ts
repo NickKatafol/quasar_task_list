@@ -2,6 +2,7 @@ import { ITaskItemField } from "./TaskTypes"
 
 export interface IFormProps {
   form: IFormSet
+  taskId?: number
   index?: number
 }
 

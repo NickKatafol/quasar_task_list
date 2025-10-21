@@ -7,8 +7,6 @@ import { useTaskStore } from "src/stores/taskStore";
 import { ETaskAPIs } from "src/types/TaskAPIs";
 import { Notify } from "quasar";
 
-console.log('===Task_Page get reloaded ===')
-
 //1. get initial data
 const { activeTaskId } = defineProps<{
   activeTaskId: ITaskItem['id']
@@ -18,36 +16,8 @@ const taskStore = useTaskStore();
 const LOADING = computed(() => taskStore.loading);
 const isLoaded = ref(false);
 const targetTask = ref<ITaskItem>()
-// const targetTask = ref<ITaskItem | undefined>({
-//   id: 1,
-//   name: "Onboarding Introduction",
-//   subHeading: "A brief introduction to the tasks required.",
-//   requiresSubmit: false,
-//   status: "completed",
-//   fields: [
-//     {
-//       label: "middle name",
-//       optional: false,
-//       content: "",
-//       id: "filterForms",
-//       type: "inputText",
-//       validation: {
-//         min: 3,
-//         max: 300,
-//       },
-//       size: {
-//         lg: 3,
-//         md: 3,
-//         sm: 3,
-//         xs: 3,
-//       },
-//       isDisabled: false,
-//     },
-//   ],
-// });
 
 /**
- * 
  * targetTask get refreshed by new props data
  */
 watch(
@@ -56,14 +26,13 @@ watch(
     isLoaded.value = false;
     targetTask.value = taskStore.items.find(item => item.id === newVal)
 
-    if(targetTask.value)
-    refreshFormDataThroughOut(targetTask.value, [
-      ["isDisabled", false],
-      ["content", ""],
-    ]);
+    if (targetTask.value)
+      refreshFormDataThroughOut(targetTask.value, [
+        ["isDisabled", false],
+        ["content", ""],
+      ]);
 
     await nextTick(() => {
-      rerenderingKey.value += 111;
       isLoaded.value = true;
     });
   },
@@ -96,10 +65,10 @@ function refreshFormDataThroughOut({ fields }: ITaskItem, keyValueArr: TKeyValue
 const isParagraphOnlyOnThePage = computed<boolean>(() => {
   const formNames = new Set();
 
-  if(targetTask.value)
-  for (const item of targetTask.value.fields) {
-    formNames.add(item.type);
-  }
+  if (targetTask.value)
+    for (const item of targetTask.value.fields) {
+      formNames.add(item.type);
+    }
   return formNames.has("paragraph") && formNames.size === 1;
 });
 
@@ -107,7 +76,7 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 
 
 //3. Submit support
-const formDataCollection = ref({}); // The Map will be better. For next improvement.
+const formDataCollection = ref({});
 const warningMessage = ref("");
 const isBtnDisabled = ref(false);
 
@@ -131,9 +100,11 @@ function collectTheErrorsToTheMessage() {
     errorCount += val.formErrorCount;
   }
 
-  for (const field of targetTask.value.fields) {
-    if (field.type !== "paragraph") totalFieldCount++;
-  }
+  if (targetTask.value)
+    for (const field of targetTask.value.fields) {
+      if (field.type !== "paragraph") totalFieldCount++;
+    }
+
   const untouchedFormCount =
     totalFieldCount - Object.keys(formDataCollection.value).length;
 
@@ -142,9 +113,8 @@ function collectTheErrorsToTheMessage() {
     emptyValueCount || untouchedFormCount
       ? `you have ${emptyValueCount + untouchedFormCount} unfilled fields`
       : "";
-  warningMessage.value = `${errorCountMessage} ${
-    errorCountMessage && emptyValueCountMessage ? " , " : ""
-  } ${emptyValueCountMessage}`;
+  warningMessage.value = `${errorCountMessage} ${errorCountMessage && emptyValueCountMessage ? " , " : ""
+    } ${emptyValueCountMessage}`;
 }
 
 function onFormCallHolder({ formIndex, val, formErrorCount }: IOnFormCallHolder) {
@@ -167,9 +137,9 @@ async function onFormSubmit() {
     .postItem(ETaskAPIs.getTask, targetTask.value.id, formDataCollection.value)
     .then((isSuccess) => {
       if (isSuccess) {
-        refreshFormDataThroughOut(targetTask.value, [["isDisabled", true]]);
+        if (targetTask.value)
+          refreshFormDataThroughOut(targetTask.value, [["isDisabled", true]]);
         isBtnDisabled.value = true;
-        rerenderingKey.value += 1;
       }
     })
     .catch((e) => {
@@ -177,42 +147,24 @@ async function onFormSubmit() {
     });
 }
 
-const rerenderingKey = ref("5");
 </script>
 
 
 <template>
   <div>
-  <div>isLoaded === {{ isLoaded }}</div>
-  <div>LOADING ==== {{ LOADING }}</div>
-  <div>rerenderingKey ==== {{ rerenderingKey }}</div>
-
-    <div v-if="isLoaded && !LOADING && targetTask" :key="rerenderingKey">
+    <div v-if="isLoaded && !LOADING && targetTask">
       <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
-      <div class="flex justify-between" v-if="isLoaded && !LOADING && targetTask" :key="rerenderingKey + '5'">
-        <AI_InputForm
-          v-for="(form, ind) of targetTask.fields"
-          :key="ind + rerenderingKey"
-          class="mt-2"
-          :form
-          :index="ind"
-          @form-calling="onFormCallHolder"
-        />
+      <div class="flex justify-between" v-if="isLoaded && !LOADING && targetTask">
+        <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'ai-if'" :form
+          :taskId="targetTask.id" :index="ind" @form-calling="onFormCallHolder" />
       </div>
-      <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
-
 
       <div>formDataCollection === {{ formDataCollection }}</div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">
-        <q-btn
-          :disable="isBtnDisabled"
-          color="primary"
-          label="submit"
-          class="ml-auto left-0 uppercase"
-          @click="onFormSubmit"
-        />
+        <q-btn :disable="isBtnDisabled" color="primary" label="submit" class="ml-auto left-0 uppercase"
+          @click="onFormSubmit" />
       </div>
     </div>
   </div>
