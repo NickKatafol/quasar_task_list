@@ -151,21 +151,21 @@ function onFormCallHolder({ val }: IOnFormCallHolder) {
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
       <AI_InputForm
-        @formCalling="onFormCallHolder"
-        :form="filterForm"
-        :index="0"
         class="mt-2"
+        :index="0"
+        :form="filterForm"
+        @form-calling="onFormCallHolder"
       />
 
       <div
-        @click="onTaskListHolder"
-        v-if="collectionList.length"
         :class="{ show: runCascadeAppearance }"
+        v-if="collectionList.length"
+        @click="onTaskListHolder"
       >
         <ListItem
           v-for="(task, ind) of collectionList"
           :key="ind"
-          :isItemActive="task.id === activeTaskId"
+          :is-itemActive="task.id === activeTaskId"
           v-memo="[task.id, task.id === activeTaskId]"
           class="list-item"
           :item-data="task"

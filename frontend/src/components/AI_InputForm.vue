@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { watch } from 'vue';
-import { nextTick } from 'process';
 import type { IFormProps } from 'src/types/InputFormTypes';
-import { UFieldType } from 'src/types/TaskTypes';
-import { computed, inject, type Ref, ref, toRefs } from 'vue';
+import type { UFieldType } from 'src/types/TaskTypes';
+import { computed, ref, toRefs, nextTick } from 'vue';
 
 //1. common
 const pr = defineProps({
@@ -67,14 +66,15 @@ const CSS = computed<string>(() => {
       else
         style += ` ${key}:w-[${width}] `
     }
+
   return style;
 });
 
 
-watch(() => CSS.value, () => {
+watch(() => CSS.value, async () => {
   repaint.value = false;
   // setTimeout(() => repaint.value = true, 200)
-  nextTick(() => { repaint.value = true; key.value = Date.now(); });
+  await nextTick(() => { repaint.value = true; key.value = Date.now(); });
 })
 
 
@@ -137,18 +137,17 @@ function onFileHolder({ target }: any) {
     let fd = new FormData()
     fd.append('file', target.files[0])
     formErrorCount.value = countTheErrors()
-    emits('formCalling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value })
+    emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value })
   }
 }
 
-const disable = form.isDisabled == null ? false : form.isDisabled
 
 </script>
 
 <template>
-  <div v-if="repaint" :key="key" :class="{ CSS: repaint }" class="form-wrapper w-full">
-    <div v-if="form.label" style="width: 100%">
-      <span class="capitalize">{{ form.label }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
+  <div v-if="repaint" :key="key" :class="[CSS]" class="form-wrapper">
+    <div v-if="form.label">
+      <span class="capitalize">{{ form.label }} == {{ form.isDisabled }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
         (Optional)</span>
     </div>
 
@@ -156,7 +155,8 @@ const disable = form.isDisabled == null ? false : form.isDisabled
       {{ form.content }}
     </div>
 
-    <select v-else-if="form.type === 'inputSelect'" :disabled="form.isDisabled == null ? false : form.isDisabled"  class="select-form">
+    <select v-else-if="form.type === 'inputSelect'" :disabled="form.isDisabled == null ? false : form.isDisabled"  
+    class="select-form">
       <option disabled :value="''">Select Country</option>
       <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" 
       :disabled="form.isDisabled == null ? false : form.isDisabled">
@@ -164,9 +164,9 @@ const disable = form.isDisabled == null ? false : form.isDisabled
       </option>
     </select>
 
-    <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper" style="width: 100%">
+    <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full">
       <textarea v-model="output" :disabled="form.isDisabled == null ? false : form.isDisabled" rows="10" maxlength="400" minlength="3"
-        class="border border-gray-500 rounded-[6px] w-full" style="width: 100%"></textarea>
+        class="border border-gray-500 rounded-[6px] w-full"></textarea>
     </div>
 
     <div v-else class="input-container">
@@ -189,7 +189,7 @@ const disable = form.isDisabled == null ? false : form.isDisabled
 <style scoped lang="scss">
 input[type="file"]::file-selector-button {
   width: rem(50);
-  height: rem(30);
+  height: rem(25);
   background: url(../assets/attachment.jpg) no-repeat;
   opacity: 0.6;
   background-size: contain;
@@ -208,7 +208,7 @@ input[type="file"] {
   border: red 1px solid;
 
   .select-form {
-    width: 100%;
+    // width: 100%;
     min-height: rem(40);
     border: $gray_medium 1px solid;
     border-radius: rem(6);
@@ -223,7 +223,7 @@ input[type="file"] {
     border-radius: rem(6);
 
     &__input {
-      width: 100%;
+      // width: 100%;
       flex: 1;
       margin: 0 rem(8);
       order: 2;
