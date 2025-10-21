@@ -102,7 +102,6 @@ watch(() => form.value.size, newVal => {
   const styleEl = document.createElement('style')
   styleEl.innerText = style.value
   document.head.append((styleEl))
-
 }, { immediate: true, deep: true })
 
 
@@ -191,8 +190,8 @@ function onFileHolder({ target }: any) {
     </div>
 
     <select v-else-if="form.type === 'inputSelect'" :disabled="form.isDisabled == null ? false : form.isDisabled"
-      class="select-form" v-model="output">
-      <option disabled :value="''">Select Country</option>
+      class="select-form " v-model="output">
+      <option disabled value="">Select Country</option>
       <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value"
         :disabled="form.isDisabled == null ? false : form.isDisabled">
         {{ set.label }}

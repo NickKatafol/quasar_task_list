@@ -14,7 +14,6 @@ const taskStore = useTaskStore();
 const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
 const LOADING = computed(() => taskStore.loading);
-const isLoaded = ref(false);
 
 //2. Collection List
 /**
@@ -103,14 +102,8 @@ function onTaskListHolder(ev: Event) {
 watch(
   activeTaskId,
   async (newId) => {
-    isLoaded.value = false;
     // @ts-expect-error: a TS bug
-    await taskStore.getItem(ETaskAPIs.getTask, newId).then((item) => {
-      if(typeof item != 'boolean') {
-        // targetTask.value = item;
-        isLoaded.value = true;
-      }
-    });
+    await taskStore.getItem(ETaskAPIs.getTask, newId)
   },
   { immediate: true }
 );
@@ -156,7 +149,7 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
       </div>
     </section>
 
-    <section v-if="isLoaded && !LOADING"
+    <section v-if="!LOADING"
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2"
     >
       <Task :activeTaskId/>

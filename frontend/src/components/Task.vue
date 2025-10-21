@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { IOnFormCallHolder } from "src/types/InputFormTypes";
-import type { ITaskItem, ITaskItemField } from "src/types/TaskTypes";
-import { computed, ref, watch, nextTick } from "vue";
+import type { ITaskItem } from "src/types/TaskTypes";
+import { computed, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { useTaskStore } from "src/stores/taskStore";
 import { ETaskAPIs } from "src/types/TaskAPIs";
@@ -14,7 +14,6 @@ const { activeTaskId } = defineProps<{
 
 const taskStore = useTaskStore();
 const LOADING = computed(() => taskStore.loading);
-const isLoaded = ref(false);
 const targetTask = ref<ITaskItem>()
 
 /**
@@ -23,7 +22,6 @@ const targetTask = ref<ITaskItem>()
 watch(
   () => activeTaskId,
   async (newVal) => {
-    isLoaded.value = false;
     targetTask.value = taskStore.items.find(item => item.id === newVal)
 
     if (targetTask.value)
@@ -31,10 +29,6 @@ watch(
         ["isDisabled", false],
         ["content", ""],
       ]);
-
-    await nextTick(() => {
-      isLoaded.value = true;
-    });
   },
   { immediate: true }
 );
@@ -76,7 +70,7 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 
 
 //3. Submit support
-const formDataCollection = ref({});
+const formDataCollection = ref<{[key: string]: any}>({});
 const warningMessage = ref("");
 const isBtnDisabled = ref(false);
 
@@ -92,11 +86,9 @@ function collectTheErrorsToTheMessage() {
 
   for (const [key, val] of Object.entries(formDataCollection.value)) {
     //emty value
-    // @ts-expect-error: Temporary workaround
     if (!val.val) emptyValueCount++;
 
     //error value
-    // @ts-expect-error: Temporary workaround
     errorCount += val.formErrorCount;
   }
 
@@ -152,10 +144,10 @@ async function onFormSubmit() {
 
 <template>
   <div>
-    <div v-if="isLoaded && !LOADING && targetTask">
+    <div v-if="!LOADING && targetTask">
       <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
-      <div class="flex justify-between" v-if="isLoaded && !LOADING && targetTask">
+      <div class="flex justify-between" v-if="!LOADING && targetTask">
         <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'ai-if'" :form
           :taskId="targetTask.id" :index="ind" @form-calling="onFormCallHolder" />
       </div>
