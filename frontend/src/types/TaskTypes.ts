@@ -31,7 +31,6 @@ export interface ITaskItemField {
     md?: UFieldSizeRange
     lg?: UFieldSizeRange
   }
-  isDisabled?: boolean
   isTitle?: boolean
 }
 
