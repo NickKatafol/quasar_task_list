@@ -88,31 +88,31 @@ const filterForm = ref<IFormSet>({
 
 //4. Task section
 const isLoaded = ref(false);
-const targetTask = ref<ITaskItem>({
-  id: 1,
-  name: "Onboarding Introduction",
-  subHeading: "A brief introduction to the tasks required.",
-  requiresSubmit: false,
-  status: "completed",
-  fields: [
-    {
-      content: "",
-      id: "filterForms",
-      type: "inputText",
-      validation: {
-        min: 3,
-        max: 300,
-      },
-      size: {
-        lg: 9,
-        md: 9,
-        sm: 9,
-        xs: 9,
-      },
-      isDisabled: false
-    },
-  ],
-});
+// const targetTask = ref<ITaskItem>({
+//   id: 1,
+//   name: "Onboarding Introduction",
+//   subHeading: "A brief introduction to the tasks required.",
+//   requiresSubmit: false,
+//   status: "completed",
+//   fields: [
+//     {
+//       content: "",
+//       id: "filterForms",
+//       type: "inputText",
+//       validation: {
+//         min: 3,
+//         max: 300,
+//       },
+//       size: {
+//         lg: 9,
+//         md: 9,
+//         sm: 9,
+//         xs: 9,
+//       },
+//       isDisabled: false
+//     },
+//   ],
+// });
 
 /**
  * point up a task
@@ -133,7 +133,7 @@ watch(
     // @ts-expect-error: a TS bug
     await taskStore.getItem(ETaskAPIs.getTask, newId).then((item) => {
       if(typeof item != 'boolean') {
-        targetTask.value = item;
+        // targetTask.value = item;
         isLoaded.value = true;
       }
     });
@@ -184,11 +184,10 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
       </div>
     </section>
 
-    <section
-      v-if="isLoaded && !LOADING"
+    <section v-if="isLoaded && !LOADING"
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2"
     >
-      <Task :targetTask />
+      <Task :activeTaskId/>
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>

@@ -10,61 +10,68 @@ import { Notify } from "quasar";
 console.log('===Task_Page get reloaded ===')
 
 //1. get initial data
-const showUp = ref(false);
-
-const { targetTask: targetTask_ } = defineProps<{
-  targetTask: ITaskItem;
+const { activeTaskId } = defineProps<{
+  activeTaskId: ITaskItem['id']
 }>();
 
-const targetTask = ref<ITaskItem>({
-  id: 1,
-  name: "Onboarding Introduction",
-  subHeading: "A brief introduction to the tasks required.",
-  requiresSubmit: false,
-  status: "completed",
-  fields: [
-    {
-      label: "middle name",
-      optional: false,
-      content: "",
-      id: "filterForms",
-      type: "inputText",
-      validation: {
-        min: 3,
-        max: 300,
-      },
-      size: {
-        lg: 3,
-        md: 3,
-        sm: 3,
-        xs: 3,
-      },
-      isDisabled: false,
-    },
-  ],
-});
-
-const field: ITaskItemField = {
-  label: "TEST",
-  optional: true,
-  content: "",
-  id: "filterForms",
-  type: "inputText",
-  validation: {
-    min: 3,
-    max: 300,
-  },
-  size: {
-    lg: 7,
-    md: 7,
-    sm: 7,
-    xs: 7,
-  },
-  isDisabled: false,
-};
+const taskStore = useTaskStore();
+const LOADING = computed(() => taskStore.loading);
+const isLoaded = ref(false);
+const targetTask = ref<ITaskItem>()
+// const targetTask = ref<ITaskItem | undefined>({
+//   id: 1,
+//   name: "Onboarding Introduction",
+//   subHeading: "A brief introduction to the tasks required.",
+//   requiresSubmit: false,
+//   status: "completed",
+//   fields: [
+//     {
+//       label: "middle name",
+//       optional: false,
+//       content: "",
+//       id: "filterForms",
+//       type: "inputText",
+//       validation: {
+//         min: 3,
+//         max: 300,
+//       },
+//       size: {
+//         lg: 3,
+//         md: 3,
+//         sm: 3,
+//         xs: 3,
+//       },
+//       isDisabled: false,
+//     },
+//   ],
+// });
 
 /**
- * all the fields correction
+ * 
+ * targetTask get refreshed by new props data
+ */
+watch(
+  () => activeTaskId,
+  async (newVal) => {
+    isLoaded.value = false;
+    targetTask.value = taskStore.items.find(item => item.id === newVal)
+
+    if(targetTask.value)
+    refreshFormDataThroughOut(targetTask.value, [
+      ["isDisabled", false],
+      ["content", ""],
+    ]);
+
+    await nextTick(() => {
+      rerenderingKey.value += 111;
+      isLoaded.value = true;
+    });
+  },
+  { immediate: true }
+);
+
+/**
+ * all the fields correctiong
  * @param {Pick<ITaskItem, 'fields'>} the fields key of the task
  * @param {keyValue[]} key and value to fix
  */
@@ -79,45 +86,27 @@ function refreshFormDataThroughOut({ fields }: ITaskItem, keyValueArr: TKeyValue
   }
 }
 
-/**
- * targetTask get refreshed by new props data
- */
-watch(
-  () => targetTask_,
-  async (newVal) => {
-    showUp.value = false;
-    targetTask.value = newVal;
 
-    refreshFormDataThroughOut(targetTask.value, [
-      ["isDisabled", false],
-      ["content", ""],
-    ]);
-    targetTask.value.fields.unshift(field);
 
-    await nextTick(() => {
-      rerenderingKey.value += 111;
-      targetTask.value.fields.shift();
-
-      showUp.value = true;
-    });
-  },
-  { immediate: true }
-);
 
 //2. interface adjusting
 /**
  * is the Btn appeared
  */
-const isParagraphOnly = computed<boolean>(() => {
+const isParagraphOnlyOnThePage = computed<boolean>(() => {
   const formNames = new Set();
+
+  if(targetTask.value)
   for (const item of targetTask.value.fields) {
     formNames.add(item.type);
   }
   return formNames.has("paragraph") && formNames.size === 1;
 });
 
+
+
+
 //3. Submit support
-const taskStore = useTaskStore();
 const formDataCollection = ref({}); // The Map will be better. For next improvement.
 const warningMessage = ref("");
 const isBtnDisabled = ref(false);
@@ -188,19 +177,20 @@ async function onFormSubmit() {
     });
 }
 
-const disableAllTheForms = ref(``)
-
-
 const rerenderingKey = ref("5");
 </script>
 
+
 <template>
   <div>
-    <!-- v-if="showUp" :key="rerenderingKey"-->
-    <div>
+  <div>isLoaded === {{ isLoaded }}</div>
+  <div>LOADING ==== {{ LOADING }}</div>
+  <div>rerenderingKey ==== {{ rerenderingKey }}</div>
+
+    <div v-if="isLoaded && !LOADING && targetTask" :key="rerenderingKey">
       <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
-      <div class="flex justify-between" v-if="showUp" :key="rerenderingKey">
+      <div class="flex justify-between" v-if="isLoaded && !LOADING && targetTask" :key="rerenderingKey + '5'">
         <AI_InputForm
           v-for="(form, ind) of targetTask.fields"
           :key="ind + rerenderingKey"
@@ -215,7 +205,7 @@ const rerenderingKey = ref("5");
 
       <div>formDataCollection === {{ formDataCollection }}</div>
 
-      <div v-if="!isParagraphOnly" class="flex mt-4">
+      <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">
         <q-btn
           :disable="isBtnDisabled"
           color="primary"
