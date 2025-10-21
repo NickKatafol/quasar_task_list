@@ -13,6 +13,7 @@ import Task from "../components/Task.vue";
 const taskStore = useTaskStore();
 const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
+const LOADING = computed(() => taskStore.loading);
 
 //2. Collection List
 /**
@@ -77,10 +78,10 @@ const filterForm = ref<IFormSet>({
     max: 300,
   },
   size: {
-    lg: 12,
-    md: 12,
-    sm: 12,
-    xs: 12,
+    lg: 4,
+    md: 4,
+    sm: 4,
+    xs: 4,
   },
   icon: "search",
 });
@@ -103,10 +104,10 @@ const targetTask = ref<ITaskItem>({
         max: 300,
       },
       size: {
-        lg: 12,
-        md: 12,
-        sm: 12,
-        xs: 12,
+        lg: 9,
+        md: 9,
+        sm: 9,
+        xs: 9,
       },
       isDisabled: false
     },
@@ -140,7 +141,12 @@ watch(
   { immediate: true }
 );
 
-function onFormCallHolder({ val }: IOnFormCallHolder) {
+
+/**
+ * get triggered by filter_input and set the filter parameter up.
+ * @param {string} the filter parameter
+ */
+function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
   filterForm.value.content = val;
 }
 </script>
@@ -150,11 +156,13 @@ function onFormCallHolder({ val }: IOnFormCallHolder) {
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
+<div>LOADING = {{ LOADING }}</div>
+
       <AI_InputForm
         class="mt-2"
         :index="0"
         :form="filterForm"
-        @form-calling="onFormCallHolder"
+        @form-calling="onFilterFormCallHolder"
       />
 
       <div
@@ -177,7 +185,7 @@ function onFormCallHolder({ val }: IOnFormCallHolder) {
     </section>
 
     <section
-      v-if="isLoaded"
+      v-if="isLoaded && !LOADING"
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2"
     >
       <Task :targetTask />

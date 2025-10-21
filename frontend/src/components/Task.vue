@@ -7,6 +7,8 @@ import { useTaskStore } from "src/stores/taskStore";
 import { ETaskAPIs } from "src/types/TaskAPIs";
 import { Notify } from "quasar";
 
+console.log('===Task_Page get reloaded ===')
+
 //1. get initial data
 const showUp = ref(false);
 
@@ -32,10 +34,10 @@ const targetTask = ref<ITaskItem>({
         max: 300,
       },
       size: {
-        lg: 12,
-        md: 12,
-        sm: 12,
-        xs: 12,
+        lg: 3,
+        md: 3,
+        sm: 3,
+        xs: 3,
       },
       isDisabled: false,
     },
@@ -53,10 +55,10 @@ const field: ITaskItemField = {
     max: 300,
   },
   size: {
-    lg: 12,
-    md: 12,
-    sm: 12,
-    xs: 12,
+    lg: 7,
+    md: 7,
+    sm: 7,
+    xs: 7,
   },
   isDisabled: false,
 };
@@ -157,7 +159,6 @@ function collectTheErrorsToTheMessage() {
 }
 
 function onFormCallHolder({ formIndex, val, formErrorCount }: IOnFormCallHolder) {
-  // @ts-expect-error: Temporary workaround
   formDataCollection.value[formIndex] = { formIndex, val, formErrorCount };
 }
 
@@ -169,7 +170,6 @@ async function onFormSubmit() {
       type: "negative",
       message: warningMessage.value,
     });
-
     return;
   }
 
@@ -187,6 +187,9 @@ async function onFormSubmit() {
       console.error(e);
     });
 }
+
+const disableAllTheForms = ref(``)
+
 
 const rerenderingKey = ref("5");
 </script>

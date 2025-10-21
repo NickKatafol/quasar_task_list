@@ -12,6 +12,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
   const items = ref<ITaskItem[]>([]); // single item e.g. book in books
   const collection = ref<ITaskCollectionItem[]>([]); // array of items e.g. books
+  const loading = ref(false); // loading status of current store
 
   // util
   /**
@@ -58,12 +59,15 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {enum} url API endpoint
    */
   const getItem = async (url: ETaskAPIs, id: ITaskItem['id']): Promise<ITaskItem | null> => {
+    loading.value = true;
 
     //Preventing an innesesary fetch while the item is downloaded already
     let item = items.value.find(item => item.id === id);
 
-    if (item)
+    if (item){
+      loading.value = false;
       return Promise.resolve(item);
+    }
 
     const fullURL = url.replace(/:[^\/]+/, String(id));
 
@@ -83,6 +87,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       })
       // @ts-expect-error: Temporary workaround
       .finally((item: ITaskItem | null) => {
+        loading.value = false;
         if (item)
           return item;
         return null
@@ -94,6 +99,8 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    */
   const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: any): Promise<boolean> => {
+    loading.value = true;
+
     const fullURL = url.replace(/:[^\/]+/, String(taskId));
 
     return await api
@@ -115,6 +122,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       })
       // @ts-expect-error: Temporary workaround
       .finally((isSuccess: boolean) => {
+        loading.value = false;
         return isSuccess;
       });
   };
@@ -124,8 +132,13 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    */
   const getCollection = async (url: ETaskAPIs): Promise<boolean> => {
-    if (collection.value.length)
+    loading.value = true;
+
+    if (collection.value.length){
+      loading.value = false;
       return Promise.resolve(true);
+    }
+
     return await api
       .get(url)
       .then(async (response: AxiosResponse<{ data: ITaskCollectionItem[] }>) => {
@@ -142,6 +155,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       })
       // @ts-expect-error: Temporary workaround
       .finally((isSuccess: boolean) => {
+        loading.value = false;
         return isSuccess;
       });
   };
@@ -150,6 +164,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     // State
     items,
     collection,
+    loading,
 
     // Actions
     getItem,

@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { onMounted, watch } from 'vue';
 import type { IFormProps } from 'src/types/InputFormTypes';
-import type { UFieldType } from 'src/types/TaskTypes';
+import type { ITaskItemField, UFieldType } from 'src/types/TaskTypes';
 import { computed, ref, toRefs, nextTick } from 'vue';
-import styleGenerator from 'src/utils/styleGenerator';
 
 //1. common
 const pr = defineProps({
@@ -16,7 +15,7 @@ const pr = defineProps({
       label: '',
       optional: false,
       validation: null,
-      size: { lg: 12, md: 12, sm: 12, xs: 12, 'max-sm': 12 },
+      size: { lg: 5, md: 5, sm: 5, xs: 5 },
       placeholder: '',
       icon: '',
       isDisabled: false
@@ -53,20 +52,76 @@ if (form.value && form.value.id)
 const repaint = ref(true);
 const key = ref(Date.now());
 
-/**
- * converting the field sizes to the tailwind "width" CSS parameter
- */
-const CSS = computed<string>(() => {
-  return styleGenerator(form.value.size)
-});
+const style = ref(``)
+const CSS = ref(``)
 
-watch(() => CSS.value, async (newVal) => {
+function styleGenerator(size: ITaskItemField['size']): string {
+  const widthRange = {
+    '1': 8.33,
+    '2': 16.66,
+    '3': 25,
+    '4': 33.33,
+    '5': 41.66,
+    '6': 50,
+    '7': 58.33,
+    '8': 66.66,
+    '9': 75,
+    '10': 83.33,
+    '11': 91.66,
+    '12': 100
+  }
 
-  console.log('CSS ===', newVal)
+  console.log('===SIZE===', size)
+    
+  if (size)
+    return `
+      <style>
+      @media (width <=40rem) {
+        .custom {
+          width: ${widthRange[size?.xs]}% !important;
+        }
+      }
+      @media (width >=40rem) {
+        .custom {
+          width: ${widthRange[size?.sm]}% !important;
+        }
+      }
+      @media (width >=48rem) {
+        .custom {
+          width: ${widthRange[size?.md]}% !important;
+        }
+      }
+      @media (width >=64rem) {
+        .custom {
+          width: ${widthRange[size?.lg]}% !important;
+        }
+      }
+      .custom {
+        color: red;
+      }
+      </style>
+    `
+  return ``
+}
 
-  repaint.value = false;
-  await nextTick(() => { repaint.value = true; key.value = Date.now(); });
-}, { immediate: true })
+watch(() => form.value.size, newVal => {
+  console.log('newVal ====', newVal)
+
+  style.value = styleGenerator(newVal)
+  CSS.value = style.value
+})
+
+// onMounted(() => {
+//   console.log(`css ==${index?.value}==`, form.value.size)
+
+// })
+
+  // style.value = styleGenerator({
+	// 				lg: 10,
+	// 				md: 4,
+	// 				sm: 9,
+	// 				xs: 3,
+	// 			})
 
 
 //3. Validation
@@ -136,7 +191,10 @@ function onFileHolder({ target }: any) {
 </script>
 
 <template>
-  <div v-if="repaint" :key="key" :class="[CSS]" class="form-wrapper">
+  <div v-if="repaint" :key="key" class="form-wrapper custom">
+    <div v-html="CSS">
+    </div>
+
     <div v-if="form.label">
       <span class="capitalize">{{ form.label }} == {{ form.isDisabled }} </span><span v-if="form.optional"
         class="text-[0.7rem] opacity-80">
@@ -201,7 +259,8 @@ input[type="file"] {
   border: red 1px solid;
 
   .select-form {
-    width: 100%;
+    // width: 100%;
+    // flex: 1;
     min-height: rem(40);
     border: $gray_medium 1px solid;
     border-radius: rem(6);
