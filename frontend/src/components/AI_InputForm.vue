@@ -145,7 +145,7 @@ function onFileHolder({ target }: any) {
 </script>
 
 <template>
-  <div v-if="repaint" :key="key" :class="[CSS]" class="form-wrapper w-full">
+  <div v-if="repaint" :key="key" :class="[CSS]" class="form-wrapper">
     <div v-if="form.label">
       <span class="capitalize">{{ form.label }} == {{ form.isDisabled }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
         (Optional)</span>
@@ -156,7 +156,7 @@ function onFileHolder({ target }: any) {
     </div>
 
     <select v-else-if="form.type === 'inputSelect'" :disabled="form.isDisabled == null ? false : form.isDisabled"  
-    class="select-form">
+    class="select-form" v-model="output">
       <option disabled :value="''">Select Country</option>
       <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" 
       :disabled="form.isDisabled == null ? false : form.isDisabled">

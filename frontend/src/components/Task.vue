@@ -197,7 +197,7 @@ const rerenderingKey = ref("5");
     <div>
       <header class="font-bold text-2xl mb-4">{{ targetTask.name }}</header>
 
-      <div class="flex justify-between">
+      <div class="flex justify-between" v-if="showUp" :key="rerenderingKey">
         <AI_InputForm
           v-for="(form, ind) of targetTask.fields"
           :key="ind + rerenderingKey"
@@ -207,6 +207,8 @@ const rerenderingKey = ref("5");
           @form-calling="onFormCallHolder"
         />
       </div>
+      <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
+
 
       <div>formDataCollection === {{ formDataCollection }}</div>
 
