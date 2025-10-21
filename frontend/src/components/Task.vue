@@ -72,7 +72,6 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 //3. Submit support
 const formDataCollection = ref<{ [key: string]: any }>({});
 const warningMessage = ref("");
-const isBtnDisabled = ref(false);
 
 /**
  * collect the form errors to a message
@@ -113,7 +112,6 @@ function onFormCallHolder({ formIndex, val, formErrorCount }: IOnFormCallHolder)
   formDataCollection.value[formIndex] = { formIndex, val, formErrorCount };
 }
 
-
 /**
  * Submiting the task up
  */
@@ -131,22 +129,27 @@ async function onFormSubmit() {
   // @ts-expect-error: TS is smart too mach
   await taskStore.postItem(ETaskAPIs.getTask, targetTask.value.id, formDataCollection.value)
     .then((isSuccess) => {
-      if (isSuccess && targetTask.value && targetTask.value.fields && targetTask?.value?.fields[0] )
-        // refreshFormDataThroughOut(targetTask.value, [["isDisabled", true]]);
-      isBtnDisabled.value = true;
+      if (isSuccess && targetTask.value) {
+        taskStore.SET_DISABLE_STATUS({taskId: targetTask.value.id, isDisable: true})
+      }
     })
     .catch((e) => {
       console.error(e);
     });
 }
 
-
-
+const isBtnDisabled = computed(() => {
+  if (targetTask?.value?.id)
+    return taskStore.GET_DISABLE_STATUS(targetTask.value.id)
+  return false
+})
 
 
 console.log('RELOAD THE PAGE')
 
-// && targetTask?.value?.fields[0].hasOwnProperty('isDisabled')
+// refreshFormDataThroughOut(targetTask.value, [["isDisabled", true]]);        ?? delet it totaly?
+
+
 
 
 </script>

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { watch } from 'vue';
+import { inject, watch } from 'vue';
 import type { IFormProps } from 'src/types/InputFormTypes';
 import type { ITaskItemField, UFieldType } from 'src/types/TaskTypes';
 import { computed, ref, toRefs } from 'vue';
+import { useTaskStore } from 'src/stores/taskStore';
 
 //1. common
 const pr = defineProps({
@@ -36,6 +37,8 @@ const { form, taskId, index } = toRefs<IFormProps>(pr);
 const emits = defineEmits<{
   'form-calling': [pl: any]
 }>();
+
+const taskStore = useTaskStore();
 
 type UInputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph';
 const HTMLinputTypeMatch: Record<UFieldType, UInputTypes> = {
@@ -123,7 +126,24 @@ function countTheErrors(): number {
 }
 
 
-//4. Data output
+//4. Settings
+
+/**
+ * make the forms desabled
+ */
+const isDisable = computed(() => {
+  if (taskId?.value)
+    return taskStore.GET_DISABLE_STATUS(taskId?.value)
+  return false
+})
+
+
+
+
+
+
+
+//5. Data output
 const buffer = ref('');
 if (form.value && form.value.content)
   buffer.value = form.value.content
@@ -181,7 +201,8 @@ function onFileHolder({ target }: any) {
 <template>
   <div class="form-wrapper" :class="[`custom-${taskId}-${form.id}`]">
     <div v-if="form.label">
-      <span class="capitalize">{{ form.label }}</span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
+      <span class="capitalize">{{ form.label }} = {{ isDisable }}</span><span v-if="form.optional"
+        class="text-[0.7rem] opacity-80">
         (Optional)</span>
     </div>
 
@@ -189,23 +210,21 @@ function onFileHolder({ target }: any) {
       {{ form.content }}
     </div>
 
-    <select v-else-if="form.type === 'inputSelect'" :disabled="form.isDisabled == null ? false : form.isDisabled"
-      class="select-form " v-model="output">
+    <select v-else-if="form.type === 'inputSelect'" :disabled="isDisable" class="select-form " v-model="output">
       <option disabled value="">Select Country</option>
-      <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value"
-        :disabled="form.isDisabled == null ? false : form.isDisabled">
+      <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
         {{ set.label }}
       </option>
     </select>
 
     <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full">
-      <textarea v-model="output" :disabled="form.isDisabled == null ? false : form.isDisabled" rows="10" maxlength="400"
-        minlength="3" class="border border-gray-500 rounded-[6px] w-full"></textarea>
+      <textarea v-model="output" :disabled="isDisable" rows="10" maxlength="400" minlength="3"
+        class="border border-gray-500 rounded-[6px] w-full"></textarea>
     </div>
 
     <div v-else class="input-container">
-      <input v-model="output" :disabled="form.isDisabled == null ? false : form.isDisabled" @change="onFileHolder"
-        accept="'image/*" :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
+      <input v-model="output" :disabled="isDisable" @change="onFileHolder" accept="'image/*"
+        :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
         class="input-container__input" />
       <div :class="{
         'input-container__search-icon': form.icon === 'search',
@@ -241,6 +260,7 @@ input[type="file"] {
 
 .form-wrapper {
   border: red 1px solid;
+
   .select-form {
     width: 100%;
     min-height: rem(40);
