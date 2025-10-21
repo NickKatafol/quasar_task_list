@@ -165,7 +165,7 @@ function onFormCallHolder({ val }: IOnFormCallHolder) {
         <ListItem
           v-for="(task, ind) of collectionList"
           :key="ind"
-          :is-itemActive="task.id === activeTaskId"
+          :isItemActive="task.id === activeTaskId"
           v-memo="[task.id, task.id === activeTaskId]"
           class="list-item"
           :item-data="task"

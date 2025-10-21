@@ -67,10 +67,7 @@ const field: ITaskItemField = {
  * @param {keyValue[]} key and value to fix
  */
 type TKeyValue = [string, any];
-function refreshFormDataThroughOut(
-  { fields }: Pick<ITaskItem, "fields">,
-  keyValueArr: TKeyValue[]
-) {
+function refreshFormDataThroughOut({ fields }: ITaskItem, keyValueArr: TKeyValue[]) {
   for (const form of fields) {
     // @ts-expect-error: TS is smart too mach
     for (let i; i < keyValueArr.length; i++) {

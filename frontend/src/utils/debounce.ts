@@ -1,4 +1,4 @@
-export default function (ff: Function, silence_ms: number) {
+export default function (ff: () => any, silence_ms: number) {
   let stopLastOne: any = null;
   
   return (...args: any[]) => {

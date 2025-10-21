@@ -30,7 +30,7 @@ const pr = defineProps({
 const { form, index } = toRefs<IFormProps>(pr);
 
 const emits = defineEmits<{
-  formCalling: [pl: any]
+  'form-calling': [pl: any]
 }>();
 
 type U_html_inputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph';
@@ -120,7 +120,7 @@ const output = computed({
 
     buffer.value = val
     formErrorCount.value = countTheErrors()
-    emits('formCalling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value })
+    emits('form-calling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value })
   }
 });
 
@@ -145,7 +145,7 @@ function onFileHolder({ target }: any) {
 </script>
 
 <template>
-  <div v-if="repaint" :key="key" :class="[CSS]" class="form-wrapper">
+  <div v-if="repaint" :key="key" :class="[CSS]" class="form-wrapper w-full">
     <div v-if="form.label">
       <span class="capitalize">{{ form.label }} == {{ form.isDisabled }} </span><span v-if="form.optional" class="text-[0.7rem] opacity-80">
         (Optional)</span>
@@ -208,7 +208,7 @@ input[type="file"] {
   border: red 1px solid;
 
   .select-form {
-    // width: 100%;
+    width: 100%;
     min-height: rem(40);
     border: $gray_medium 1px solid;
     border-radius: rem(6);
