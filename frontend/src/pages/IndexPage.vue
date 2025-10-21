@@ -53,7 +53,7 @@ const collectionList = computed(() => {
   )
     if (filterForm.value.content?.length >= filterForm.value.validation.min)
       return taskStore.collection.filter((item) => {
-        if (filterForm.value && filterForm.value && filterForm.value.content)
+        if (filterForm.value?.content)
           return item.name.toLowerCase().includes(filterForm.value.content.toLowerCase());
         return true;
       });
@@ -65,7 +65,7 @@ const collectionList = computed(() => {
  * set the search_input Autofocused
  */
 onMounted(() => {
-  if (filterForm.value && filterForm.value)
+  if (filterForm.value?.id)
     document.getElementById(filterForm.value.id + "0")?.focus();
 });
 

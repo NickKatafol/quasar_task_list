@@ -51,7 +51,7 @@ const HTMLinputTypeMatch: Record<UFieldType, UInputTypes> = {
 };
 
 const htmlID = ref('');
-if (form.value && form.value.id)
+if (form?.value?.id)
   htmlID.value = form.value.id + index?.value;
 
 
@@ -138,14 +138,9 @@ const isDisable = computed(() => {
 })
 
 
-
-
-
-
-
 //5. Data output
 const buffer = ref('');
-if (form.value && form.value.content)
+if (form?.value?.content)
   buffer.value = form.value.content
 
 const output = computed({
@@ -153,15 +148,15 @@ const output = computed({
     return buffer.value
   },
   set(val) {
-    if (form.value && form.value.validation?.min) {
-      if (val && val.length < form.value.validation?.min && val?.length > 0)
+    if (form.value?.validation?.min) {
+      if (val?.length < form.value?.validation?.min && val?.length > 0)
         warnings.value.min = `minimum line length: ${form.value.validation?.min} characters`
       else
         warnings.value.min = ''
     }
 
-    if (form.value && form.value.validation?.max) {
-      if (val && val.length > form.value.validation?.max)
+    if (form.value?.validation?.max) {
+      if (val?.length > form.value.validation?.max)
         warnings.value.max = `maximum line length: ${form.value.validation?.max} characters`
       else
         warnings.value.max = '';

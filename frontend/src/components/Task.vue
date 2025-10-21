@@ -17,39 +17,15 @@ const LOADING = computed(() => taskStore.loading);
 const targetTask = ref<ITaskItem>()
 
 /**
- * targetTask get refreshed by new props data
+ * retrive the targetTask
  */
 watch(
   () => activeTaskId,
   async (newVal) => {
     targetTask.value = taskStore.items.find(item => item.id === newVal)
-
-    if (targetTask.value)
-      refreshFormDataThroughOut(targetTask.value, [
-        ["isDisabled", false],
-        ["content", ""],
-      ]);
   },
   { immediate: true }
 );
-
-/**
- * all the fields correctiong
- * @param {Pick<ITaskItem, 'fields'>} the fields key of the task
- * @param {keyValue[]} key and value to fix
- */
-type TKeyValue = [string, any];
-function refreshFormDataThroughOut({ fields }: ITaskItem, keyValueArr: TKeyValue[]) {
-  for (const form of fields) {
-    // @ts-expect-error: TS is smart too mach
-    for (let i; i < keyValueArr.length; i++) {
-      // @ts-expect-error: TS is smart too mach
-      form[keyValueArr[i][0]] = keyValueArr[i][1];
-    }
-  }
-}
-
-
 
 
 //2. interface adjusting
@@ -104,7 +80,7 @@ function collectTheErrorsToTheMessage() {
     emptyValueCount || untouchedFormCount
       ? `you have ${emptyValueCount + untouchedFormCount} unfilled fields`
       : "";
-  warningMessage.value = `${errorCountMessage} ${errorCountMessage && emptyValueCountMessage ? " , " : ""
+  warningMessage.value = `${errorCountMessage} ${(errorCountMessage && emptyValueCountMessage) ? " , " : ""
     } ${emptyValueCountMessage}`;
 }
 
@@ -143,14 +119,6 @@ const isBtnDisabled = computed(() => {
     return taskStore.GET_DISABLE_STATUS(targetTask.value.id)
   return false
 })
-
-
-console.log('RELOAD THE PAGE')
-
-// refreshFormDataThroughOut(targetTask.value, [["isDisabled", true]]);        ?? delet it totaly?
-
-
-
 
 </script>
 
