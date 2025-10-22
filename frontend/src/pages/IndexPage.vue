@@ -121,7 +121,7 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 
       <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
 
-      <div :class="{ show: runCascadeAppearance }" v-if="collectionList.length" @click="onTaskListHolder">
+      <div v-if="collectionList.length" :class="{ show: runCascadeAppearance }"  @click="onTaskListHolder">
         <ListItem v-for="(task, ind) of collectionList" :key="ind + 'list'" :isItemActive="task.id === activeTaskId"
           v-memo="[task.id, task.id === activeTaskId]" class="list-item" :item-data="task" />
       </div>

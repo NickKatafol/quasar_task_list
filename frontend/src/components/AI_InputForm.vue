@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { watch } from 'vue';
-import type { IFormProps } from 'src/types/InputFormTypes';
+import type { IFormProps, IOnFormCallHolder } from 'src/types/InputFormTypes';
 import type { ITaskItemField, UFieldType } from 'src/types/TaskTypes';
 import { computed, ref, toRefs } from 'vue';
 import { useTaskStore } from 'src/stores/taskStore';
@@ -35,7 +35,7 @@ const pr = defineProps({
 const { form, taskId, index } = toRefs<IFormProps>(pr);
 
 const emits = defineEmits<{
-  'form-calling': [pl: any]
+  'form-calling': [pl: IOnFormCallHolder]
 }>();
 
 const taskStore = useTaskStore();
@@ -164,7 +164,8 @@ const output = computed({
 
     buffer.value = val
     formErrorCount.value = countTheErrors()
-    emits('form-calling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value })
+    if (index?.value)
+      emits('form-calling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value })
   }
 });
 
@@ -189,7 +190,8 @@ function onFileHolder({ target }: any) {
     fd.append('file', target.files[0])
 
     formErrorCount.value = countTheErrors()
-    emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value })
+    if (index?.value)
+      emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value })
   }
 }
 

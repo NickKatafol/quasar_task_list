@@ -1,5 +1,5 @@
 export default function (ff: () => unknown, silence_ms: number) {
-  let stopLastOne: any = null;
+  let stopLastOne: number = 0;
   
   return (...args: unknown[]) => {
     clearTimeout(stopLastOne);
