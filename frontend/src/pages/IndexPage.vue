@@ -45,13 +45,7 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection).then(isSuccess => {
 // const debouncedFunction = debounce(filterUp, 50);
 
 const collectionList = computed(() => {
-  if (
-    filterForm.value &&
-    filterForm.value &&
-    filterForm.value.content &&
-    filterForm.value.validation &&
-    filterForm.value.validation.min
-  )
+  if (filterForm.value?.content && filterForm.value?.validation?.min)
     if (filterForm.value.content?.length >= filterForm.value.validation.min)
       return taskStore.collection.filter((item) => {
         if (filterForm.value?.content)
