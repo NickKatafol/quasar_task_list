@@ -60,7 +60,7 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 
 
 //3. Submit support
-const formDataCollection = ref<{[key: string]: IOnFormCallHolder }>({});
+const formDataCollection = ref<Record<string, IOnFormCallHolder>>({});
 const warningMessage = ref("");
 
 /**
@@ -118,14 +118,10 @@ async function onFormSubmit() {
 
   // @ts-expect-error: TS is smart too mach
   await taskStore.postItem(ETaskAPIs.getTask, targetTask.value.id, formDataCollection.value)
-    .then((isSuccess) => {
-      if (isSuccess && targetTask.value) {
+    .then(isSuccess => {
+      if (isSuccess && targetTask.value) 
         taskStore.SET_DISABLE_STATUS({ taskId: targetTask.value.id, isDisable: true })
-      }
     })
-    .catch((e) => {
-      console.error(e);
-    });
 }
 
 const isBtnDisabled = computed(() => {
