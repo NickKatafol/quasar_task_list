@@ -226,13 +226,15 @@ function onFileHolder({ target }: any) {
       </div>
 
       <div v-else class="input-container">
-        <input v-model="output" :disabled="isDisable" @change="onFileHolder" accept="'image/*"
-          :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
-          class="input-container__input" />
-        <div :class="{
-          'input-container__search-icon': form.icon === 'search',
-          'input-container__attachment-icon': form.icon === 'attachment',
-        }"></div>
+        <div v-if="form.type">
+          <input v-model="output" :disabled="isDisable" @change="onFileHolder" accept="'image/*"
+            :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
+            class="input-container__input" />
+          <div :class="{
+            'input-container__search-icon': form.icon === 'search',
+            'input-container__attachment-icon': form.icon === 'attachment',
+          }"></div>
+        </div>
       </div>
 
       <div class="warning min-h-7 pt-1 text-red-600 w-full">
