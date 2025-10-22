@@ -22,7 +22,7 @@ const LOADING = computed(() => taskStore.loading);
  * then a triggering to FETCH THE FIRST TASK and run the cascad of the card appearances.
  * @param {enum} url API endpoint
  */
-await taskStore.getCollection(ETaskAPIs.getTaskCollection).then(isSuccess => {
+await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
   if (isSuccess) {
     activeTaskId.value = taskStore.collection[0]?.id || -1;
     setTimeout(() => (runCascadeAppearance.value = true), 300);
@@ -60,8 +60,7 @@ const collectionList = computed(() => {
  * set the search_input Autofocused
  */
 onMounted(() => {
-  if (filterForm.value?.id)
-    document.getElementById(filterForm.value.id + "0")?.focus();
+  if (filterForm.value?.id) document.getElementById(filterForm.value.id + "0")?.focus();
 });
 
 const filterForm = ref<IFormSet>({
@@ -79,7 +78,7 @@ const filterForm = ref<IFormSet>({
     xs: 4,
   },
   icon: "search",
-  notMargin: true
+  notMargin: true,
 });
 
 //4. Task section
@@ -95,16 +94,16 @@ function onTaskListHolder(ev: Event) {
 /**
  * fetch the task ID pointed
  */
-watch(activeTaskId, async (newId) => await taskStore.getItem(ETaskAPIs.getTask, newId), { immediate: true });
-
+watch(activeTaskId, async (newId) => await taskStore.getItem(ETaskAPIs.getTask, newId), {
+  immediate: true,
+});
 
 /**
  * get triggered by filter_input and set the filter parameter up.
  * @param {string} the filter parameter
  */
 function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
-  if (typeof val === 'string')
-    filterForm.value.content = val;
+  if (typeof val === "string") filterForm.value.content = val;
 }
 </script>
 
@@ -113,20 +112,36 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
 
-      <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
+      <AI_InputForm
+        class="mt-2"
+        :index="0"
+        :form="filterForm"
+        @form-calling="onFilterFormCallHolder"
+      />
 
-      <div v-if="collectionList.length" :class="{ show: runCascadeAppearance }" @click="onTaskListHolder">
-        <ListItem 
-          v-for="(task, ind) of collectionList" :key="ind + 'list'" v-memo="[task.id, task.id === activeTaskId]" :isItemActive="task.id === activeTaskId"
-         class="list-item" :item-data="task" />
+      <div
+        v-if="collectionList.length"
+        :class="{ show: runCascadeAppearance }"
+        @click="onTaskListHolder"
+      >
+        <ListItem
+          v-for="(task, ind) of collectionList"
+          :key="ind + 'list'"
+          v-memo="[task.id, task.id === activeTaskId]"
+          :isItemActive="task.id === activeTaskId"
+          class="list-item"
+          :item-data="task"
+        />
       </div>
       <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">
         the tasks matched the filter are absent
       </div>
     </section>
 
-    <section v-if="!LOADING"
-      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2">
+    <section
+      v-if="!LOADING"
+      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2"
+    >
       <TaskToDo :activeTaskId />
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
@@ -183,4 +198,5 @@ $appear: $OutCubic 0.5s;
 // .task-enter-from, .task-leave-to {
 //   opacity: 0;
 //   left: -40px;
-// }</style>
+// }
+</style>

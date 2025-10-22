@@ -164,7 +164,7 @@ const output = computed({
 
     buffer.value = val
     formErrorCount.value = countTheErrors()
-    if (index?.value)
+    if (index?.value != null) 
       emits('form-calling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value })
   }
 });
@@ -190,7 +190,7 @@ function onFileHolder({ target }: any) {
     fd.append('file', target.files[0])
 
     formErrorCount.value = countTheErrors()
-    if (index?.value)
+    if (index?.value != null)
       emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value })
   }
 }
