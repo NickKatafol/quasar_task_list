@@ -110,9 +110,8 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 <template>
   <q-page class="flex md:flex-row flex-col">
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
-    <!-- font-bold text-2xl -->
-      <header class="mb-4">
-        <h1>{{ $t("task_list") }}</h1>
+      <header class="mb-4 font-bold text-2xl">
+        {{ $t("task_list") }}
       </header>
 
       <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
