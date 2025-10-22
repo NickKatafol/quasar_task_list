@@ -186,7 +186,7 @@ function onFileHolder({ target }: any) {
   else {
     warnings.value.attachmentType = ''
 
-    let fd = new FormData()
+    const fd = new FormData()
     fd.append('file', target.files[0])
 
     formErrorCount.value = countTheErrors()

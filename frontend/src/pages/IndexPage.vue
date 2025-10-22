@@ -121,9 +121,10 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 
       <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
 
-      <div v-if="collectionList.length" :class="{ show: runCascadeAppearance }"  @click="onTaskListHolder">
-        <ListItem v-for="(task, ind) of collectionList" :key="ind + 'list'" :isItemActive="task.id === activeTaskId"
-          v-memo="[task.id, task.id === activeTaskId]" class="list-item" :item-data="task" />
+      <div v-if="collectionList.length" :class="{ show: runCascadeAppearance }" @click="onTaskListHolder">
+        <ListItem 
+          v-for="(task, ind) of collectionList" :key="ind + 'list'" v-memo="[task.id, task.id === activeTaskId]" :isItemActive="task.id === activeTaskId"
+         class="list-item" :item-data="task" />
       </div>
       <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">
         the tasks matched the filter are absent

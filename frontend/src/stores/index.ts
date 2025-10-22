@@ -12,7 +12,7 @@ declare module 'pinia' {
     loading: boolean
     getItem: (url: ETaskAPIs, id: ITaskItem['id']) => Promise<boolean>
     getCollection: (url: ETaskAPIs) => Promise<boolean>
-    postItem: (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: IOnFormCallHolder) => Promise<boolean>
+    postItem: (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: {[k: string]: IOnFormCallHolder}) => Promise<boolean>
   }
 }
 

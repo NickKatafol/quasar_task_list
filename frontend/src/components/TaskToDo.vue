@@ -21,7 +21,7 @@ const targetTask = ref<ITaskItem>()
  */
 watch(
   () => activeTaskId,
-  async (newVal) => {
+  (newVal) => {
     targetTask.value = JSON.parse(JSON.stringify(taskStore.items.find(item => item.id === newVal)))
 
     //Push the header as the additional field on the top into the fields.
@@ -60,7 +60,7 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 
 
 //3. Submit support
-const formDataCollection = ref<{ [key: string]: any }>({});
+const formDataCollection = ref<{[key: string]: IOnFormCallHolder }>({});
 const warningMessage = ref("");
 
 /**

@@ -70,7 +70,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       return Promise.resolve(item);
     }
 
-    const fullURL = url.replace(/:[^\/]+/, String(id));
+    const fullURL = url.replace(/:[^/]+/, String(id));
 
     return await api
       .get(fullURL)
@@ -99,11 +99,11 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * calls GET function and assigns response to item value
    * @param {Enum} url API endpoint
    */
-  const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: IOnFormCallHolder): Promise<boolean> => {
-    const fullURL = url.replace(/:[^\/]+/, String(taskId));
+  const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: {[k: string]: IOnFormCallHolder}): Promise<boolean> => {
+    const fullURL = url.replace(/:[^/]+/, String(taskId));
 
     return await api
-      .get(fullURL)
+      .get(fullURL, formDataCollection)
       .then(async (response: AxiosResponse<ITaskItem>) => {
         await handleApiResponse(response);
         handleApiSuccess(`${context.store.$id} SAVED successfully=== !!!`);
