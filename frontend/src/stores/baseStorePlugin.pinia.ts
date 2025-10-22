@@ -4,8 +4,9 @@ import { Notify } from 'quasar';
 
 import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
-import { ETaskAPIs } from "../types/TaskAPIs";
+import type { ETaskAPIs } from "../types/TaskAPIs";
 import type { ITaskItem, ITaskCollectionItem } from "../types/TaskTypes";
+import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
 
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
@@ -62,7 +63,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     loading.value = true;
 
     //Preventing an innesesary fetch while the item is downloaded already
-    let item = items.value.find(item => item.id === id);
+    const item = items.value.find(item => item.id === id);
 
     if (item) {
       loading.value = false;
@@ -98,7 +99,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * calls GET function and assigns response to item value
    * @param {Enum} url API endpoint
    */
-  const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: any): Promise<boolean> => {
+  const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: IOnFormCallHolder): Promise<boolean> => {
     const fullURL = url.replace(/:[^\/]+/, String(taskId));
 
     return await api
@@ -112,7 +113,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         handleApiError(`error getting ${context.store.$id}`);
         return false;
       })
-      .finally((isSuccess: boolean): boolean => {
+      .finally((isSuccess: boolean = true) => {
         return isSuccess;
       });
   };
@@ -143,7 +144,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         handleApiError(`error getting ${context.store.$id}s`);
         return false;
       })
-      .finally((isSuccess: boolean) => {
+      .finally((isSuccess: boolean = true) => {
         loading.value = false;
         return isSuccess;
       });

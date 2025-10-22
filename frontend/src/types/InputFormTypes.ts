@@ -1,4 +1,4 @@
-import { ITaskItemField } from "./TaskTypes"
+import type { ITaskItemField } from "./TaskTypes"
 
 export interface IFormProps {
   form: IFormSet
@@ -13,7 +13,7 @@ export interface IFormSet extends ITaskItemField  {
 
 export interface IOnFormCallHolder {
   formIndex: number
-  val: any
+  val: unknown
   formErrorCount: number
 }
 

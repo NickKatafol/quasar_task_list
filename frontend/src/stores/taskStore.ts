@@ -1,8 +1,8 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
-import { ITaskItem } from 'src/types/TaskTypes';
+import type { ITaskItem } from 'src/types/TaskTypes';
 import { ref } from 'vue';
 
-export const useTaskStore = defineStore('taskStore', (context) => {
+export const useTaskStore = defineStore('taskStore', () => {
   const disableStatuses = ref(new Map<ITaskItem['id'], boolean>)
 
   function SET_DISABLE_STATUS({taskId, isDisable}: {taskId: ITaskItem['id'], isDisable: boolean}) {

@@ -4,7 +4,7 @@ import type { ITaskItem } from "src/types/TaskTypes";
 import { computed, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { useTaskStore } from "src/stores/taskStore";
-import { ETaskAPIs } from "src/types/TaskAPIs";
+import type { ETaskAPIs } from "src/types/TaskAPIs";
 import { Notify } from "quasar";
 
 //1. get initial data

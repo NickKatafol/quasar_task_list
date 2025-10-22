@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { inject, watch } from 'vue';
+import { watch } from 'vue';
 import type { IFormProps } from 'src/types/InputFormTypes';
 import type { ITaskItemField, UFieldType } from 'src/types/TaskTypes';
 import { computed, ref, toRefs } from 'vue';
@@ -118,8 +118,8 @@ const formErrorCount = ref(0);
  */
 function countTheErrors(): number {
   let errorCount = 0
-  for (let [key, val] of Object.entries(warnings.value)) {
-    if (val)
+  for (const [key, val] of Object.entries(warnings.value)) {
+    if (val && key)
       errorCount++
   }
   return errorCount
@@ -221,7 +221,7 @@ function onFileHolder({ target }: any) {
       </select>
 
       <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full">
-        <textarea v-model="output" :disabled="isDisable" rows="10" maxlength="400" minlength="3"
+        <textarea v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
           class="border border-gray-500 rounded-[6px] w-full"></textarea>
       </div>
 

@@ -1,4 +1,4 @@
-import { ITaskItemField } from "src/types/TaskTypes";
+import type { ITaskItemField } from "src/types/TaskTypes";
 
 /**
  * converting the field sizes to the tailwind "width" CSS parameter
@@ -9,7 +9,7 @@ export default function (size: ITaskItemField['size']): string {
   let style = '';
 
   if (size)
-    for (let [key, val] of Object.entries(size)) {
+    for (const [key, val] of Object.entries(size)) {
       const kk = `${key}:${arr[val]} `;
 
       if (kk === 'lg:w-[100%] ')
