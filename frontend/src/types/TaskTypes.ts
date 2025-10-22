@@ -32,6 +32,7 @@ export interface ITaskItemField {
     lg?: UFieldSizeRange
   }
   isTitle?: boolean
+  notMargin?: boolean
 }
 
 export type UViewportSize = 'max-sm' | 'xs' | 'sm' | 'md' | 'lg'

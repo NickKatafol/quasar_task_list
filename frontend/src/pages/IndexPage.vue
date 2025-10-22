@@ -84,6 +84,7 @@ const filterForm = ref<IFormSet>({
     xs: 4,
   },
   icon: "search",
+  notMargin: true
 });
 
 //4. Task section

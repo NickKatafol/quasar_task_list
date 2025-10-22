@@ -78,22 +78,22 @@ function styleGenerator(size: ITaskItemField['size']): string {
     return `
       @media (width <=40rem) {
         .custom-${taskId.value}-${form.value.id} {
-          min-width: ${widthRange[size?.xs]}% !important;
+          width: ${widthRange[size?.xs]}%;
         }
       }
       @media (width >=40rem) {
         .custom-${taskId.value}-${form.value.id} {
-          min-width: ${widthRange[size?.sm]}% !important;
+          width: ${widthRange[size?.sm]}%;
         }
       }
       @media (width >=48rem) {
         .custom-${taskId.value}-${form.value.id} {
-          min-width: ${widthRange[size?.md]}% !important;
+          width: ${widthRange[size?.md]}%;
         }
       }
       @media (width >=64rem) {
         .custom-${taskId.value}-${form.value.id} {
-          min-width: ${widthRange[size?.lg]}% !important;
+          width: ${widthRange[size?.lg]}%;
         }
       }
     `
@@ -176,14 +176,14 @@ function onFileHolder({ target }: any) {
     return
 
   const fileType = target.files[0].name.split('.').pop()
-  const imgFiles = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg' ]
+  const imgFiles = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg']
 
-  const allowedFileTypes = form.value.validation?.acceptType === 'image' ? 
-  ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg' ] :
-  ['pdf']
+  const allowedFileTypes = form.value.validation?.acceptType === 'image' ?
+    ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'] :
+    ['pdf']
 
   if (!allowedFileTypes.includes(fileType))
-    warnings.value.attachmentType = `Get allowed only ${allowedFileTypes.join(', ') }. Not the ${fileType}.`
+    warnings.value.attachmentType = `Get allowed only ${allowedFileTypes.join(', ')}. Not the ${fileType}.`
   else {
     warnings.value.attachmentType = ''
 
@@ -199,45 +199,46 @@ function onFileHolder({ target }: any) {
   }
 }
 
-
 </script>
 
 <template>
-  <div class="form-wrapper" :class="[`custom-${taskId}-${form.id}`]">
-    <div v-if="form.label">
-      <span class="capitalize">{{ form.label }}</span> <span v-if="form.optional"
-        class="text-[0.7rem] opacity-80"> (Optional)</span>
-    </div>
+  <div class="superwrapper" :class="[`custom-${taskId}-${form.id}`]">
+    <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }">
+      <div v-if="form.label">
+        <span class="capitalize">{{ form.label }}</span> <span v-if="form.optional" class="text-[0.7rem] opacity-80">
+          (Optional)</span>
+      </div>
 
-    <div v-if="form.type === 'paragraph'" :class="{title: form.isTitle}">
-      {{ form.content }}
-    </div>
+      <div v-if="form.type === 'paragraph'" :class="{ title: form.isTitle }">
+        {{ form.content }}
+      </div>
 
-    <select v-else-if="form.type === 'inputSelect'" :disabled="isDisable" class="select-form " v-model="output">
-      <option disabled value="">Select Country</option>
-      <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
-        {{ set.label }}
-      </option>
-    </select>
+      <select v-else-if="form.type === 'inputSelect'" :disabled="isDisable" class="select-form " v-model="output">
+        <option disabled value="">Select Country</option>
+        <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
+          {{ set.label }}
+        </option>
+      </select>
 
-    <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full">
-      <textarea v-model="output" :disabled="isDisable" rows="10" maxlength="400" minlength="3"
-        class="border border-gray-500 rounded-[6px] w-full"></textarea>
-    </div>
+      <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full">
+        <textarea v-model="output" :disabled="isDisable" rows="10" maxlength="400" minlength="3"
+          class="border border-gray-500 rounded-[6px] w-full"></textarea>
+      </div>
 
-    <div v-else class="input-container">
-      <input v-model="output" :disabled="isDisable" @change="onFileHolder" accept="'image/*"
-        :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
-        class="input-container__input" />
-      <div :class="{
-        'input-container__search-icon': form.icon === 'search',
-        'input-container__attachment-icon': form.icon === 'attachment',
-      }"></div>
-    </div>
+      <div v-else class="input-container">
+        <input v-model="output" :disabled="isDisable" @change="onFileHolder" accept="'image/*"
+          :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
+          class="input-container__input" />
+        <div :class="{
+          'input-container__search-icon': form.icon === 'search',
+          'input-container__attachment-icon': form.icon === 'attachment',
+        }"></div>
+      </div>
 
-    <div class="warning min-h-7 pt-1 text-red-600 w-full">
-      <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'">
-        {{ warning }}
+      <div class="warning min-h-7 pt-1 text-red-600 w-full">
+        <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'">
+          {{ warning }}
+        </div>
       </div>
     </div>
   </div>
@@ -268,51 +269,56 @@ input[type="file"] {
   cursor: pointer;
 }
 
-.form-wrapper {
-  border: red 1px solid;
+.superwrapper {
+  height: fit-content;
+  display: flex;
 
-  .select-form {
+  .form-wrapper {
     width: 100%;
-    min-height: rem(40);
-    border: $gray_medium 1px solid;
-    border-radius: rem(6);
-    background: transparent;
-  }
 
-  .input-container {
-    display: flex;
-    align-items: center;
-    border: $gray_medium 1px solid;
-    min-height: rem(40);
-    border-radius: rem(6);
-
-    &__input {
-      // width: 100%;
-      flex: 1;
-      margin: 0 rem(8);
-      order: 2;
+    .select-form {
+      width: 100%;
+      min-height: rem(40);
+      border: $gray_medium 1px solid;
+      border-radius: rem(6);
+      background: transparent;
     }
 
-    &__search-icon {
-      width: rem(16);
-      height: rem(16);
-      background: url(../assets/search.jpeg);
-      background-size: contain;
-      margin-right: rem(8);
-      order: 3;
-    }
+    .input-container {
+      display: flex;
+      align-items: center;
+      border: $gray_medium 1px solid;
+      min-height: rem(40);
+      border-radius: rem(6);
 
-    &__attachment-icon {
-      width: rem(30);
-      height: rem(30);
-      background: url(../assets/att.jpg);
-      background-size: contain;
-      margin-left: rem(8);
-      order: 1;
-      opacity: 0.7;
+      &__input {
+        // width: 100%;
+        flex: 1;
+        margin: 0 rem(8);
+        order: 2;
+      }
 
-      &:hover {
+      &__search-icon {
+        width: rem(16);
+        height: rem(16);
+        background: url(../assets/search.jpeg);
+        background-size: contain;
+        margin-right: rem(8);
+        order: 3;
+      }
+
+      &__attachment-icon {
+        width: rem(30);
+        height: rem(30);
+        background: url(../assets/att.jpg);
+        background-size: contain;
+        margin-left: rem(8);
+        order: 1;
         opacity: 0.7;
+
+        &:hover {
+          opacity: 0.7;
+        }
       }
     }
   }
