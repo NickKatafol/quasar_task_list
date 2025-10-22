@@ -58,9 +58,8 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   /**
    * calls GET function and assigns response to item value
    * @param {enum} url API endpoint
+   * @returns {Promise}
    */
-
-
   const getItem = async (url: ETaskAPIs, taskId: ITaskItem['id']): Promise<boolean> => {
     loading.value = true;
 
@@ -95,10 +94,10 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   };
 
 
-
   /**
    * calls GET function and assigns response to item value
    * @param {Enum} url API endpoint
+   * @returns {Promise}
    */
   const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], formDataCollection: Record<string, IOnFormCallHolder>): Promise<boolean> => {
     const fullURL = url.replace(/:[^/]+/, String(taskId));
@@ -107,7 +106,9 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       .post(fullURL, formDataCollection)
       .then(async (response: AxiosResponse<{message: string, status: boolean}>) => {
         await handleApiResponse(response);
-        handleApiSuccess(`${context.store.$id} SAVED successfully.`);
+
+        handleApiSuccess(`${context.store.$id} get the server responce: "${response.data.message}".`);
+
         return true;
       })
       .catch(() => {
@@ -119,9 +120,11 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       });
   };
 
+
   /**
    * calls GET function and assigns response to collection value
    * @param {Enum} url API endpoint
+   * @returns {Promise}
    */
   const getCollection = async (url: ETaskAPIs): Promise<boolean> => {
     loading.value = true;

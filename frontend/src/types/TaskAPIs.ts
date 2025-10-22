@@ -1,5 +1,3 @@
-import type { IOnFormCallHolder } from "./InputFormTypes";
-
 export enum ETaskAPIs {
   getTaskCollection = '/tasks',
   getTask = '/tasks/:getTaskId',
