@@ -110,38 +110,23 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 <template>
   <q-page class="flex md:flex-row flex-col">
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
-      <header class="font-bold text-2xl mb-4">{{ $t("task_list") }}</header>
+      <header class="font-bold text-2xl mb-4">
+        {{ $t("task_list") }}
+      </header>
 
-      <AI_InputForm
-        class="mt-2"
-        :index="0"
-        :form="filterForm"
-        @form-calling="onFilterFormCallHolder"
-      />
+      <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
 
-      <div
-        v-if="collectionList.length"
-        :class="{ show: runCascadeAppearance }"
-        @click="onTaskListHolder"
-      >
-        <ListItem
-          v-for="(task, ind) of collectionList"
-          :key="ind + 'list'"
-          v-memo="[task.id, task.id === activeTaskId]"
-          :isItemActive="task.id === activeTaskId"
-          class="list-item"
-          :item-data="task"
-        />
+      <div v-if="collectionList.length" :class="{ show: runCascadeAppearance }" @click="onTaskListHolder">
+        <ListItem v-for="(task, ind) of collectionList" :key="ind + 'list'" v-memo="[task.id, task.id === activeTaskId]"
+          :isItemActive="task.id === activeTaskId" class="list-item" :item-data="task" />
       </div>
       <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">
         the tasks matched the filter are absent
       </div>
     </section>
 
-    <section
-      v-if="!LOADING"
-      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2"
-    >
+    <section v-if="!LOADING"
+      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2">
       <TaskToDo :activeTaskId />
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
@@ -198,5 +183,4 @@ $appear: $OutCubic 0.5s;
 // .task-enter-from, .task-leave-to {
 //   opacity: 0;
 //   left: -40px;
-// }
-</style>
+// }</style>
