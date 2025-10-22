@@ -304,16 +304,17 @@ input[type="file"] {
       &__search-icon {
         width: rem(16);
         height: rem(16);
-        background: url(../assets/search.jpeg);
+        background: url(../assets/search.jpeg) no-repeat;
         background-size: contain;
         margin-right: rem(8);
         order: 3;
+        margin-top: rem(4);
       }
 
       &__attachment-icon {
         width: rem(30);
         height: rem(30);
-        background: url(../assets/att.jpg);
+        background: url(../assets/att.jpg) no-repeat;
         background-size: contain;
         margin-left: rem(8);
         order: 1;
