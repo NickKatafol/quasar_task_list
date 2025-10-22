@@ -4,7 +4,7 @@ import type { ITaskItem } from "src/types/TaskTypes";
 import { computed, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { useTaskStore } from "src/stores/taskStore";
-import type { ETaskAPIs } from "src/types/TaskAPIs";
+import { ETaskAPIs } from "src/types/TaskAPIs";
 import { Notify } from "quasar";
 
 //1. get initial data
@@ -75,7 +75,7 @@ function collectTheErrorsToTheMessage() {
 
   for (const [key, val] of Object.entries(formDataCollection.value)) {
     //emty value
-    if (!val.val) emptyValueCount++;
+    if (!val.val && key) emptyValueCount++;
 
     //error value
     errorCount += val.formErrorCount;

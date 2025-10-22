@@ -176,20 +176,14 @@ function onFileHolder({ target }: any) {
     return
 
   const fileType = target.files[0].name.split('.').pop()
-  const imgFiles = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg']
-
-  const allowedFileTypes = form.value.validation?.acceptType === 'image' ?
-    ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'] :
-    ['pdf']
+  let allowedFileTypes: string[] = []
+  if (form.value.validation?.acceptType === 'image') allowedFileTypes = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg']
+  if (form.value.validation?.acceptType === 'pdf') allowedFileTypes = ['pdf']
 
   if (!allowedFileTypes.includes(fileType))
     warnings.value.attachmentType = `Get allowed only ${allowedFileTypes.join(', ')}. Not the ${fileType}.`
   else {
     warnings.value.attachmentType = ''
-
-
-
-
 
     let fd = new FormData()
     fd.append('file', target.files[0])
