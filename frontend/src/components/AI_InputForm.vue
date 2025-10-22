@@ -225,15 +225,17 @@ function onFileHolder({ target }: any) {
           class="border border-gray-500 rounded-[6px] w-full"></textarea>
       </div>
 
-      <div v-else class="input-container">
-        <div v-if="form.type">
+      <div v-else>
+        <div v-if="form.type" class="input-container">
+
           <input v-model="output" :disabled="isDisable" @change="onFileHolder" accept="'image/*"
             :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
             class="input-container__input" />
           <div :class="{
             'input-container__search-icon': form.icon === 'search',
             'input-container__attachment-icon': form.icon === 'attachment',
-          }"></div>
+          }">
+          </div>
         </div>
       </div>
 
