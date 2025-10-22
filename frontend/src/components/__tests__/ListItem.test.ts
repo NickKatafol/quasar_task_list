@@ -16,7 +16,6 @@ describe('ListItem.vue', () => {
       }
     })
 
-    // expect(wrapper.text()).toContain('Hello, Alice!')
     expect(wrapper.find(".description__title").text()).toBe("ListItem")
     expect(wrapper.find(".description__subtitle").text()).toBe("SubHeading of the ListItem")
   })

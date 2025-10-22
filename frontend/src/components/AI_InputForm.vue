@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { watch } from 'vue';
 import type { IFormProps, IOnFormCallHolder } from 'src/types/InputFormTypes';
-import type { ITaskItemField, UFieldType } from 'src/types/TaskTypes';
+import type { ITaskItem, ITaskItemField, UFieldType } from 'src/types/TaskTypes';
 import { computed, ref, toRefs } from 'vue';
-import { useTaskStore } from 'src/stores/taskStore';
+// import { useTaskStore } from 'src/stores/taskStore';
 
 //1. common
 const pr = defineProps({
@@ -19,7 +19,6 @@ const pr = defineProps({
       size: { lg: 5, md: 5, sm: 5, xs: 5 },
       placeholder: '',
       icon: '',
-      isDisabled: false
     })
   },
   taskId: {
@@ -30,15 +29,19 @@ const pr = defineProps({
     type: Number,
     default: 0
   },
+  disableStatuses: {
+    type: Map<ITaskItem['id'], boolean>,
+    default: () => {return new Map()}
+  },
 });
 
-const { form, taskId, index } = toRefs<IFormProps>(pr);
+const { form, taskId, index, disableStatuses } = toRefs<IFormProps>(pr);
 
 const emits = defineEmits<{
   'form-calling': [pl: IOnFormCallHolder]
 }>();
 
-const taskStore = useTaskStore();
+// const taskStore = useTaskStore();
 
 type UInputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph';
 const HTMLinputTypeMatch: Record<UFieldType, UInputTypes> = {
@@ -131,9 +134,10 @@ function countTheErrors(): number {
 /**
  * make the forms desabled
  */
+// @ts-expect-error: Temporary workaround
 const isDisable = computed<boolean>(() => {
-  if (taskId?.value)
-    return taskStore.GET_DISABLE_STATUS(taskId?.value) || false
+  if (taskId?.value && disableStatuses?.value)
+    return disableStatuses.value.get(taskId.value)
   return false
 })
 
@@ -205,7 +209,7 @@ function onFileHolder({ target }: any) {
           (Optional)</span>
       </div>
 
-      <div v-if="form.type === 'paragraph'" :class="{ title: form.isTitle }">
+      <div v-if="form.type === 'paragraph'" :class="{ title: form.isTitle }" class="content">
         {{ form.content }}
       </div>
 

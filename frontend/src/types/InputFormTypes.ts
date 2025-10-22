@@ -1,9 +1,10 @@
-import type { ITaskItemField } from "./TaskTypes"
+import type { ITaskItem, ITaskItemField } from "./TaskTypes"
 
 export interface IFormProps {
   form: IFormSet
   taskId?: number
   index?: number
+  disableStatuses?: Map<ITaskItem['id'], boolean>
 }
 
 export interface IFormSet extends ITaskItemField  {

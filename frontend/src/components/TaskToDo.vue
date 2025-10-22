@@ -41,6 +41,8 @@ watch(
   { immediate: true }
 );
 
+const disableStatuses = computed(() => taskStore.disableStatuses)
+
 
 //2. interface adjusting
 /**
@@ -137,7 +139,7 @@ const isBtnDisabled = computed(() => {
     <div v-if="!LOADING && targetTask">
       <div class="flex justify-between" v-if="!LOADING && targetTask">
         <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'ai-if'" :form :taskId="targetTask.id"
-          :index="ind" @form-calling="onFormCallHolder" />
+          :index="ind" :disableStatuses @form-calling="onFormCallHolder" />
       </div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">

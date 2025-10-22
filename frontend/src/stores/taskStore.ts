@@ -13,6 +13,7 @@ export const useTaskStore = defineStore('taskStore', () => {
   }
 
   return {
+    disableStatuses,
     SET_DISABLE_STATUS,
     GET_DISABLE_STATUS
   }
