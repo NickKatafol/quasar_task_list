@@ -59,7 +59,9 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * calls GET function and assigns response to item value
    * @param {enum} url API endpoint
    */
-  const getItem = async (url: ETaskAPIs, id: ITaskItem['id']): Promise<ITaskItem | null> => {
+
+
+  const getItem = async (url: ETaskAPIs, id: ITaskItem['id']): Promise<boolean> => {
     loading.value = true;
 
     //Preventing an innesesary fetch while the item is downloaded already
@@ -67,7 +69,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
     if (item) {
       loading.value = false;
-      return Promise.resolve(item);
+      return true;
     }
 
     const fullURL = url.replace(/:[^/]+/, String(id));
@@ -80,20 +82,19 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         items.value.push(response.data.data[0]);
 
         handleApiSuccess(`${context.store.$id} retrieved successfully`);
-        return response.data.data[0];
+        return true;
       })
       .catch(() => {
         handleApiError(`error getting ${context.store.$id}`);
-        return null;
+        return false;
       })
-      // @ts-expect-error: Temporary workaround
-      .finally((item: ITaskItem | null) => {
+      .finally((isSuccess: boolean = false) => {
         loading.value = false;
-        if (item)
-          return item;
-        return null
+        return isSuccess
       });
   };
+
+
 
   /**
    * calls GET function and assigns response to item value

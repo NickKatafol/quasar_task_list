@@ -6,7 +6,7 @@ export enum ETaskAPIs {
   postTask = '/tasks/:postTaskId'
 }
 
-export interface IPOSTRequest {
+export interface IPOSTRequest {     //?
   [key: string]: IOnFormCallHolder
 }
 
