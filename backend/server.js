@@ -26,7 +26,7 @@ server.get('/tasks/:id', function (request, response) {
 	let task = TASK_ITEMS.filter(item => item.id.toString() === request.params.id);
 	let data = {
 		status: true,
-		data: task				//wrong. It's item[], NOT the single item.
+		data: task	
 	};
 
 	setTimeout(() => {
@@ -35,8 +35,6 @@ server.get('/tasks/:id', function (request, response) {
 });
 
 server.post('/tasks/:id', function (request, response) {
-  console.log('postItem=====')
-
 	let data = {
 		status: true,
 		message: 'Task submitted correctly',

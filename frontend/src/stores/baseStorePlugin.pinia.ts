@@ -61,18 +61,18 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    */
 
 
-  const getItem = async (url: ETaskAPIs, id: ITaskItem['id']): Promise<boolean> => {
+  const getItem = async (url: ETaskAPIs, taskId: ITaskItem['id']): Promise<boolean> => {
     loading.value = true;
 
     //Preventing an innesesary fetch while the item is downloaded already
-    const item = items.value.find(item => item.id === id);
+    const item = items.value.find(item => item.id === taskId);
 
     if (item) {
       loading.value = false;
       return true;
     }
 
-    const fullURL = url.replace(/:[^/]+/, String(id));
+    const fullURL = url.replace(/:[^/]+/, String(taskId));
 
     return await api
       .get(fullURL)
@@ -104,10 +104,10 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     const fullURL = url.replace(/:[^/]+/, String(taskId));
 
     return await api
-      .get(fullURL, formDataCollection)
-      .then(async (response: AxiosResponse<ITaskItem>) => {
+      .post(fullURL, formDataCollection)
+      .then(async (response: AxiosResponse<{message: string, status: boolean}>) => {
         await handleApiResponse(response);
-        handleApiSuccess(`${context.store.$id} SAVED successfully=== !!!`);
+        handleApiSuccess(`${context.store.$id} SAVED successfully.`);
         return true;
       })
       .catch(() => {
