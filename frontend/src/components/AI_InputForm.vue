@@ -292,8 +292,7 @@ input[type="file"] {
       border-radius: rem(6);
 
       &__input {
-        // width: 100%;
-        flex: 1;
+        width: 100%;
         margin: 0 rem(8);
         order: 2;
       }
