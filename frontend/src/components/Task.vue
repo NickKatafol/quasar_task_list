@@ -145,7 +145,7 @@ const isBtnDisabled = computed(() => {
       </div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">
-        <q-btn :disable="isBtnDisabled" color="primary" label="submit" class="ml-auto left-0 uppercase"
+        <q-btn :disable="isBtnDisabled" color="primary" label="submit" class="ml-auto mr-[1rem] uppercase"
           @click="onFormSubmit" />
       </div>
     </div>

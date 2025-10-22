@@ -131,9 +131,9 @@ function countTheErrors(): number {
 /**
  * make the forms desabled
  */
-const isDisable = computed(() => {
+const isDisable = computed<boolean>(() => {
   if (taskId?.value)
-    return taskStore.GET_DISABLE_STATUS(taskId?.value)
+    return taskStore.GET_DISABLE_STATUS(taskId?.value) || false
   return false
 })
 
