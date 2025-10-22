@@ -22,7 +22,7 @@ const LOADING = computed(() => taskStore.loading);
  * then a triggering to FETCH THE FIRST TASK and run the cascad of the card appearances.
  * @param {enum} url API endpoint
  */
-await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
+await taskStore.getCollection(ETaskAPIs.getTaskCollection).then(isSuccess => {
   if (isSuccess) {
     activeTaskId.value = taskStore.collection[0]?.id || -1;
     setTimeout(() => (runCascadeAppearance.value = true), 300);

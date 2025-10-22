@@ -144,7 +144,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         handleApiError(`error getting ${context.store.$id}s`);
         return false;
       })
-      .finally((isSuccess: boolean = true) => {
+      .finally((isSuccess: boolean = false) => {
         loading.value = false;
         return isSuccess;
       });
