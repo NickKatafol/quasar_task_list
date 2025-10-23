@@ -31,7 +31,7 @@ const pr = defineProps({
   },
   disableStatuses: {
     type: Map<ITaskItem['id'], boolean>,
-    default: () => {return new Map()}
+    default: () => { return new Map() }
   },
 });
 
@@ -119,13 +119,12 @@ const formErrorCount = ref(0);
 /**
  * count the form errors
  */
-function countTheErrors(): number {
-  let errorCount = 0
+function countTheErrors() {
+  formErrorCount.value = 0
   for (const [key, val] of Object.entries(warnings.value)) {
-    if (val && key)
-      errorCount++
+    if (!!val)
+      formErrorCount.value += 1
   }
-  return errorCount
 }
 
 
@@ -152,24 +151,28 @@ const output = computed({
     return buffer.value
   },
   set(val) {
-    if (form.value?.validation?.min) {
-      if (val?.length < form.value?.validation?.min && val?.length > 0)
-        warnings.value.min = `minimum line length: ${form.value.validation?.min} characters`
-      else
-        warnings.value.min = ''
-    }
+    if (form.value.type !== 'inputDocument') {
 
-    if (form.value?.validation?.max) {
-      if (val?.length > form.value.validation?.max)
-        warnings.value.max = `maximum line length: ${form.value.validation?.max} characters`
-      else
-        warnings.value.max = '';
-    }
+      if (form.value?.validation?.min) {
+        if (val?.length < form.value?.validation?.min && val?.length > 0)
+          warnings.value.min = `minimum line length: ${form.value.validation?.min} characters`
+        else
+          warnings.value.min = ''
+      }
 
-    buffer.value = val
-    formErrorCount.value = countTheErrors()
-    if (index?.value != null) 
-      emits('form-calling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
+      if (form.value?.validation?.max) {
+        if (val?.length > form.value.validation?.max)
+          warnings.value.max = `maximum line length: ${form.value.validation?.max} characters`
+        else
+          warnings.value.max = '';
+      }
+
+      buffer.value = val
+      countTheErrors()
+
+      if (index?.value != null)
+        emits('form-calling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
+    }
   }
 });
 
@@ -178,25 +181,27 @@ const output = computed({
  */
 function onFileHolder({ target }: Event) {
   if (target?.type !== 'file')
-    return
+    return;
 
-  const fileType = target.files[0].name.split('.').pop()
-  let allowedFileTypes: string[] = []
-  if (form.value.validation?.acceptType === 'image') allowedFileTypes = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg']
-  if (form.value.validation?.acceptType === 'pdf') allowedFileTypes = ['pdf']
+  let fd = null;
+
+  const fileType = target.files[0].name.split('.').pop();
+  let allowedFileTypes: string[] = [];
+  if (form.value.validation?.acceptType === 'image') allowedFileTypes = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
+  if (form.value.validation?.acceptType === 'pdf') allowedFileTypes = ['pdf'];
 
   if (!allowedFileTypes.includes(fileType))
-    warnings.value.attachmentType = `Get allowed only ${allowedFileTypes.join(', ')}. Not the ${fileType}.`
+    warnings.value.attachmentType = `Get allowed only ${allowedFileTypes.join(', ')}. Not the ${fileType}.`;
   else {
-    warnings.value.attachmentType = ''
-
-    const fd = new FormData()
+    warnings.value.attachmentType = '';
+    fd = new FormData()
     fd.append('file', target.files[0])
-
-    formErrorCount.value = countTheErrors()
-    if (index?.value != null)
-      emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
   }
+
+  countTheErrors()
+
+  if (index?.value != null)
+    emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
 }
 
 </script>
@@ -213,7 +218,7 @@ function onFileHolder({ target }: Event) {
         {{ form.content }}
       </div>
 
-      <select v-else-if="form.type === 'inputSelect'" v-model="output" :disabled="isDisable" class="select-form " >
+      <select v-else-if="form.type === 'inputSelect'" v-model="output" :disabled="isDisable" class="select-form ">
         <option disabled value="">Select Country</option>
         <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
           {{ set.label }}

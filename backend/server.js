@@ -19,7 +19,7 @@ server.get('/tasks', function (request, response) {
 
 	setTimeout(() => {
 		response.json(data);
-	}, 2000);
+	}, 2);
 });
 
 server.get('/tasks/:id', function (request, response) {
@@ -31,7 +31,7 @@ server.get('/tasks/:id', function (request, response) {
 
 	setTimeout(() => {
 		response.json(data);
-	}, 2000);
+	}, 2);
 });
 
 server.post('/tasks/:id', function (request, response) {
@@ -42,7 +42,7 @@ server.post('/tasks/:id', function (request, response) {
 
 	setTimeout(() => {
 		response.json(data);
-	}, 2000);
+	}, 2);
 })
 
 server.listen(port, () => console.log(`App listening on port ${port}`))

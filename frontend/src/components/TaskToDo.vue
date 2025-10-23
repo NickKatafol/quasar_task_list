@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IOnFormCallHolder } from "src/types/InputFormTypes";
-import type { ITaskItem } from "src/types/TaskTypes";
+import type { ITaskItem, ITaskItemField } from "src/types/TaskTypes";
 import { computed, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { useTaskStore } from "src/stores/taskStore";
@@ -59,90 +59,85 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 });
 
 
-
-
 //3. Submit support
-const formDataCollection = ref<Record<string, IOnFormCallHolder>>({});
+const formResponseCollection = ref<Record<string, IOnFormCallHolder>>({});
+const isSabmitAllowed = ref(false);
 const warningMessage = ref("");
+
+function onFormCallHolder({ formIndex, val, formErrorCount, isOptional }: IOnFormCallHolder) {
+  formResponseCollection.value[formIndex] = { formIndex, val, formErrorCount, isOptional };
+}
 
 /**
  * collect the form errors to a message
  */
 function collectTheErrorsToTheMessage() {
-  let errorCount = 0;
-  let emptyValueCount = 0;
-  let totalFieldCount = 0;
-  let errorCountMessage = "";
-  let emptyValueCountMessage = "";
+  let formsIndexRequired = new Set<number>()
+  let formsIndexOptional = new Set<number>()
+  let formsIndexGetFielded = new Set<number>()
+  let formsIndexError = new Set<number>()
 
-  for (const [key, val] of Object.entries(formDataCollection.value)) {
-    //emty value
-    if (!val.val && key) emptyValueCount++;
+  if (targetTask.value?.fields)
+    for (let i = 0; i < targetTask.value.fields.length; i++) {
+      // @ts-expect-error: This check has already been done above.
+      if (!(targetTask.value?.fields[i].type === 'paragraph' || targetTask.value?.fields[i].optional))
+        formsIndexRequired.add(i)
+      if (targetTask.value?.fields[i]?.optional)
+        formsIndexOptional.add(i)
+    };
 
-    //error value
-    errorCount += val.formErrorCount;
+  for (const [formIndex, formResponse] of Object.entries(formResponseCollection.value)) {
+    if (formResponse.val && !formResponse.formErrorCount)
+      formsIndexGetFielded.add(formResponse.formIndex)
+    if (formResponse.formErrorCount)
+      formsIndexError.add(formResponse.formIndex)
   }
 
-  if (targetTask.value)
-    for (const field of targetTask.value.fields) {
-      if (field.type !== "paragraph") totalFieldCount++;
-    }
+  let errorMessage = `you have ${formsIndexError.size} errors`
 
-  const untouchedFormCount =
-    totalFieldCount - Object.keys(formDataCollection.value).length;
+  const unionErrorAndFielded = formsIndexError.union(formsIndexGetFielded)
+  const requiredAndEmptyYet = formsIndexRequired.difference(unionErrorAndFielded)
+  let emptyValueMessage = `you have ${requiredAndEmptyYet.size} unfilled fields`
 
-  errorCountMessage = errorCount ? `you have ${errorCount} errors` : "";
-  emptyValueCountMessage =
-    emptyValueCount || untouchedFormCount
-      ? `you have ${emptyValueCount + untouchedFormCount} unfilled fields`
-      : "";
-
-  if (errorCountMessage || emptyValueCountMessage)
-    warningMessage.value = `${errorCountMessage} ${(errorCountMessage && emptyValueCountMessage) ? " , " : ""
-      } ${emptyValueCountMessage}`;
-}
-
-function onFormCallHolder({ formIndex, val, formErrorCount, isOptional }: IOnFormCallHolder) {
-  formDataCollection.value[formIndex] = { formIndex, val, formErrorCount, isOptional };
+  warningMessage.value = `${formsIndexError.size ? errorMessage : ''} ${(formsIndexError.size && requiredAndEmptyYet.size) ? " & " : ""} ${requiredAndEmptyYet.size ? emptyValueMessage : ''}`;
+  isSabmitAllowed.value = !(formsIndexError.size + requiredAndEmptyYet.size)
 }
 
 /**
  * Submiting the task up
  */
 async function onFormSubmit() {
-  collectTheErrorsToTheMessage()
+  collectTheErrorsToTheMessage();
 
-  if (warningMessage.value) {
+  if (!isSabmitAllowed.value) {
     Notify.create({
       type: "negative",
       message: warningMessage.value,
     });
-    warningMessage.value = ''
     return;
   }
 
-  //delete the unnessesary field "formErrorCount"
-  const pureFormDataCollections: Omit<IOnFormCallHolder, 'formErrorCount' & 'isOptional'>[] = []
+  //delete the unnessesary fields "formErrorCount" & isOptional
+  const pureformResponseCollections = [];
 
-  for (const [key, val] of Object.entries(formDataCollection.value)) {
-    const { formErrorCount, isOptional, ...pureFormDataCollection } = val
-    pureFormDataCollections.push(pureFormDataCollection)
-  }
+  for (const [key, val] of Object.entries(formResponseCollection.value)) {
+    const { formErrorCount, isOptional, ...pureformResponseCollection } = val;
+    pureformResponseCollections.push(pureformResponseCollection);
+  };
 
   // @ts-expect-error: TS is smart too mach
-  await taskStore.postItem(ETaskAPIs.getTask, targetTask.value.id, pureFormDataCollections)
+  await taskStore.postItem(ETaskAPIs.getTask, targetTask.value.id, pureformResponseCollections)
     .then(isSuccess => {
       if (isSuccess && targetTask.value)
         taskStore.SET_DISABLE_STATUS({ taskId: targetTask.value.id, isDisable: true })
-    })
+    });
 }
 
 const isBtnDisabled = computed(() => {
   if (targetTask?.value?.id)
-    return taskStore.GET_DISABLE_STATUS(targetTask.value.id)
-  return false
+    return taskStore.GET_DISABLE_STATUS(targetTask.value.id);
+  return false;
 })
-
 </script>
 
 <template>
