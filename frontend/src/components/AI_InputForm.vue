@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { watch } from 'vue';
 import type { IFormProps, IOnFormCallHolder } from 'src/types/InputFormTypes';
 import type { ITaskItem, ITaskItemField, UFieldType } from 'src/types/TaskTypes';
-import { computed, ref, toRefs } from 'vue';
+import { computed, ref, toRefs, watch } from 'vue';
 
 //1. common
 const pr = defineProps({
@@ -43,8 +42,6 @@ const { form, taskId, index, disableStatuses, unionOfErrorAndUnfieldedFormIndexe
 const emits = defineEmits<{
   'form-calling': [pl: IOnFormCallHolder]
 }>();
-
-// const taskStore = useTaskStore();
 
 type UInputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph';
 const HTMLinputTypeMatch: Record<UFieldType, UInputTypes> = {
@@ -211,26 +208,42 @@ function onFileHolder({ target }: Event) {
 }
 
 const isUnvalid = computed(() => {
-   console.log('index?.value ======',index?.value)
+  console.log('index?.value ======', index?.value)
   console.log("unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value) ====", unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value))
   console.log(' output.value======', output.value)
   console.log(' isFileCaptured.value======', isFileCaptured.value)
   console.log(' (output.value || isFileCaptured.value)======', (output.value || isFileCaptured.value))
 
-   console.log('')
- 
+  console.log('')
 
 
+  // if (index?.value)
+  //   return unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value) && 
+  // !((output.value && !warnings.value) || (isFileCaptured.value&& !warnings.value));
+  // return false;
 
   if (index?.value)
-    return unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value) && 
-  !((output.value && !warnings.value) || (isFileCaptured.value&& !warnings.value));
+    return unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value)
   return false;
 })
 
+// const isFocusIn = computed(() => {
+//   console.log('focus ====', document.getElementById(htmlID.value) === document.activeElement)
+//   return document.getElementById(htmlID.value) === document.activeElement;
+// })
 
+const isFocusIn = ref(false);
+console.log('isFocusIn ###############', isFocusIn.value)
 
+function onUpOfTheTarget() {
+  isFocusIn.value = true;
+  console.log('isFocusIn ###############', isFocusIn.value)
+}
 
+watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
+  if (newVal.length)
+    isFocusIn.value = false
+}, { immediate: true, deep: true })
 
 
 
@@ -238,7 +251,7 @@ const isUnvalid = computed(() => {
 
 <template>
   <div class="superwrapper" :class="[`custom-${taskId}-${form.id}`]">
-    <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin, 'unvalid': isUnvalid }">
+    <div @mouseenter="onUpOfTheTarget" class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }">
       <div v-if="form.label">
         <span class="capitalize">{{ form.label }} = {{ unionOfErrorAndUnfieldedFormIndexes }}</span>
         <span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
@@ -248,15 +261,17 @@ const isUnvalid = computed(() => {
         {{ form.content }}
       </div>
 
-      <select v-else-if="form.type === 'inputSelect'" v-model="output" :disabled="isDisable" class="select-form">
+      <select :id="htmlID" v-else-if="form.type === 'inputSelect'" v-model="output" :disabled="isDisable"
+        class="select-form" :class="{ 'unvalid': isUnvalid && !isFocusIn }">
         <option disabled value="">Select Country</option>
         <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
           {{ set.label }}
         </option>
       </select>
 
-      <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full">
-        <textarea v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
+      <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full"
+        :class="{ 'unvalid': isUnvalid && !isFocusIn }">
+        <textarea :id="htmlID" v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
           class="border border-gray-500 rounded-[6px] w-full"></textarea>
       </div>
 
@@ -264,7 +279,7 @@ const isUnvalid = computed(() => {
         <div v-if="form.type" class="input-container">
           <input v-model="output" :disabled="isDisable" @change="onFileHolder" accept="'image/*"
             :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
-            class="input-container__input" />
+            class="input-container__input" :class="{ 'unvalid': isUnvalid && !isFocusIn }" />
           <div :class="{
             'input-container__search-icon': form.icon === 'search',
             'input-container__attachment-icon': form.icon === 'attachment',
@@ -362,6 +377,6 @@ input[type="file"] {
 }
 
 .unvalid {
-  border-bottom: $red 1px solid;
+  border-bottom: $red_faded 1px solid;
 }
 </style>
