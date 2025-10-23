@@ -14,6 +14,7 @@ import TaskToDo from "../components/TaskToDo.vue";
 const taskStore = useTaskStore();
 const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
+const runTaskAppearance = ref(false);
 const LOADING = computed(() => taskStore.loading);
 
 //2. Collection List
@@ -89,12 +90,18 @@ const filterForm = ref<IFormSet>({
 function onTaskListHolder(ev: Event) {
   const targetElement = ev?.target as HTMLElement;
   activeTaskId.value = Number(targetElement.dataset.id);
+  runTaskAppearance.value = false;
 }
 
 /**
  * fetch the task ID pointed
  */
-watch(activeTaskId, async (newId) => await taskStore.getItem(ETaskAPIs.getTask, newId), {
+watch(activeTaskId, async (newId) => {
+  await taskStore.getItem(ETaskAPIs.getTask, newId)
+    .then((isSuccess) => {
+      setTimeout(() => (runTaskAppearance.value = true), 500);
+    })
+}, {
   immediate: true,
 });
 
@@ -125,11 +132,9 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
       </div>
     </section>
 
-    <section v-if="!LOADING"
+    <section v-if="!LOADING" :class="{ show: runTaskAppearance }" 
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative">
-      <Transition name="task">
-        <TaskToDo :activeTaskId class="tr" />
-      </Transition>
+        <TaskToDo :activeTaskId class="task-sector" />
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>
@@ -171,6 +176,14 @@ $appear: $OutCubic 0.5s;
   opacity: 0;
   transform: translateY(-30px);
   margin-top: 0.5rem;
+}
+.show .task-sector {
+  opacity: 1;
+  transition: all 0.5s ease;
+  transition-delay: 20ms;
+}
+.task-sector {
+  opacity: 0;
 }
 
 </style>
