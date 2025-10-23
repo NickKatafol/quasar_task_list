@@ -182,6 +182,7 @@ const output = computed({
 /**
  * processing the captured file
  */
+const isFileCaptured = ref(false)
 function onFileHolder({ target }: Event) {
   if (target?.type !== 'file')
     return;
@@ -205,71 +206,69 @@ function onFileHolder({ target }: Event) {
 
   if (index?.value != null)
     emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
+
+  isFileCaptured.value = true
 }
+
+const isUnvalid = computed(() => {
+   console.log('index?.value ======',index?.value)
+  console.log("unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value) ====", unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value))
+  console.log(' output.value======', output.value)
+  console.log(' isFileCaptured.value======', isFileCaptured.value)
+  console.log(' (output.value || isFileCaptured.value)======', (output.value || isFileCaptured.value))
+
+   console.log('')
+ 
+
+
+
+  if (index?.value)
+    return unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value) && 
+  !((output.value && !warnings.value) || (isFileCaptured.value&& !warnings.value));
+  return false;
+})
+
+
+
+
+
+
+
 </script>
 
 <template>
   <div class="superwrapper" :class="[`custom-${taskId}-${form.id}`]">
-    <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }">
+    <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin, 'unvalid': isUnvalid }">
       <div v-if="form.label">
         <span class="capitalize">{{ form.label }} = {{ unionOfErrorAndUnfieldedFormIndexes }}</span>
         <span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
       </div>
 
-      <div
-        v-if="form.type === 'paragraph'"
-        :class="{ title: form.isTitle }"
-        class="content"
-      >
+      <div v-if="form.type === 'paragraph'" :class="{ title: form.isTitle }" class="content">
         {{ form.content }}
       </div>
 
-      <select
-        v-else-if="form.type === 'inputSelect'"
-        v-model="output"
-        :disabled="isDisable"
-        class="select-form"
-      >
+      <select v-else-if="form.type === 'inputSelect'" v-model="output" :disabled="isDisable" class="select-form">
         <option disabled value="">Select Country</option>
-        <option
-          v-for="(set, ind) of form.options"
-          :key="ind + 'select'"
-          :value="set.value"
-          :disabled="isDisable"
-        >
+        <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
           {{ set.label }}
         </option>
       </select>
 
       <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full">
-        <textarea
-          v-model="output"
-          :disabled="isDisable"
-          rows="6"
-          maxlength="400"
-          minlength="3"
-          class="border border-gray-500 rounded-[6px] w-full"
-        ></textarea>
+        <textarea v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
+          class="border border-gray-500 rounded-[6px] w-full"></textarea>
       </div>
 
       <div v-else>
         <div v-if="form.type" class="input-container">
-          <input
-            v-model="output"
-            :disabled="isDisable"
-            @change="onFileHolder"
-            accept="'image/*"
-            :type="HTMLinputTypeMatch[form.type]"
-            :id="htmlID"
-            :placeholder="form.placeholder || ''"
-            class="input-container__input"
-          />
-          <div
-            :class="{
-              'input-container__search-icon': form.icon === 'search',
-              'input-container__attachment-icon': form.icon === 'attachment',
-            }"
-          ></div>
+          <input v-model="output" :disabled="isDisable" @change="onFileHolder" accept="'image/*"
+            :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
+            class="input-container__input" />
+          <div :class="{
+            'input-container__search-icon': form.icon === 'search',
+            'input-container__attachment-icon': form.icon === 'attachment',
+          }"></div>
         </div>
       </div>
 
@@ -360,5 +359,9 @@ input[type="file"] {
       }
     }
   }
+}
+
+.unvalid {
+  border-bottom: $red 1px solid;
 }
 </style>
