@@ -7,7 +7,7 @@ import { useTaskStore } from "src/stores/taskStore";
 import { ETaskAPIs } from "src/types/TaskAPIs";
 import { Notify } from "quasar";
 
-//1. get initial data
+//1. get an initial data down
 const { activeTaskId } = defineProps<{
   activeTaskId: ITaskItem['id']
 }>();
@@ -24,7 +24,7 @@ watch(
   (newVal) => {
     targetTask.value = JSON.parse(JSON.stringify(taskStore.items.find(item => item.id === newVal)))
 
-    //Push the header as the additional field on the top into the fields.
+    //Push the header as a additional field on the top of the fields.
     targetTask.value?.fields.unshift({
       id: '1-0',
       type: 'paragraph',
