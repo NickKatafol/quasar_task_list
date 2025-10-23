@@ -169,7 +169,7 @@ const output = computed({
     buffer.value = val
     formErrorCount.value = countTheErrors()
     if (index?.value != null) 
-      emits('form-calling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value })
+      emits('form-calling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
   }
 });
 
@@ -195,7 +195,7 @@ function onFileHolder({ target }: Event) {
 
     formErrorCount.value = countTheErrors()
     if (index?.value != null)
-      emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value })
+      emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
   }
 }
 

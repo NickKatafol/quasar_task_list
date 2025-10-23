@@ -99,7 +99,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */
-  const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], pureFormDataCollections: Omit<IOnFormCallHolder, 'formErrorCount'>[]): Promise<boolean> => {
+  const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], pureFormDataCollections: Omit<IOnFormCallHolder, 'formErrorCount' & 'isOptional'>[]): Promise<boolean> => {
     const fullURL = url.replace(/:[^/]+/, String(taskId));
 
     return await api

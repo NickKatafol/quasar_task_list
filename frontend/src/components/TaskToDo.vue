@@ -102,8 +102,8 @@ function collectTheErrorsToTheMessage() {
       } ${emptyValueCountMessage}`;
 }
 
-function onFormCallHolder({ formIndex, val, formErrorCount }: IOnFormCallHolder) {
-  formDataCollection.value[formIndex] = { formIndex, val, formErrorCount };
+function onFormCallHolder({ formIndex, val, formErrorCount, isOptional }: IOnFormCallHolder) {
+  formDataCollection.value[formIndex] = { formIndex, val, formErrorCount, isOptional };
 }
 
 /**
@@ -122,10 +122,10 @@ async function onFormSubmit() {
   }
 
   //delete the unnessesary field "formErrorCount"
-  const pureFormDataCollections: Omit<IOnFormCallHolder, 'formErrorCount'>[] = []
+  const pureFormDataCollections: Omit<IOnFormCallHolder, 'formErrorCount' & 'isOptional'>[] = []
 
   for (const [key, val] of Object.entries(formDataCollection.value)) {
-    const { formErrorCount, ...pureFormDataCollection } = val
+    const { formErrorCount, isOptional, ...pureFormDataCollection } = val
     pureFormDataCollections.push(pureFormDataCollection)
   }
 

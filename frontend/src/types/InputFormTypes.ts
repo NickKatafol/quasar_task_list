@@ -16,6 +16,7 @@ export interface IOnFormCallHolder {
   formIndex: number
   val: unknown
   formErrorCount: number
+  isOptional: boolean | undefined
 }
 
 
