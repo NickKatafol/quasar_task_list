@@ -3,7 +3,6 @@ import { watch } from 'vue';
 import type { IFormProps, IOnFormCallHolder } from 'src/types/InputFormTypes';
 import type { ITaskItem, ITaskItemField, UFieldType } from 'src/types/TaskTypes';
 import { computed, ref, toRefs } from 'vue';
-// import { useTaskStore } from 'src/stores/taskStore';
 
 //1. common
 const pr = defineProps({
@@ -33,9 +32,13 @@ const pr = defineProps({
     type: Map<ITaskItem['id'], boolean>,
     default: () => { return new Map() }
   },
+  unionOfErrorAndUnfieldedFormIndexes: {
+    type: Array,
+    default: () => ([])
+  },
 });
 
-const { form, taskId, index, disableStatuses } = toRefs<IFormProps>(pr);
+const { form, taskId, index, disableStatuses, unionOfErrorAndUnfieldedFormIndexes } = toRefs<IFormProps>(pr);
 
 const emits = defineEmits<{
   'form-calling': [pl: IOnFormCallHolder]
@@ -209,7 +212,7 @@ function onFileHolder({ target }: Event) {
   <div class="superwrapper" :class="[`custom-${taskId}-${form.id}`]">
     <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }">
       <div v-if="form.label">
-        <span class="capitalize">{{ form.label }}</span>
+        <span class="capitalize">{{ form.label }} = {{ unionOfErrorAndUnfieldedFormIndexes }}</span>
         <span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
       </div>
 

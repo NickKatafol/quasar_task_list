@@ -5,6 +5,7 @@ export interface IFormProps {
   taskId?: number
   index?: number
   disableStatuses?: Map<ITaskItem['id'], boolean>
+  unionOfErrorAndUnfieldedFormIndexes?: IOnFormCallHolder['formIndex'][]
 }
 
 export interface IFormSet extends ITaskItemField  {

@@ -63,6 +63,8 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 const formResponseCollection = ref<Record<string, IOnFormCallHolder>>({});
 const isSabmitAllowed = ref(false);
 const warningMessage = ref("");
+const unionOfErrorAndUnfieldedFormIndexes = ref<IOnFormCallHolder['formIndex'][]>([]);
+
 
 function onFormCallHolder({ formIndex, val, formErrorCount, isOptional }: IOnFormCallHolder) {
   formResponseCollection.value[formIndex] = { formIndex, val, formErrorCount, isOptional };
@@ -93,6 +95,16 @@ function collectTheErrorsToTheMessage() {
       formsIndexError.add(formResponse.formIndex)
   }
 
+
+  console.log('formsIndexRequired =====', [...formsIndexRequired])
+  console.log('formsIndexOptional =====', [...formsIndexOptional])
+  console.log('formsIndexGetFielded =====', [...formsIndexGetFielded])
+  console.log('formsIndexRequired =====', [...formsIndexRequired])
+  console.log('formsIndexError =====', [...formsIndexError])
+  console.log('')
+
+
+
   const errorMessage = `you have ${formsIndexError.size} errors`
 
   const unionErrorAndFielded = formsIndexError.union(formsIndexGetFielded)
@@ -101,6 +113,13 @@ function collectTheErrorsToTheMessage() {
 
   warningMessage.value = `${formsIndexError.size ? errorMessage : ''} ${(formsIndexError.size && requiredAndEmptyYet.size) ? " & " : ""} ${requiredAndEmptyYet.size ? emptyValueMessage : ''}`;
   isSabmitAllowed.value = !(formsIndexError.size + requiredAndEmptyYet.size)
+
+  const UnfieldedFormIndexes = formsIndexRequired.difference(formsIndexGetFielded)
+  console.log('UnfieldedFormIndexes =====', [...UnfieldedFormIndexes])
+  unionOfErrorAndUnfieldedFormIndexes.value = [...UnfieldedFormIndexes]
+
+  console.log('unionOfErrorAndUnfieldedFormIndexes =\\====', [...unionOfErrorAndUnfieldedFormIndexes.value])
+
 }
 
 /**
@@ -133,11 +152,19 @@ async function onFormSubmit() {
     });
 }
 
+
+
+
+
 const isBtnDisabled = computed(() => {
   if (targetTask?.value?.id)
     return taskStore.GET_DISABLE_STATUS(targetTask.value.id);
   return false;
 })
+
+
+
+
 </script>
 
 <template>
@@ -145,7 +172,7 @@ const isBtnDisabled = computed(() => {
     <div v-if="!LOADING && targetTask">
       <div class="flex justify-between" v-if="!LOADING && targetTask">
         <AI_InputForm v-for="(form, ind) of targetTask.fields" :key="ind + 'ai-if'" :form :taskId="targetTask.id"
-          :index="ind" :disableStatuses @form-calling="onFormCallHolder" />
+          :index="ind" :disableStatuses :unionOfErrorAndUnfieldedFormIndexes @form-calling="onFormCallHolder" />
       </div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">

@@ -1,4 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
+import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
 import type { ITaskItem } from 'src/types/TaskTypes';
 import { ref } from 'vue';
 
@@ -15,7 +16,7 @@ export const useTaskStore = defineStore('taskStore', () => {
   return {
     disableStatuses,
     SET_DISABLE_STATUS,
-    GET_DISABLE_STATUS
+    GET_DISABLE_STATUS,
   }
 });
 
