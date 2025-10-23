@@ -122,7 +122,7 @@ const formErrorCount = ref(0);
 function countTheErrors() {
   formErrorCount.value = 0
   for (const [key, val] of Object.entries(warnings.value)) {
-    if (!!val)
+    if (val)
       formErrorCount.value += 1
   }
 }
@@ -203,44 +203,70 @@ function onFileHolder({ target }: Event) {
   if (index?.value != null)
     emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
 }
-
 </script>
 
 <template>
   <div class="superwrapper" :class="[`custom-${taskId}-${form.id}`]">
     <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }">
       <div v-if="form.label">
-        <span class="capitalize">{{ form.label }}</span> <span v-if="form.optional" class="text-[0.7rem] opacity-80">
-          (Optional)</span>
+        <span class="capitalize">{{ form.label }}</span>
+        <span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
       </div>
 
-      <div v-if="form.type === 'paragraph'" :class="{ title: form.isTitle }" class="content">
+      <div
+        v-if="form.type === 'paragraph'"
+        :class="{ title: form.isTitle }"
+        class="content"
+      >
         {{ form.content }}
       </div>
 
-      <select v-else-if="form.type === 'inputSelect'" v-model="output" :disabled="isDisable" class="select-form ">
+      <select
+        v-else-if="form.type === 'inputSelect'"
+        v-model="output"
+        :disabled="isDisable"
+        class="select-form"
+      >
         <option disabled value="">Select Country</option>
-        <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
+        <option
+          v-for="(set, ind) of form.options"
+          :key="ind + 'select'"
+          :value="set.value"
+          :disabled="isDisable"
+        >
           {{ set.label }}
         </option>
       </select>
 
       <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full">
-        <textarea v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
-          class="border border-gray-500 rounded-[6px] w-full"></textarea>
+        <textarea
+          v-model="output"
+          :disabled="isDisable"
+          rows="6"
+          maxlength="400"
+          minlength="3"
+          class="border border-gray-500 rounded-[6px] w-full"
+        ></textarea>
       </div>
 
       <div v-else>
         <div v-if="form.type" class="input-container">
-
-          <input v-model="output" :disabled="isDisable" @change="onFileHolder" accept="'image/*"
-            :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
-            class="input-container__input" />
-          <div :class="{
-            'input-container__search-icon': form.icon === 'search',
-            'input-container__attachment-icon': form.icon === 'attachment',
-          }">
-          </div>
+          <input
+            v-model="output"
+            :disabled="isDisable"
+            @change="onFileHolder"
+            accept="'image/*"
+            :type="HTMLinputTypeMatch[form.type]"
+            :id="htmlID"
+            :placeholder="form.placeholder || ''"
+            class="input-container__input"
+          />
+          <div
+            :class="{
+              'input-container__search-icon': form.icon === 'search',
+              'input-container__attachment-icon': form.icon === 'attachment',
+            }"
+          ></div>
         </div>
       </div>
 

@@ -72,10 +72,10 @@ function onFormCallHolder({ formIndex, val, formErrorCount, isOptional }: IOnFor
  * collect the form errors to a message
  */
 function collectTheErrorsToTheMessage() {
-  let formsIndexRequired = new Set<number>()
-  let formsIndexOptional = new Set<number>()
-  let formsIndexGetFielded = new Set<number>()
-  let formsIndexError = new Set<number>()
+  const formsIndexRequired = new Set<number>()
+  const formsIndexOptional = new Set<number>()
+  const formsIndexGetFielded = new Set<number>()
+  const formsIndexError = new Set<number>()
 
   if (targetTask.value?.fields)
     for (let i = 0; i < targetTask.value.fields.length; i++) {
@@ -93,11 +93,11 @@ function collectTheErrorsToTheMessage() {
       formsIndexError.add(formResponse.formIndex)
   }
 
-  let errorMessage = `you have ${formsIndexError.size} errors`
+  const errorMessage = `you have ${formsIndexError.size} errors`
 
   const unionErrorAndFielded = formsIndexError.union(formsIndexGetFielded)
   const requiredAndEmptyYet = formsIndexRequired.difference(unionErrorAndFielded)
-  let emptyValueMessage = `you have ${requiredAndEmptyYet.size} unfilled fields`
+  const emptyValueMessage = `you have ${requiredAndEmptyYet.size} unfilled fields`
 
   warningMessage.value = `${formsIndexError.size ? errorMessage : ''} ${(formsIndexError.size && requiredAndEmptyYet.size) ? " & " : ""} ${requiredAndEmptyYet.size ? emptyValueMessage : ''}`;
   isSabmitAllowed.value = !(formsIndexError.size + requiredAndEmptyYet.size)
