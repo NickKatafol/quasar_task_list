@@ -126,8 +126,10 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
     </section>
 
     <section v-if="!LOADING"
-      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2">
-      <TaskToDo :activeTaskId />
+      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative">
+      <Transition name="task">
+        <TaskToDo :activeTaskId class="tr" />
+      </Transition>
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>
@@ -171,16 +173,4 @@ $appear: $OutCubic 0.5s;
   margin-top: 0.5rem;
 }
 
-// .dd {
-//   position: relative;
-//   opacity: 1;
-// }
-
-// .task-enter-active, .task-leave-active {
-//   transition: all 0.1s ealse;
-// }
-
-// .task-enter-from, .task-leave-to {
-//   opacity: 0;
-//   left: -40px;
-// }</style>
+</style>

@@ -118,8 +118,16 @@ async function onFormSubmit() {
     return;
   }
 
+  //delete the unnessesary field "formErrorCount"
+  const pureFormDataCollections: Omit<IOnFormCallHolder, 'formErrorCount'>[] = []
+
+  for(let [key, val] of Object.entries(formDataCollection.value)) {
+    let {formErrorCount, ...pureFormDataCollection} = val
+    pureFormDataCollections.push(pureFormDataCollection)
+  }
+
   // @ts-expect-error: TS is smart too mach
-  await taskStore.postItem(ETaskAPIs.getTask, targetTask.value.id, formDataCollection.value)
+  await taskStore.postItem(ETaskAPIs.getTask, targetTask.value.id, pureFormDataCollections)
     .then(isSuccess => {
       if (isSuccess && targetTask.value) 
         taskStore.SET_DISABLE_STATUS({ taskId: targetTask.value.id, isDisable: true })
