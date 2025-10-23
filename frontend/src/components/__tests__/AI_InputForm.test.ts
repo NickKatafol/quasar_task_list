@@ -1,12 +1,7 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { mount, shallowMount } from '@vue/test-utils'
+import { describe, it, expect } from 'vitest'
+import { shallowMount } from '@vue/test-utils'
 import AI_InputForm from '../AI_InputForm.vue'
-import { createTestingPinia } from '@pinia/testing'
-import { useTaskStore } from '../../stores/taskStore';
-import { BaseStorePlugin } from '../../stores/baseStorePlugin.pinia';
 import type { ITaskItemField } from 'src/types/TaskTypes';
-
-
 
 describe('AI_InputForm.vue', () => {
   function mounter({ type, optional }: ITaskItemField) {

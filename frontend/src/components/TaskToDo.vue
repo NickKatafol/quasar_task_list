@@ -124,8 +124,8 @@ async function onFormSubmit() {
   //delete the unnessesary field "formErrorCount"
   const pureFormDataCollections: Omit<IOnFormCallHolder, 'formErrorCount'>[] = []
 
-  for (let [key, val] of Object.entries(formDataCollection.value)) {
-    let { formErrorCount, ...pureFormDataCollection } = val
+  for (const [key, val] of Object.entries(formDataCollection.value)) {
+    const { formErrorCount, ...pureFormDataCollection } = val
     pureFormDataCollections.push(pureFormDataCollection)
   }
 

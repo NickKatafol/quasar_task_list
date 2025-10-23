@@ -176,7 +176,7 @@ const output = computed({
 /**
  * processing the captured file
  */
-function onFileHolder({ target }: any) {
+function onFileHolder({ target }: Event) {
   if (target?.type !== 'file')
     return
 
@@ -213,7 +213,7 @@ function onFileHolder({ target }: any) {
         {{ form.content }}
       </div>
 
-      <select v-else-if="form.type === 'inputSelect'" :disabled="isDisable" class="select-form " v-model="output">
+      <select v-else-if="form.type === 'inputSelect'" v-model="output" :disabled="isDisable" class="select-form " >
         <option disabled value="">Select Country</option>
         <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
           {{ set.label }}
