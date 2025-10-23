@@ -11,8 +11,8 @@ import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
-  const items = ref<ITaskItem[]>([]); // single item e.g. book in books
-  const collection = ref<ITaskCollectionItem[]>([]); // array of items e.g. books
+  const items = ref<ITaskItem[]>([]); // single items e.g. books ready to use again.
+  const collection = ref<ITaskCollectionItem[]>([]); // array of item announcements e.g. book introductions.
   const loading = ref(false); // loading status of current store
 
   // util
@@ -132,7 +132,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     if (collection.value.length) {
       loading.value = false;
       return Promise.resolve(true);
-    }
+    };
 
     return await api
       .get(url)

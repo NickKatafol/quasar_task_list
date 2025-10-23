@@ -14,7 +14,7 @@ declare module 'pinia' {
     getCollection: (url: ETaskAPIs) => Promise<boolean>
     postItem: (url: ETaskAPIs, taskId: ITaskItem['id'], formResponseCollection: Record<string, IOnFormCallHolder>) => Promise<boolean>
   }
-}
+};
 
 /*
  * If not building with SSR mode, you can

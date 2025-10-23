@@ -83,7 +83,7 @@ function onTaskListHolder(ev: Event) {
  */
 watch(activeTaskId, async (newId) => {
   await taskStore.getItem(ETaskAPIs.getTask, newId)
-    .then((isSuccess) => {
+    .then(() => {
       setTimeout(() => (runTaskAppearance.value = true), 500);
     })
 }, {
@@ -96,7 +96,7 @@ watch(activeTaskId, async (newId) => {
  */
 function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
   if (typeof val === "string") filterForm.value.content = val;
-}
+};
 </script>
 
 <template>
@@ -109,7 +109,8 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
       <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
 
       <div v-if="collectionList.length" :class="{ show: runCascadeAppearance }" @click="onTaskListHolder">
-        <ListItem v-for="(task, ind) of collectionList" :key="ind + 'list'" v-memo="[task.id, task.id === activeTaskId]"
+        <ListItem 
+          v-for="(task, ind) of collectionList" :key="ind + 'list'" v-memo="[task.id, task.id === activeTaskId]"
           :isItemActive="task.id === activeTaskId" class="list-item" :item-data="task" />
       </div>
       <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">

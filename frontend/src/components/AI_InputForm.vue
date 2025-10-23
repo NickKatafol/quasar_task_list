@@ -59,7 +59,7 @@ if (form?.value?.id)
 
 
 //2. CSS
-const style = ref(``)
+const style = ref(``);
 
 function styleGenerator(size: ITaskItemField['size']): string {
   const widthRange = {
@@ -75,7 +75,7 @@ function styleGenerator(size: ITaskItemField['size']): string {
     '10': 83.33,
     '11': 91.66,
     '12': 100
-  }
+  };
 
   if (size && taskId?.value)
     return `
@@ -108,7 +108,7 @@ watch(() => form.value.size, newVal => {
   const styleEl = document.createElement('style')
   styleEl.innerText = style.value
   document.head.append((styleEl))
-}, { immediate: true, deep: true })
+}, { immediate: true, deep: true });
 
 
 
@@ -120,12 +120,12 @@ const formErrorCount = ref(0);
  * count the form errors
  */
 function countTheErrors() {
-  formErrorCount.value = 0
+  formErrorCount.value = 0;
   for (const [key, val] of Object.entries(warnings.value)) {
     if (val)
-      formErrorCount.value += 1
-  }
-}
+      formErrorCount.value += 1;
+  };
+};
 
 
 //4. Settings
@@ -136,39 +136,39 @@ function countTheErrors() {
 // @ts-expect-error: Temporary workaround
 const isDisable = computed<boolean>(() => {
   if (taskId?.value && disableStatuses?.value)
-    return disableStatuses.value.get(taskId.value)
-  return false
-})
+    return disableStatuses.value.get(taskId.value);
+  return false;
+});
 
 
 //5. Data output
 const buffer = ref('');
 if (form?.value?.content)
-  buffer.value = form.value.content
+  buffer.value = form.value.content;
 
 const output = computed({
   get() {
-    return buffer.value
+    return buffer.value;
   },
   set(val) {
     if (form.value.type !== 'inputDocument') {
 
       if (form.value?.validation?.min) {
         if (val?.length < form.value?.validation?.min && val?.length > 0)
-          warnings.value.min = `minimum line length: ${form.value.validation?.min} characters`
+          warnings.value.min = `minimum line length: ${form.value.validation?.min} characters`;
         else
-          warnings.value.min = ''
+          warnings.value.min = '';
       }
 
       if (form.value?.validation?.max) {
         if (val?.length > form.value.validation?.max)
-          warnings.value.max = `maximum line length: ${form.value.validation?.max} characters`
+          warnings.value.max = `maximum line length: ${form.value.validation?.max} characters`;
         else
           warnings.value.max = '';
       }
 
-      buffer.value = val
-      countTheErrors()
+      buffer.value = val;
+      countTheErrors();
 
       if (index?.value != null)
         emits('form-calling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
@@ -195,21 +195,21 @@ function onFileHolder({ target }: Event) {
     warnings.value.attachmentType = `Get allowed only ${allowedFileTypes.join(', ')}. Not the ${fileType}.`;
   else {
     warnings.value.attachmentType = '';
-    fd = new FormData()
-    fd.append('file', target.files[0])
+    fd = new FormData();
+    fd.append('file', target.files[0]);
   }
 
-  countTheErrors()
+  countTheErrors();
 
   if (index?.value != null)
     emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
 
-  isFileCaptured.value = true
+  isFileCaptured.value = true;
 }
 
 const isUnvalid = computed(() => {
   if (index?.value)
-    return unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value)
+    return unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value);
   return false;
 })
 
@@ -221,13 +221,13 @@ const isFocusIn = ref(false);
 
 function onUpOfTheTarget() {
   isFocusIn.value = true;
-}
+};
 
 // @ts-expect-error: TS is 
 watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
   if (newVal.length)
-    isFocusIn.value = false
-}, { immediate: true, deep: true })
+    isFocusIn.value = false;
+}, { immediate: true, deep: true });
 
 
 
@@ -236,7 +236,7 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
 
 <template>
   <div class="superwrapper" :class="[`custom-${taskId}-${form.id}`]">
-    <div @mouseenter="onUpOfTheTarget" class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }">
+    <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }" @mouseenter="onUpOfTheTarget" >
       <div v-if="form.label">
         <span class="capitalize">{{ form.label }}</span>
         <span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
@@ -246,7 +246,8 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
         {{ form.content }}
       </div>
 
-      <div v-else-if="form.type === 'inputSelect'" :class="{ 'unvalid': isUnvalid && !isFocusIn }" class="pb-[0.35rem]">
+      <div 
+        v-else-if="form.type === 'inputSelect'" :class="{ 'unvalid': isUnvalid && !isFocusIn }" class="pb-[0.35rem]">
         <select v-model="output" :disabled="isDisable" class="select-form">
           <option disabled value="">Select Country</option>
           <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
@@ -255,18 +256,22 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
         </select>
       </div>
 
-      <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full"
+      <div 
+        v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full"
         :class="{ 'unvalid': isUnvalid && !isFocusIn }">
-        <textarea v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
+        <textarea 
+          v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
           class="border border-gray-500 rounded-[6px] w-full"></textarea>
       </div>
 
       <div v-else>
         <div v-if="form.type" class="input-container">
-          <input v-model="output" :disabled="isDisable" @change="onFileHolder" accept="'image/*"
+          <input 
+            v-model="output" :disabled="isDisable" accept="'image/*"
             :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
-            class="input-container__input" :class="{ 'unvalid': isUnvalid && !isFocusIn }" />
-          <div :class="{
+            class="input-container__input" :class="{ 'unvalid': isUnvalid && !isFocusIn }" @change="onFileHolder" />
+          <div 
+            :class="{
             'input-container__search-icon': form.icon === 'search',
             'input-container__attachment-icon': form.icon === 'attachment',
           }"></div>
