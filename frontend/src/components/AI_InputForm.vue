@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { IFormProps, IOnFormCallHolder } from 'src/types/InputFormTypes';
 import type { ITaskItem, ITaskItemField, UFieldType } from 'src/types/TaskTypes';
-import { computed, onBeforeUnmount, onMounted, ref, toRefs, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, toRefs, watch } from 'vue';
 
 //1. common
 const pr = defineProps({
@@ -103,13 +103,20 @@ function styleGenerator(size: ITaskItemField['size']): string {
   return ``
 }
 
+let styleEl: HTMLStyleElement | null = null;
+
 watch(() => form.value.size, newVal => {
   style.value = styleGenerator(newVal)
-  const styleEl = document.createElement('style')
+  styleEl = document.createElement('style')
   styleEl.innerText = style.value
   document.head.append((styleEl))
 }, { immediate: true, deep: true });
 
+onUnmounted(() => {
+  if(styleEl)
+    styleEl.remove();
+  styleEl = null;
+})
 
 
 //3. Validation
