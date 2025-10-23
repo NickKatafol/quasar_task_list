@@ -117,6 +117,7 @@ async function onFormSubmit() {
       type: "negative",
       message: warningMessage.value,
     });
+    warningMessage.value = ''
     return;
   }
 
