@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { IFormProps, IOnFormCallHolder } from 'src/types/InputFormTypes';
 import type { ITaskItem, ITaskItemField, UFieldType } from 'src/types/TaskTypes';
-import { computed, ref, toRefs, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, toRefs, watch } from 'vue';
 
 //1. common
 const pr = defineProps({
@@ -208,42 +208,27 @@ function onFileHolder({ target }: Event) {
 }
 
 const isUnvalid = computed(() => {
-  console.log('index?.value ======', index?.value)
-  console.log("unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value) ====", unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value))
-  console.log(' output.value======', output.value)
-  console.log(' isFileCaptured.value======', isFileCaptured.value)
-  console.log(' (output.value || isFileCaptured.value)======', (output.value || isFileCaptured.value))
-
-  console.log('')
-
-
-  // if (index?.value)
-  //   return unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value) && 
-  // !((output.value && !warnings.value) || (isFileCaptured.value&& !warnings.value));
-  // return false;
-
   if (index?.value)
     return unionOfErrorAndUnfieldedFormIndexes?.value?.includes(index?.value)
   return false;
 })
 
-// const isFocusIn = computed(() => {
-//   console.log('focus ====', document.getElementById(htmlID.value) === document.activeElement)
-//   return document.getElementById(htmlID.value) === document.activeElement;
-// })
 
+/**
+ * removing the error backlight by Mouse come over the form
+ */
 const isFocusIn = ref(false);
-console.log('isFocusIn ###############', isFocusIn.value)
 
 function onUpOfTheTarget() {
   isFocusIn.value = true;
-  console.log('isFocusIn ###############', isFocusIn.value)
 }
 
+// @ts-expect-error: TS is 
 watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
   if (newVal.length)
     isFocusIn.value = false
 }, { immediate: true, deep: true })
+
 
 
 
@@ -253,7 +238,7 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
   <div class="superwrapper" :class="[`custom-${taskId}-${form.id}`]">
     <div @mouseenter="onUpOfTheTarget" class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }">
       <div v-if="form.label">
-        <span class="capitalize">{{ form.label }} = {{ unionOfErrorAndUnfieldedFormIndexes }}</span>
+        <span class="capitalize">{{ form.label }}</span>
         <span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
       </div>
 
@@ -261,17 +246,18 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
         {{ form.content }}
       </div>
 
-      <select :id="htmlID" v-else-if="form.type === 'inputSelect'" v-model="output" :disabled="isDisable"
-        class="select-form" :class="{ 'unvalid': isUnvalid && !isFocusIn }">
-        <option disabled value="">Select Country</option>
-        <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
-          {{ set.label }}
-        </option>
-      </select>
+      <div v-else-if="form.type === 'inputSelect'" :class="{ 'unvalid': isUnvalid && !isFocusIn }" class="pb-[0.35rem]">
+        <select v-model="output" :disabled="isDisable" class="select-form">
+          <option disabled value="">Select Country</option>
+          <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
+            {{ set.label }}
+          </option>
+        </select>
+      </div>
 
       <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full"
         :class="{ 'unvalid': isUnvalid && !isFocusIn }">
-        <textarea :id="htmlID" v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
+        <textarea v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
           class="border border-gray-500 rounded-[6px] w-full"></textarea>
       </div>
 

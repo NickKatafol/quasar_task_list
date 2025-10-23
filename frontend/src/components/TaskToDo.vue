@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IOnFormCallHolder } from "src/types/InputFormTypes";
-import type { ITaskItem, ITaskItemField } from "src/types/TaskTypes";
+import type { ITaskItem } from "src/types/TaskTypes";
 import { computed, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { useTaskStore } from "src/stores/taskStore";
@@ -95,16 +95,6 @@ function collectTheErrorsToTheMessage() {
       formsIndexError.add(formResponse.formIndex)
   }
 
-
-  console.log('formsIndexRequired =====', [...formsIndexRequired])
-  console.log('formsIndexOptional =====', [...formsIndexOptional])
-  console.log('formsIndexGetFielded =====', [...formsIndexGetFielded])
-  console.log('formsIndexRequired =====', [...formsIndexRequired])
-  console.log('formsIndexError =====', [...formsIndexError])
-  console.log('')
-
-
-
   const errorMessage = `you have ${formsIndexError.size} errors`
 
   const unionErrorAndFielded = formsIndexError.union(formsIndexGetFielded)
@@ -115,11 +105,7 @@ function collectTheErrorsToTheMessage() {
   isSabmitAllowed.value = !(formsIndexError.size + requiredAndEmptyYet.size)
 
   const UnfieldedFormIndexes = formsIndexRequired.difference(formsIndexGetFielded)
-  console.log('UnfieldedFormIndexes =====', [...UnfieldedFormIndexes])
   unionOfErrorAndUnfieldedFormIndexes.value = [...UnfieldedFormIndexes]
-
-  console.log('unionOfErrorAndUnfieldedFormIndexes =\\====', [...unionOfErrorAndUnfieldedFormIndexes.value])
-
 }
 
 /**
@@ -152,20 +138,14 @@ async function onFormSubmit() {
     });
 }
 
-
-
-
-
 const isBtnDisabled = computed(() => {
   if (targetTask?.value?.id)
     return taskStore.GET_DISABLE_STATUS(targetTask.value.id);
   return false;
-})
-
-
-
+});
 
 </script>
+
 
 <template>
   <div>
@@ -184,6 +164,4 @@ const isBtnDisabled = computed(() => {
   </div>
 </template>
 
-<style scoped lang="scss">
-
-</style>
+<style scoped lang="scss"></style>

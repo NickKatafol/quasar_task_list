@@ -30,21 +30,6 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
   }
 });
 
-/**
- * delivering the Collection List to show up,
- * upon a production needs when the filtering goes on a backend
- * here have added the minimum length validation and debouncing
- */
-// function filterUp() {
-//   console.log("filter =====");
-//   if (filterForm.value.content?.length >= filterForm.value.validation.min)
-//     return taskStore.collection.filter((item) =>
-//       item.name.toLowerCase().includes(filterForm.value.content.toLowerCase())
-//     );
-//   return taskStore.collection;
-// }
-// const debouncedFunction = debounce(filterUp, 50);
-
 const collectionList = computed(() => {
   if (filterForm.value?.content && filterForm.value?.validation?.min)
     if (filterForm.value.content?.length >= filterForm.value.validation.min)
@@ -139,6 +124,7 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>
 </template>
+
 
 <style lang="scss" scoped>
 //Cascading appearance of the task cards.
