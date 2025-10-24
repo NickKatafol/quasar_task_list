@@ -6,7 +6,8 @@ const routes: RouteRecordRaw[] = [
     component: () => import('layouts/MainLayout.vue'),
     children: [{ path: '', component: () => import('pages/ListOfWithFormsPage.vue') }],
     props: {
-      componentProfileType: 'Task'
+      componentProfileType: 'Task',
+      pageTitle: 'Task List'
     }
   },
 

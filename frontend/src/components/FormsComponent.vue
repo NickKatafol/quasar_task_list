@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IOnFormCallHolder } from "src/types/InputFormTypes";
-import type { ITaskItem } from "src/types/TaskTypes";
+import type { IItem } from "src/types/TaskTypes";
 import { computed, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { useTaskStore } from "src/stores/taskStore";
@@ -9,12 +9,12 @@ import { Notify } from "quasar";
 
 //1. get an initial data down
 const { activeTaskId } = defineProps<{
-  activeTaskId: ITaskItem['id']
+  activeTaskId: IItem['id']
 }>();
 
 const taskStore = useTaskStore();
 const LOADING = computed(() => taskStore.loading);
-const targetTask = ref<ITaskItem | null>(null);
+const targetTask = ref<IItem | null>(null);
 
 /**
  * retrive the targetTask

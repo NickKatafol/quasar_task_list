@@ -1,10 +1,10 @@
 //main
-export interface ITaskItem extends ITaskCollectionItem {
+export interface IItem extends ICollectionItem {
   requiresSubmit: boolean
-  fields: ITaskItemField[]
+  fields: IItemField[]
 };
 
-export interface ITaskCollectionItem {
+export interface ICollectionItem {
   id: number
   name: string
   subHeading: string
@@ -12,7 +12,7 @@ export interface ITaskCollectionItem {
 };
 
 //Fields of main
-export interface ITaskItemField {
+export interface IItemField {
   content?: string    //it will be the output of ANY the forms. 
   id?: string
   type?: UFieldType

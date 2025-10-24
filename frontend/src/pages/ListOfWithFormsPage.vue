@@ -1,7 +1,5 @@
 <script setup lang="ts">
-import type { ITaskCollectionItem } from "../types/TaskTypes";
-//'ETaskAPIs' cannot be used as a value because it was imported using 'import type'.
-// import { ETaskAPIs } from "../types/TaskAPIs";
+import type { ICollectionItem } from "../types/TaskTypes";
 import { computed, onMounted, ref, watch } from "vue";
 import ListItem from "../components/ListItem.vue";
 import AI_InputForm from "../components/AI_InputForm.vue";
@@ -11,24 +9,26 @@ import FormsComponent from "../components/FormsComponent.vue";
 
 const {componentProfileType} = defineProps<{
   componentProfileType: string
+  pageTitle: string
 }>()
 
-//1. imports
+//1. import the specific Store and APIs.
 let store: any = null
 await import(`../stores/${componentProfileType.toLowerCase()}Store`)
   .then(st => store = st[`use${componentProfileType}Store`])
 const STORE = store();
 
 let API: any = null
-await import(`../types/${componentProfileType}Types/${componentProfileType}APIs`)
+await import(`../types/${componentProfileType}APIsTypes/${componentProfileType}APIs`)
   .then(api => API = api[`E${componentProfileType}APIs`])
 
 
 //1. Common data
-const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
+const activeTaskId = ref<ICollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
 const runTaskAppearance = ref(false);
 const LOADING = computed(() => STORE.loading);
+
 
 //2. Collection List
 /**
@@ -36,12 +36,7 @@ const LOADING = computed(() => STORE.loading);
  * then a triggering to FETCH THE FIRST TASK and run the cascad of the card appearances.
  * @param {enum} url API endpoint
  */
-
-console.log('API ===', API)
-
-
-
-await STORE.getCollection(API.getTaskCollection).then((isSuccess: boolean) => {
+await STORE.getCollection(API.getCollection).then((isSuccess: boolean) => {
   if (isSuccess) {
     activeTaskId.value = STORE.collection[0]?.id || -1;
     setTimeout(() => (runCascadeAppearance.value = true), 300);
@@ -51,7 +46,7 @@ await STORE.getCollection(API.getTaskCollection).then((isSuccess: boolean) => {
 const collectionList = computed(() => {
   if (filterForm.value?.content && filterForm.value?.validation?.min)
     if (filterForm.value.content?.length >= filterForm.value.validation.min)
-      return STORE.collection.filter((item) => {
+      return STORE.collection.filter((item: ICollectionItem) => {
         if (filterForm.value?.content)
           return item.name.toLowerCase().includes(filterForm.value.content.toLowerCase());
         return true;
@@ -121,7 +116,7 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
   <q-page class="flex md:flex-row flex-col">
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="mb-4 font-bold text-2xl">
-        {{ $t("task_list") }}
+        {{ $t("titles['pageTitle']") }}
       </header>
 
       <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />

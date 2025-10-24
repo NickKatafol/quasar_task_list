@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IFormProps, IFormSet, IOnFormCallHolder } from 'src/types/InputFormTypes';
-import type { ITaskItem, ITaskItemField, UFieldType } from 'src/types/TaskTypes';
+import type { IItem, IItemField, UFieldType } from 'src/types/TaskTypes';
 import { computed, onBeforeMount, onBeforeUnmount, onMounted, onUnmounted, ref, toRefs, watch } from 'vue';
 
 //1. common
@@ -28,7 +28,7 @@ const pr = defineProps({
     default: 0
   },
   disableStatuses: {
-    type: Map<ITaskItem['id'], boolean>,
+    type: Map<IItem['id'], boolean>,
     default: () => { return new Map() }
   },
   unionOfErrorAndUnfieldedFormIndexes: {
@@ -61,7 +61,7 @@ if (form?.value?.id)
 //2. CSS
 const style = ref(``);
 
-function styleGenerator(size: ITaskItemField['size']): string {
+function styleGenerator(size: IItemField['size']): string {
   const widthRange = {
     '1': 8.33,
     '2': 16.66,

@@ -1,18 +1,18 @@
 import { defineStore } from '#q-app/wrappers';
 import { createPinia } from 'pinia';
 import { BaseStorePlugin } from './baseStorePlugin.pinia';
-import type {ITaskItem, ITaskCollectionItem} from '../types/TaskTypes';
+import type {IItem, ICollectionItem} from '../types/TaskTypes';
 import { type ETaskAPIs } from "../types/TaskAPIs"; 
 import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
 
 declare module 'pinia' {
   export interface PiniaCustomProperties {
-    items: ITaskItem[]
-    collection: ITaskCollectionItem[]
+    items: IItem[]
+    collection: ICollectionItem[]
     loading: boolean
-    getItem: (url: ETaskAPIs, taskId: ITaskItem['id']) => Promise<boolean>
+    getItem: (url: ETaskAPIs, taskId: IItem['id']) => Promise<boolean>
     getCollection: (url: ETaskAPIs) => Promise<boolean>
-    postItem: (url: ETaskAPIs, taskId: ITaskItem['id'], formResponseCollection: Record<string, IOnFormCallHolder>) => Promise<boolean>
+    postItem: (url: ETaskAPIs, taskId: IItem['id'], formResponseCollection: Record<string, IOnFormCallHolder>) => Promise<boolean>
   }
 };
 

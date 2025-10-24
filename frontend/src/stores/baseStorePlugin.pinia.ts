@@ -5,14 +5,14 @@ import { Notify } from 'quasar';
 import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
 import type { ETaskAPIs } from "../types/TaskAPIs";
-import type { ITaskItem, ITaskCollectionItem } from "../types/TaskTypes";
+import type { IItem, ICollectionItem } from "../types/TaskTypes";
 import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
 
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
-  const items = ref<ITaskItem[]>([]); // single items e.g. books ready to use again.
-  const collection = ref<ITaskCollectionItem[]>([]); // array of item announcements e.g. book introductions.
+  const items = ref<IItem[]>([]); // single items e.g. books ready to use again.
+  const collection = ref<ICollectionItem[]>([]); // array of item announcements e.g. book introductions.
   const loading = ref(false); // loading status of current store
 
   // util
@@ -60,7 +60,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {enum} url API endpoint
    * @returns {Promise}
    */
-  const getItem = async (url: ETaskAPIs, taskId: ITaskItem['id']): Promise<boolean> => {
+  const getItem = async (url: ETaskAPIs, taskId: IItem['id']): Promise<boolean> => {
     loading.value = true;
 
     //Preventing an innesesary fetch while the item is downloaded already
@@ -99,7 +99,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */
-  const postItem = async (url: ETaskAPIs, taskId: ITaskItem['id'], pureformResponseCollections: Omit<IOnFormCallHolder, 'formErrorCount' & 'isOptional'>[]): Promise<boolean> => {
+  const postItem = async (url: ETaskAPIs, taskId: IItem['id'], pureformResponseCollections: Omit<IOnFormCallHolder, 'formErrorCount' & 'isOptional'>[]): Promise<boolean> => {
     const fullURL = url.replace(/:[^/]+/, String(taskId));
 
     return await api
@@ -136,7 +136,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
     return await api
       .get(url)
-      .then(async (response: AxiosResponse<{ data: ITaskCollectionItem[] }>) => {
+      .then(async (response: AxiosResponse<{ data: ICollectionItem[] }>) => {
         await handleApiResponse(response);
 
         collection.value = response.data.data;
