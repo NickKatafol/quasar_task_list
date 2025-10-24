@@ -1,0 +1,44 @@
+//Cascading appearance of the items.
+
+@mixin tr-reset() {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+@function trns($how, $properties...) {
+  $result: "";
+
+  @each $property in $properties {
+    $result: $result + $property + " " + $how + ", ";
+  }
+
+  @return #{$result};
+}
+
+$base-delay: 0.2s;
+$OutCubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+$appear: $OutCubic 0.5s;
+
+.show {
+  @for $i from 1 through 50 {
+    .list-item:nth-child(#{$i}) {
+      @include tr-reset();
+      transition: trns($appear, opacity, transform);
+      transition-delay: ($base-delay + $i * $base-delay);
+    }
+  }
+}
+
+.list-item {
+  opacity: 0;
+  transform: translateY(-30px);
+  margin-top: 0.5rem;
+}
+.show .task-sector {
+  opacity: 1;
+  transition: all 0.5s ease;
+  transition-delay: 20ms;
+}
+.task-sector {
+  opacity: 0;
+}
