@@ -1,21 +1,34 @@
 <script setup lang="ts">
 import type { ITaskCollectionItem } from "../types/TaskTypes";
 //'ETaskAPIs' cannot be used as a value because it was imported using 'import type'.
-import { ETaskAPIs } from "../types/TaskAPIs";
-import { useTaskStore } from "src/stores/taskStore";
+// import { ETaskAPIs } from "../types/TaskAPIs";
 import { computed, onMounted, ref, watch } from "vue";
 import ListItem from "../components/ListItem.vue";
 import AI_InputForm from "../components/AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
 import type { IFormSet, IOnFormCallHolder } from "src/types/InputFormTypes";
-import TaskToDo from "../components/TaskToDo.vue";
+import FormsComponent from "../components/FormsComponent.vue";
+
+const {componentProfileType} = defineProps<{
+  componentProfileType: string
+}>()
+
+//1. imports
+let store: any = null
+await import(`../stores/${componentProfileType.toLowerCase()}Store`)
+  .then(st => store = st[`use${componentProfileType}Store`])
+const STORE = store();
+
+let API: any = null
+await import(`../types/${componentProfileType}Types/${componentProfileType}APIs`)
+  .then(api => API = api[`E${componentProfileType}APIs`])
+
 
 //1. Common data
-const taskStore = useTaskStore();
 const activeTaskId = ref<ITaskCollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
 const runTaskAppearance = ref(false);
-const LOADING = computed(() => taskStore.loading);
+const LOADING = computed(() => STORE.loading);
 
 //2. Collection List
 /**
@@ -23,9 +36,14 @@ const LOADING = computed(() => taskStore.loading);
  * then a triggering to FETCH THE FIRST TASK and run the cascad of the card appearances.
  * @param {enum} url API endpoint
  */
-await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
+
+console.log('API ===', API)
+
+
+
+await STORE.getCollection(API.getTaskCollection).then((isSuccess: boolean) => {
   if (isSuccess) {
-    activeTaskId.value = taskStore.collection[0]?.id || -1;
+    activeTaskId.value = STORE.collection[0]?.id || -1;
     setTimeout(() => (runCascadeAppearance.value = true), 300);
   }
 });
@@ -33,12 +51,12 @@ await taskStore.getCollection(ETaskAPIs.getTaskCollection).then((isSuccess) => {
 const collectionList = computed(() => {
   if (filterForm.value?.content && filterForm.value?.validation?.min)
     if (filterForm.value.content?.length >= filterForm.value.validation.min)
-      return taskStore.collection.filter((item) => {
+      return STORE.collection.filter((item) => {
         if (filterForm.value?.content)
           return item.name.toLowerCase().includes(filterForm.value.content.toLowerCase());
         return true;
       });
-  return taskStore.collection;
+  return STORE.collection;
 });
 
 //3. Filter FORM
@@ -82,7 +100,7 @@ function onTaskListHolder(ev: Event) {
  * fetch the task ID pointed
  */
 watch(activeTaskId, async (newId) => {
-  await taskStore.getItem(ETaskAPIs.getTask, newId)
+  await STORE.getItem(API.getTask, newId)
     .then(() => {
       setTimeout(() => (runTaskAppearance.value = true), 500);
     })
@@ -91,7 +109,7 @@ watch(activeTaskId, async (newId) => {
 });
 
 /**
- * get triggered by filter_input and set the filter parameter up.
+ * it get triggered by the filter_input and set the filter parameter up.
  * @param {string} the filter parameter
  */
 function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
@@ -120,7 +138,7 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 
     <section v-if="!LOADING" :class="{ show: runTaskAppearance }" 
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative">
-        <TaskToDo :activeTaskId class="task-sector" />
+        <FormsComponent :activeTaskId class="task-sector" />
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>

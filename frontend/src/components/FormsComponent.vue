@@ -14,7 +14,7 @@ const { activeTaskId } = defineProps<{
 
 const taskStore = useTaskStore();
 const LOADING = computed(() => taskStore.loading);
-const targetTask = ref<ITaskItem>();
+const targetTask = ref<ITaskItem | null>(null);
 
 /**
  * retrive the targetTask
@@ -22,6 +22,7 @@ const targetTask = ref<ITaskItem>();
 watch(
   () => activeTaskId,
   (newVal) => {
+    targetTask.value = null
     targetTask.value = JSON.parse(JSON.stringify(taskStore.items.find(item => item.id === newVal)));
 
     //Push the header as a additional field on the top of the fields.
@@ -153,7 +154,7 @@ const isBtnDisabled = computed(() => {
       <div v-if="!LOADING && targetTask && targetTask.id && disableStatuses && unionOfErrorAndUnfieldedFormIndexes" 
             class="flex justify-between">
         <AI_InputForm 
-          v-for="(form, ind) of targetTask.fields" :key="ind + 'ai-if'" :form :taskId="targetTask.id"
+          v-for="(form, ind) of targetTask.fields" :key="ind + targetTask.id" :form :taskId="targetTask.id"
           :index="ind" :disableStatuses :unionOfErrorAndUnfieldedFormIndexes @form-calling="onFormCallHolder" />
       </div>
 

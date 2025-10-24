@@ -1,5 +1,9 @@
 <script setup lang="ts">
 
+const {componentProfileType} = defineProps<{
+  componentProfileType: string
+}>()
+
 
 </script>
 
@@ -10,12 +14,14 @@
     </q-header>
 
     <q-page-container>
-      <Suspense>
-        <router-view />
-        <template #fallback>
-          <q-spinner-ios color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
-        </template>
-      </Suspense>
+      <router-view v-slot="{ Component, route }">
+        <Suspense>
+          <component :is="Component" :key="route.fullPath" :componentProfileType />
+          <template #fallback>
+            <q-spinner-ios color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
+          </template>
+        </Suspense>
+      </router-view>
     </q-page-container>
   </q-layout>
 

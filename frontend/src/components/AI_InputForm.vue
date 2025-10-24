@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { IFormProps, IOnFormCallHolder } from 'src/types/InputFormTypes';
+import type { IFormProps, IFormSet, IOnFormCallHolder } from 'src/types/InputFormTypes';
 import type { ITaskItem, ITaskItemField, UFieldType } from 'src/types/TaskTypes';
-import { computed, onBeforeUnmount, onMounted, onUnmounted, ref, toRefs, watch } from 'vue';
+import { computed, onBeforeMount, onBeforeUnmount, onMounted, onUnmounted, ref, toRefs, watch } from 'vue';
 
 //1. common
 const pr = defineProps({
   form: {
-    type: Object,
+    type: Object as IFormSet,
     default: () => ({
       content: '',
       id: 'input',
@@ -32,7 +32,7 @@ const pr = defineProps({
     default: () => { return new Map() }
   },
   unionOfErrorAndUnfieldedFormIndexes: {
-    type: Array,
+    type: Array<number>,
     default: () => ([])
   },
 });
@@ -105,17 +105,32 @@ function styleGenerator(size: ITaskItemField['size']): string {
 
 let styleEl: HTMLStyleElement | null = null;
 
-watch(() => form.value.size, newVal => {
-  style.value = styleGenerator(newVal)
+watch(() => form.value, newVal => {
+  style.value = styleGenerator(newVal.size)
   styleEl = document.createElement('style')
   styleEl.innerText = style.value
   document.head.append((styleEl))
+
+  // buffer.value = newVal?.content || ''
 }, { immediate: true, deep: true });
 
+
+// watch(() => form.value, newVal => {
+//   style.value = styleGenerator(newVal.size)
+//   styleEl = document.createElement('style')
+//   styleEl.innerText = style.value
+//   document.head.append((styleEl))
+
+//   // buffer.value = newVal?.content || ''
+// }, { immediate: true, deep: true });
+
+
+
 onUnmounted(() => {
-  if(styleEl)
+  if (styleEl) {
     styleEl.remove();
-  styleEl = null;
+    styleEl = null;
+  }
 })
 
 
@@ -150,8 +165,15 @@ const isDisable = computed<boolean>(() => {
 
 //5. Data output
 const buffer = ref('');
-if (form?.value?.content)
-  buffer.value = form.value.content;
+
+watch(() => form.value, (newVal: IFormSet) => {
+}, {immediate: true})
+
+// if (form?.value?.content){
+//   buffer.value = ''
+//   buffer.value = form.value.content;
+// }
+
 
 const output = computed({
   get() {
@@ -237,13 +259,11 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
 }, { immediate: true, deep: true });
 
 
-
-
 </script>
 
 <template>
   <div class="superwrapper" :class="[`custom-${taskId}-${form.id}`]">
-    <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }" @mouseenter="onUpOfTheTarget" >
+    <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }" @mouseenter="onUpOfTheTarget">
       <div v-if="form.label">
         <span class="capitalize">{{ form.label }}</span>
         <span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
@@ -253,8 +273,7 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
         {{ form.content }}
       </div>
 
-      <div 
-        v-else-if="form.type === 'inputSelect'" :class="{ 'unvalid': isUnvalid && !isFocusIn }" class="pb-[0.35rem]">
+      <div v-else-if="form.type === 'inputSelect'" :class="{ 'unvalid': isUnvalid && !isFocusIn }" class="pb-[0.35rem]">
         <select v-model="output" :disabled="isDisable" class="select-form">
           <option disabled value="">Select Country</option>
           <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
@@ -263,22 +282,18 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
         </select>
       </div>
 
-      <div 
-        v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full"
+      <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full"
         :class="{ 'unvalid': isUnvalid && !isFocusIn }">
-        <textarea 
-          v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
+        <textarea v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
           class="border border-gray-500 rounded-[6px] w-full"></textarea>
       </div>
 
       <div v-else>
         <div v-if="form.type" class="input-container">
-          <input 
-            v-model="output" :disabled="isDisable" accept="'image/*"
-            :type="HTMLinputTypeMatch[form.type]" :id="htmlID" :placeholder="form.placeholder || ''"
-            class="input-container__input" :class="{ 'unvalid': isUnvalid && !isFocusIn }" @change="onFileHolder" />
-          <div 
-            :class="{
+          <input v-model="output" :disabled="isDisable" accept="'image/*" :type="HTMLinputTypeMatch[form.type]"
+            :id="htmlID" :placeholder="form.placeholder || ''" class="input-container__input"
+            :class="{ 'unvalid': isUnvalid && !isFocusIn }" @change="onFileHolder" />
+          <div :class="{
             'input-container__search-icon': form.icon === 'search',
             'input-container__attachment-icon': form.icon === 'attachment',
           }"></div>

@@ -13,7 +13,7 @@ export interface ITaskCollectionItem {
 
 //Fields of main
 export interface ITaskItemField {
-  content?: string    //it will be the output of ANY the forms. Required.
+  content?: string    //it will be the output of ANY the forms. 
   id?: string
   type?: UFieldType
   label?: string
