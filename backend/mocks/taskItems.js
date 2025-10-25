@@ -71,29 +71,29 @@ const TASK_ITEMS = [
 		status: 'open',
 		fields: [
 			{
-				id: '2-6',
-				type: 'paragraph',
-				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
-				size: {
-					lg: 12,
-					md: 12,
-					sm: 12,
-					xs: 12,
-				},
-			},
-			{
-				id: '2-7',
-				type: 'paragraph',
-				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
-				size: {
-					lg: 12,
-					md: 12,
-					sm: 12,
-					xs: 12,
-				},
-			},
-			{
 				id: '2-1',
+				type: 'paragraph',
+				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
+				size: {
+					lg: 12,
+					md: 12,
+					sm: 12,
+					xs: 12,
+				},
+			},
+			{
+				id: '2-2',
+				type: 'paragraph',
+				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
+				size: {
+					lg: 12,
+					md: 12,
+					sm: 12,
+					xs: 12,
+				},
+			},
+			{
+				id: '2-3',
 				type: 'inputText',
 				label: 'first name',
 				optional: false,
@@ -110,7 +110,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '2-2',
+				id: '2-4',
 				type: 'inputText',
 				label: 'middle name',
 				optional: false,
@@ -127,7 +127,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '2-3',
+				id: '2-5',
 				type: 'inputText',
 				label: 'surname',
 				optional: false,
@@ -144,7 +144,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '2-4',
+				id: '2-6',
 				type: 'inputDocument',
 				label: 'identity document',
 				optional: false,
@@ -160,7 +160,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '2-5',
+				id: '2-7',
 				type: 'inputDocument',
 				label: 'liveness photo',
 				optional: false,
@@ -185,29 +185,29 @@ const TASK_ITEMS = [
 		status: 'open',
 		fields: [
 			{
-				id: '2-6',
-				type: 'paragraph',
-				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
-				size: {
-					lg: 12,
-					md: 12,
-					sm: 12,
-					xs: 12,
-				},
-			},
-			{
-				id: '2-7',
-				type: 'paragraph',
-				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
-				size: {
-					lg: 12,
-					md: 12,
-					sm: 12,
-					xs: 12,
-				},
-			},
-			{
 				id: '3-1',
+				type: 'paragraph',
+				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
+				size: {
+					lg: 12,
+					md: 12,
+					sm: 12,
+					xs: 12,
+				},
+			},
+			{
+				id: '3-2',
+				type: 'paragraph',
+				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
+				size: {
+					lg: 12,
+					md: 12,
+					sm: 12,
+					xs: 12,
+				},
+			},
+			{
+				id: '3-3',
 				type: 'inputText',
 				label: 'address line 1',
 				optional: false,
@@ -224,7 +224,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-2',
+				id: '3-4',
 				type: 'inputText',
 				label: 'address line 2',
 				optional: false,
@@ -241,7 +241,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-3',
+				id: '3-5',
 				type: 'inputText',
 				label: 'address line 3',
 				optional: false,
@@ -258,7 +258,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-4',
+				id: '3-6',
 				type: 'inputText',
 				label: 'city',
 				optional: false,
@@ -275,7 +275,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-5',
+				id: '3-7',
 				type: 'inputSelect',
 				label: 'country',
 				content: '',
@@ -303,7 +303,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '3-6',
+				id: '3-8',
 				type: 'inputDocument',
 				label: 'copy of bill with address',
 				optional: false,
@@ -328,29 +328,29 @@ const TASK_ITEMS = [
 		status: 'open',
 		fields: [
 			{
-				id: '4-8',
-				type: 'paragraph',
-				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
-				size: {
-					lg: 12,
-					md: 12,
-					sm: 12,
-					xs: 12,
-				},
-			},
-			{
-				id: '4-9',
-				type: 'paragraph',
-				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
-				size: {
-					lg: 12,
-					md: 12,
-					sm: 12,
-					xs: 12,
-				},
-			},
-			{
 				id: '4-1',
+				type: 'paragraph',
+				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
+				size: {
+					lg: 12,
+					md: 12,
+					sm: 12,
+					xs: 12,
+				},
+			},
+			{
+				id: '4-2',
+				type: 'paragraph',
+				content: 'Lorem ipsum dolor sit, amet consectetur adipisicing elit. Quis praesentium cumque magnam odio iure quidem, quod illum numquam possimus obcaecati commodi minima assumenda consectetur culpa fuga nulla ullam. In, libero. ',
+				size: {
+					lg: 12,
+					md: 12,
+					sm: 12,
+					xs: 12,
+				},
+			},
+			{
+				id: '4-3',
 				type: 'inputText',
 				label: 'bank address line 1',
 				optional: false,
@@ -367,7 +367,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-2',
+				id: '4-4',
 				type: 'inputText',
 				label: 'bank address line 2',
 				optional: false,
@@ -384,7 +384,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-1',
+				id: '4-5',
 				type: 'inputText',
 				label: 'bank address line 3',
 				optional: false,
@@ -401,7 +401,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-2',
+				id: '4-6',
 				type: 'inputText',
 				label: 'bank city',
 				optional: false,
@@ -418,7 +418,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-5',
+				id: '4-7',
 				type: 'inputSelect',
 				label: 'bank country',
 				optional: false,
@@ -446,7 +446,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-6',
+				id: '4-8',
 				type: 'inputDocument',
 				label: 'copy of bill with address',
 				optional: false,
@@ -462,7 +462,7 @@ const TASK_ITEMS = [
 				},
 			},
 			{
-				id: '4-7',
+				id: '4-9',
 				type: 'inputTextArea',
 				label: 'additional information',
 				optional: true,

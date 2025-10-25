@@ -31,22 +31,7 @@ const targetItem = ref<IItem | null>(null);
 watch(
   () => activeItemId,
   (newVal) => {
-    targetItem.value = null
     targetItem.value = STORE.items.find((item: IItem) => item.id === newVal);
-
-    //Push the header as a additional field on the top of the fields.
-    targetItem.value?.fields.unshift({
-      id: '1-0',
-      type: 'paragraph',
-      content: targetItem.value.name,
-      size: {
-        lg: 12,
-        md: 12,
-        sm: 12,
-        xs: 12,
-      },
-      isTitle: true
-    });
   },
   { immediate: true }
 );
@@ -171,8 +156,9 @@ const isBtnDisabled = computed(() => {
       <div v-if="!LOADING && targetItem && targetItem.id && disableStatuses && unionOfErrorAndUnfieldedFormIndexes" 
             class="flex justify-between">
         <AI_InputForm 
-          v-for="(form, ind) of targetItem.fields" :key="ind + targetItem.id" :form :itemId="targetItem.id"
-          :index="ind" :disableStatuses :unionOfErrorAndUnfieldedFormIndexes @form-calling="onFormCallHolder" />
+          v-for="(form, ind) of targetItem.fields" :key="ind + (form.id || '-5-') + targetItem.id" :form :itemId="targetItem.id"
+          :index="ind" :disableStatuses :unionOfErrorAndUnfieldedFormIndexes @form-calling="onFormCallHolder" 
+        />
       </div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">

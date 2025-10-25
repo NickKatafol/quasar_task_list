@@ -180,7 +180,7 @@ const output = computed({
       countTheErrors();
 
       if (index?.value != null)
-        emits('form-calling', { formIndex: index?.value, val, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
+        emits('form-calling',{ formIndex: index?.value, val, formErrorCount: formErrorCount.value, isOptional: form.value.optional });
     }
   }
 });
@@ -189,6 +189,7 @@ const output = computed({
  * processing the captured file
  */
 const isFileCaptured = ref(false)
+const fileName = ref('')
 
 function onFileHolder({ target }: Event) {
   if (target?.type !== 'file')
@@ -196,7 +197,8 @@ function onFileHolder({ target }: Event) {
 
   let fd = null;
 
-  const fileType = target.files[0].name.split('.').pop();
+  fileName.value = target.files[0].name;
+  const fileType = fileName.value.split('.').pop() || '';
   let allowedFileTypes: string[] = [];
   if (form.value.validation?.acceptType === 'image') allowedFileTypes = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
   if (form.value.validation?.acceptType === 'pdf') allowedFileTypes = ['pdf'];
@@ -212,7 +214,7 @@ function onFileHolder({ target }: Event) {
   countTheErrors();
 
   if (index?.value != null)
-    emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value, isOptional: form.value.optional })
+    emits('form-calling', { formIndex: index?.value, val: fd, formErrorCount: formErrorCount.value, isOptional: form.value.optional });
 
   isFileCaptured.value = true;
 }
@@ -271,21 +273,25 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
 
       <div v-else>
         <div v-if="form.type" 
-            :class="{ 'unvalid': isUnvalid && !isFocusIn && HTMLinputTypeMatch[form.type] === 'file', 'file-captured': isFileCaptured}" 
+            :class="{ 'unvalid': isUnvalid && !isFocusIn && HTMLinputTypeMatch[form.type] === 'file', 
+            'file-captured': isFileCaptured && !warnings.attachmentType }" 
             class="pb-[0.35rem]"
         >
-          <div class="input-container">
+          <div class="input-container" :class="{}">
             <input v-model="output" :disabled="isDisable" accept="'image/*" :type="HTMLinputTypeMatch[form.type]"
               :id="htmlID" :placeholder="form.placeholder || ''" class="input-container__input"
               :class="{ 'unvalid': isUnvalid && !isFocusIn }" @change="onFileHolder" />
-            <label :for="htmlID" :class="{ 'input-container__search-icon': form.icon === 'search' }"></label>
+            <label :for="htmlID" :class="{ 'input-container__search-icon': form.icon === 'search', 'cursor-not-allowed-imp': isDisable }"></label>
           </div>
         </div>
       </div>
 
-      <div class="warning min-h-7 pt-1 text-red-600 w-full">
-        <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'">
+      <div >
+        <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'" class="warning pt-1 text-red-600 w-full">
           {{ warning }}
+        </div>
+        <div v-show="!warnings.attachmentType && fileName" class="text-green-600">
+          {{ $t('attached_file') }}: {{ fileName }}
         </div>
       </div>
     </div>
@@ -313,6 +319,7 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
       border: $gray_medium 1px solid;
       border-radius: rem(6);
       background: transparent;
+      cursor: pointer;
     }
 
     .input-container {
@@ -347,15 +354,14 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
         margin-top: rem(4);
       }
 
-      input[type="file"]~label {
+      input[type="file"] ~ label {
         display: flex;
         width: 100%;
         border-radius: rem(4);
         cursor: pointer;
-        transition: background-color 0.3s;
       }
 
-      input[type="file"]~label::before {
+      input[type="file"] ~ label::before {
         display: block;
         width: rem(40);
         height: 100%;
@@ -366,13 +372,17 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
         border-radius: rem(8);
       }
 
+      input[type="file"] ~ label.cursor-not-allowed-imp {
+        cursor: not-allowed !important;  
+      }
+
       input[type="file"] {
         width: 0.1px;
         height: 0.1px;
         opacity: 0;
         overflow: hidden;
-        position: absolute;
         z-index: -1;
+        cursor: none !important;
       }
     }
   }
@@ -385,4 +395,5 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
 .unvalid {
   border-bottom: $red_faded 1px solid;
 }
+
 </style>

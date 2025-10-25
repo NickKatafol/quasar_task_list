@@ -124,8 +124,9 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
       <div v-if="collectionList.length" :class="{ show: runCascadeAppearance }" @click="onItemListHolder">
         <ListItem 
           v-for="(item, ind) of collectionList" :key="ind + 'list'" v-memo="[item.id, item.id === activeItemId]"
-          :isItemActive="item.id === activeItemId" class="list-item" :item-data="item" />
+          :isItemActive="item.id === activeItemId" class="list-item" :item-data="item"  :data-id="item.id"/>
       </div>
+
       <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">
         the items matched the filter are absent
       </div>
@@ -133,7 +134,7 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 
     <section v-if="!LOADING" :class="{ show: runListAppearance }" 
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative">
-        <FormsComponent :activeItemId :componentProfileType class="item-sector" />
+        <FormsComponent :activeItemId :componentProfileType class="item-section" />
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>
@@ -141,4 +142,49 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 
 
 <style lang="scss" scoped>
+//Cascading appearance of the task cards.
+
+@mixin tr-reset() {
+  opacity: 1;
+  transform: translate(0, 0);
+}
+
+@function trns($how, $properties...) {
+  $result: "";
+
+  @each $property in $properties {
+    $result: $result + $property + " " + $how + ", ";
+  }
+
+  @return #{$result};
+}
+
+$base-delay: 0.2s;
+$OutCubic: cubic-bezier(0.215, 0.61, 0.355, 1);
+$appear: $OutCubic 0.5s;
+
+.show {
+  @for $i from 1 through 50 {
+    .list-item:nth-child(#{$i}) {
+      @include tr-reset();
+      transition: trns($appear, opacity, transform);
+      transition-delay: ($base-delay + $i * $base-delay);
+    }
+  }
+}
+
+.list-item {
+  opacity: 0;
+  transform: translateY(-30px);
+  margin-top: 0.5rem;
+}
+.show .item-section {
+  opacity: 1;
+  transition: all 0.5s ease;
+  transition-delay: 20ms;
+}
+.item-section {
+  opacity: 0;
+}
+
 </style>

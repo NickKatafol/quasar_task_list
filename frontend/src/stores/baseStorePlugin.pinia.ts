@@ -75,9 +75,24 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       .then(async (response: AxiosResponse<any>) => {
         await handleApiResponse(response);
 
-        items.value.push(response.data.data[0]);
+        const resp = response.data.data[0];
+        //Push the header as a additional field on the top of the fields.
+        resp.fields.unshift({
+          id: '1-0',
+          type: 'paragraph',
+          content: response.data.data[0].name,
+          size: {
+            lg: 12,
+            md: 12,
+            sm: 12,
+            xs: 12,
+          },
+          isTitle: true
+        });
 
-        handleApiSuccess(`${context.store.$id} retrieved successfully`);
+        items.value.push(resp);
+
+        handleApiSuccess(`${context.store.$id} retrieved the Item successfully`);
         return true;
       })
       .catch(() => {
@@ -100,7 +115,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
     return await api
       .post(fullURL, pureformResponseCollections)
-      .then(async (response: AxiosResponse<{message: string, status: boolean}>) => {
+      .then(async (response: AxiosResponse<{ message: string, status: boolean }>) => {
         await handleApiResponse(response);
 
         handleApiSuccess(`${context.store.$id} get the server responce: "${response.data.message}".`);
@@ -136,7 +151,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
         collection.value = response.data.data;
 
-        handleApiSuccess(`${context.store.$id}s retrieved successfully`);
+        handleApiSuccess(`${context.store.$id}s retrieved the Collection successfully`);
         return true;
       })
       .catch(() => {

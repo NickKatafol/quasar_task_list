@@ -4,5 +4,6 @@ export default {
   titles: {
     pageTitle: 'Task List'
   },
-  submit: 'Submit'
+  submit: 'Submit',
+  attached_file: 'Attached file'
 };
