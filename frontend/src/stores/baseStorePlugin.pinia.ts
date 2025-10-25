@@ -5,21 +5,8 @@ import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
 import type { IItem, ICollectionItem } from "../types/TaskTypes";
 import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
-import { useRoute } from 'vue-router';
-
-
-
-// let EAPIsTypes: any = null
-// await import(`../types/${componentProfileType}APIsTypes/${componentProfileType}APIs`)
-//   .then(api => API = api[`E${componentProfileType}APIs`])
-
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
-
-console.log('rrr ==========', context)
-
-
-
   // base state
   const items = ref<IItem[]>([]); // single items e.g. books ready to use again.
   const collection = ref<ICollectionItem[]>([]); // array of item announcements e.g. book introductions.
@@ -70,7 +57,7 @@ console.log('rrr ==========', context)
    * @param {enum} url API endpoint
    * @returns {Promise}
    */
-  const getItem = async (url: EAPIsTypes, taskId: IItem['id']): Promise<boolean> => {
+  const getItem = async (url: string, taskId: IItem['id']): Promise<boolean> => {
     loading.value = true;
 
     //Preventing an innesesary fetch while the item is downloaded already
@@ -103,13 +90,12 @@ console.log('rrr ==========', context)
       });
   };
 
-
   /**
    * calls GET function and assigns response to item value
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */
-  const postItem = async (url: EAPIsTypes, taskId: IItem['id'], pureformResponseCollections: Omit<IOnFormCallHolder, 'formErrorCount' & 'isOptional'>[]): Promise<boolean> => {
+  const postItem = async (url: string, taskId: IItem['id'], pureformResponseCollections: Omit<IOnFormCallHolder, 'formErrorCount' & 'isOptional'>[]): Promise<boolean> => {
     const fullURL = url.replace(/:[^/]+/, String(taskId));
 
     return await api
@@ -130,13 +116,12 @@ console.log('rrr ==========', context)
       });
   };
 
-
   /**
    * calls GET function and assigns response to collection value
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */
-  const getCollection = async (url: EAPIsTypes): Promise<boolean> => {
+  const getCollection = async (url: string): Promise<boolean> => {
     loading.value = true;
 
     if (collection.value.length) {
