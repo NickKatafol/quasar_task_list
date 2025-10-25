@@ -34,11 +34,11 @@ $appear: $OutCubic 0.5s;
   transform: translateY(-30px);
   margin-top: 0.5rem;
 }
-.show .task-sector {
+.show .item-sector {
   opacity: 1;
   transition: all 0.5s ease;
   transition-delay: 20ms;
 }
-.task-sector {
+.item-sector {
   opacity: 0;
 }

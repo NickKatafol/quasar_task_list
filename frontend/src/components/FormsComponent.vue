@@ -7,10 +7,24 @@ import { useTaskStore } from "src/stores/taskStore";
 import { ETaskAPIs } from "src/types/TaskAPIs";
 import { Notify } from "quasar";
 
-//1. get an initial data down
-const { activeTaskId } = defineProps<{
-  activeTaskId: IItem['id']
+
+const { activeItemId, componentProfileType } = defineProps<{
+  activeItemId: IItem['id']
+  componentProfileType: string
 }>();
+
+//0. import the specific Store and APIs.
+let store: any = null
+await import(`../stores/${componentProfileType.toLowerCase()}Store`)
+  .then(st => store = st[`use${componentProfileType}Store`])
+const STORE = store();
+
+let API: any = null
+await import(`../types/APIsTypes/${componentProfileType}APIs`)
+  .then(api => API = api[`E${componentProfileType}APIs`])
+
+
+//1. get an initial data down
 
 const taskStore = useTaskStore();
 const LOADING = computed(() => taskStore.loading);
@@ -20,7 +34,7 @@ const targetTask = ref<IItem | null>(null);
  * retrive the targetTask
  */
 watch(
-  () => activeTaskId,
+  () => activeItemId,
   (newVal) => {
     targetTask.value = null
     targetTask.value = JSON.parse(JSON.stringify(taskStore.items.find(item => item.id === newVal)));

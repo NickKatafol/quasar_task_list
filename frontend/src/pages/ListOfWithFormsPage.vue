@@ -12,7 +12,7 @@ const {componentProfileType} = defineProps<{
   pageTitle: string
 }>()
 
-//1. import the specific Store and APIs.
+//0. import the specific Store and APIs.
 let store: any = null
 await import(`../stores/${componentProfileType.toLowerCase()}Store`)
   .then(st => store = st[`use${componentProfileType}Store`])
@@ -24,7 +24,7 @@ await import(`../types/APIsTypes/${componentProfileType}APIs`)
 
 
 //1. Common data
-const activeTaskId = ref<ICollectionItem["id"]>(-1);
+const activeItemId = ref<ICollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
 const runListAppearance = ref(false);
 const LOADING = computed(() => STORE.loading);
@@ -33,12 +33,12 @@ const LOADING = computed(() => STORE.loading);
 //2. Collection List
 /**
  * initial fetching the Collection_data
- * then a triggering to FETCH THE FIRST TASK and run the cascad of the card appearances.
+ * then a triggering to FETCH THE FIRST item and run the cascad of the card appearances.
  * @param {enum} url API endpoint
  */
 await STORE.getCollection(API.getCollection).then((isSuccess: boolean) => {
   if (isSuccess) {
-    activeTaskId.value = STORE.collection[0]?.id || -1;
+    activeItemId.value = STORE.collection[0]?.id || -1;
     setTimeout(() => (runCascadeAppearance.value = true), 300);
   }
 });
@@ -80,21 +80,21 @@ const filterForm = ref<IFormSet>({
   notMargin: true,
 });
 
-//4. Task section
+//4. item section
 /**
- * point up a task
+ * point up a item
  * @param {event: Event} an event object
  */
-function onTaskListHolder(ev: Event) {
+function onItemListHolder(ev: Event) {
   const targetElement = ev?.target as HTMLElement;
-  activeTaskId.value = Number(targetElement.dataset.id);
+  activeItemId.value = Number(targetElement.dataset.id);
   runListAppearance.value = false;
 }
 
 /**
- * fetch the task ID pointed
+ * fetch the item ID pointed
  */
-watch(activeTaskId, async (newId) => {
+watch(activeItemId, async (newId) => {
   await STORE.getItem(API.getItem, newId)
     .then(() => {
       setTimeout(() => (runListAppearance.value = true), 500);
@@ -121,19 +121,19 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 
       <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
 
-      <div v-if="collectionList.length" :class="{ show: runCascadeAppearance }" @click="onTaskListHolder">
+      <div v-if="collectionList.length" :class="{ show: runCascadeAppearance }" @click="onItemListHolder">
         <ListItem 
-          v-for="(task, ind) of collectionList" :key="ind + 'list'" v-memo="[task.id, task.id === activeTaskId]"
-          :isItemActive="task.id === activeTaskId" class="list-item" :item-data="task" />
+          v-for="(item, ind) of collectionList" :key="ind + 'list'" v-memo="[item.id, item.id === activeItemId]"
+          :isItemActive="item.id === activeItemId" class="list-item" :item-data="item" />
       </div>
       <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">
-        the tasks matched the filter are absent
+        the items matched the filter are absent
       </div>
     </section>
 
     <section v-if="!LOADING" :class="{ show: runListAppearance }" 
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative">
-        <FormsComponent :activeTaskId class="task-sector" />
+        <FormsComponent :activeItemId :componentProfileType class="item-sector" />
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>
