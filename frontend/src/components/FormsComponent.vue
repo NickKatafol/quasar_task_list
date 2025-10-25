@@ -149,7 +149,7 @@ async function onFormSubmit() {
   };
 
   // @ts-expect-error: TS is smart too mach
-  await STORE.postItem(API.getitem, targetItem.value.id, pureformResponseCollections)
+  await STORE.postItem(API.postItem, targetItem.value.id, pureformResponseCollections)
     .then((isSuccess: boolean) => {
       if (isSuccess && targetItem.value)
         STORE.SET_DISABLE_STATUS({ itemId: targetItem.value.id, isDisable: true });
