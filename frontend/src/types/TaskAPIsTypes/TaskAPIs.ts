@@ -1,7 +1,7 @@
 enum ETaskAPIs {
   getCollection = '/tasks',
-  getTask = '/tasks/:getTaskId',
-  postTask = '/tasks/:postTaskId'
+  getItem = '/tasks/:getTaskId',
+  postItem = '/tasks/:postTaskId'
 };
 
 export {ETaskAPIs}

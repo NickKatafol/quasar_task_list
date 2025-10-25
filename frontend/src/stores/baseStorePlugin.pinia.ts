@@ -1,15 +1,25 @@
 import { ref } from 'vue';
 import { api } from 'boot/axios';
 import { Notify } from 'quasar';
-
 import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
-import type { ETaskAPIs } from "../types/TaskAPIs";
 import type { IItem, ICollectionItem } from "../types/TaskTypes";
 import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
+import { useRoute } from 'vue-router';
+
+
+
+// let EAPIsTypes: any = null
+// await import(`../types/${componentProfileType}APIsTypes/${componentProfileType}APIs`)
+//   .then(api => API = api[`E${componentProfileType}APIs`])
 
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
+
+console.log('rrr ==========', context)
+
+
+
   // base state
   const items = ref<IItem[]>([]); // single items e.g. books ready to use again.
   const collection = ref<ICollectionItem[]>([]); // array of item announcements e.g. book introductions.
@@ -60,7 +70,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {enum} url API endpoint
    * @returns {Promise}
    */
-  const getItem = async (url: ETaskAPIs, taskId: IItem['id']): Promise<boolean> => {
+  const getItem = async (url: EAPIsTypes, taskId: IItem['id']): Promise<boolean> => {
     loading.value = true;
 
     //Preventing an innesesary fetch while the item is downloaded already
@@ -99,7 +109,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */
-  const postItem = async (url: ETaskAPIs, taskId: IItem['id'], pureformResponseCollections: Omit<IOnFormCallHolder, 'formErrorCount' & 'isOptional'>[]): Promise<boolean> => {
+  const postItem = async (url: EAPIsTypes, taskId: IItem['id'], pureformResponseCollections: Omit<IOnFormCallHolder, 'formErrorCount' & 'isOptional'>[]): Promise<boolean> => {
     const fullURL = url.replace(/:[^/]+/, String(taskId));
 
     return await api
@@ -126,7 +136,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */
-  const getCollection = async (url: ETaskAPIs): Promise<boolean> => {
+  const getCollection = async (url: EAPIsTypes): Promise<boolean> => {
     loading.value = true;
 
     if (collection.value.length) {

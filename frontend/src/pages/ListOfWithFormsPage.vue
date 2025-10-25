@@ -95,7 +95,7 @@ function onTaskListHolder(ev: Event) {
  * fetch the task ID pointed
  */
 watch(activeTaskId, async (newId) => {
-  await STORE.getItem(API.getTask, newId)
+  await STORE.getItem(API.getItem, newId)
     .then(() => {
       setTimeout(() => (runTaskAppearance.value = true), 500);
     })
