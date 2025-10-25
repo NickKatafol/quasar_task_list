@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IOnFormCallHolder } from "src/types/InputFormTypes";
-import type { IItem } from "src/types/ItemTypes";
+import type { IItem, IItemField } from "src/types/ItemTypes";
 import { computed, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
@@ -83,18 +83,20 @@ function onFormCallHolder({ formIndex, val, formErrorCount, isOptional }: IOnFor
 /**
  * collect the form errors to a message
  */
-function collectTheErrorsToTheMessage() {
+function collectTheErrorsToTheMessage(fields: IItemField[]) {
   const formsIndexRequired = new Set<number>();
   const formsIndexOptional = new Set<number>();
   const formsIndexGetFielded = new Set<number>();
   const formsIndexError = new Set<number>();
+  let msg = ''
+  let unionOfWrong: number[] = []
 
-  if (targetItem.value?.fields)
-    for (let i = 0; i < targetItem.value.fields.length; i++) {
+  if (fields)
+    for (let i = 0; i < fields.length; i++) {
       // @ts-expect-error: This check has already been done above.
-      if (!(targetItem.value?.fields[i].type === 'paragraph' || targetItem.value?.fields[i].optional))
+      if (!(fields[i].type === 'paragraph' || fields[i].optional))
         formsIndexRequired.add(i);
-      if (targetItem.value?.fields[i]?.optional)
+      if (fields[i]?.optional)
         formsIndexOptional.add(i);
     };
 
@@ -111,19 +113,25 @@ function collectTheErrorsToTheMessage() {
   const requiredAndEmptyYet = formsIndexRequired.difference(unionErrorAndFielded);
   const emptyValueMessage = `you have ${requiredAndEmptyYet.size} unfilled fields`;
 
-  warningMessage.value = `${formsIndexError.size ? errorMessage : ''} ${(formsIndexError.size && requiredAndEmptyYet.size) ? " & " : ""} ${requiredAndEmptyYet.size ? emptyValueMessage : ''}`;
+  msg = `${formsIndexError.size ? errorMessage : ''} ${(formsIndexError.size && requiredAndEmptyYet.size) ? " & " : ""} ${requiredAndEmptyYet.size ? emptyValueMessage : ''}`;
   isSabmitAllowed.value = !(formsIndexError.size + requiredAndEmptyYet.size)
 
   const UnfieldedFormIndexes = formsIndexRequired.difference(formsIndexGetFielded);
-  unionOfErrorAndUnfieldedFormIndexes.value = [...UnfieldedFormIndexes];
+  unionOfWrong = [...UnfieldedFormIndexes];
+
+  return {msg, unionOfWrong}
 }
 
 /**
  * Submiting the item up
  */
 async function onFormSubmit() {
-  collectTheErrorsToTheMessage();
-
+  if(targetItem.value?.fields){
+    const {msg, unionOfWrong} = collectTheErrorsToTheMessage(targetItem.value.fields)
+    warningMessage.value = msg
+    unionOfErrorAndUnfieldedFormIndexes.value = unionOfWrong
+  }
+    
   if (!isSabmitAllowed.value) {
     Notify.create({
       type: "negative",
