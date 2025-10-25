@@ -19,7 +19,7 @@ const pr = defineProps({
       icon: '',
     })
   },
-  taskId: {
+  itemId: {
     type: Number,
     default: 0
   },
@@ -37,7 +37,7 @@ const pr = defineProps({
   },
 });
 
-const { form, taskId, index, disableStatuses, unionOfErrorAndUnfieldedFormIndexes } = toRefs<IFormProps>(pr);
+const { form, itemId, index, disableStatuses, unionOfErrorAndUnfieldedFormIndexes } = toRefs<IFormProps>(pr);
 
 const emits = defineEmits<{
   'form-calling': [pl: IOnFormCallHolder]
@@ -77,25 +77,25 @@ function styleGenerator(size: IItemField['size']): string {
     '12': 100
   };
 
-  if (size && taskId?.value)
+  if (size && itemId?.value)
     return `
       @media (width <=40rem) {
-        .custom-${taskId.value}-${form.value.id} {
+        .custom-${itemId.value}-${form.value.id} {
           width: ${widthRange[size?.xs]}%;
         }
       }
       @media (width >=40rem) {
-        .custom-${taskId.value}-${form.value.id} {
+        .custom-${itemId.value}-${form.value.id} {
           width: ${widthRange[size?.sm]}%;
         }
       }
       @media (width >=48rem) {
-        .custom-${taskId.value}-${form.value.id} {
+        .custom-${itemId.value}-${form.value.id} {
           width: ${widthRange[size?.md]}%;
         }
       }
       @media (width >=64rem) {
-        .custom-${taskId.value}-${form.value.id} {
+        .custom-${itemId.value}-${form.value.id} {
           width: ${widthRange[size?.lg]}%;
         }
       }
@@ -157,8 +157,8 @@ function countTheErrors() {
  */
 // @ts-expect-error: Temporary workaround
 const isDisable = computed<boolean>(() => {
-  if (taskId?.value && disableStatuses?.value)
-    return disableStatuses.value.get(taskId.value);
+  if (itemId?.value && disableStatuses?.value)
+    return disableStatuses.value.get(itemId.value);
   return false;
 });
 
@@ -262,7 +262,7 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
 </script>
 
 <template>
-  <div class="superwrapper" :class="[`custom-${taskId}-${form.id}`]">
+  <div class="superwrapper" :class="[`custom-${itemId}-${form.id}`]">
     <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }" @mouseenter="onUpOfTheTarget">
       <div v-if="form.label">
         <span class="capitalize">{{ form.label }}</span>

@@ -2,7 +2,7 @@ import type { IItem, IItemField } from "./ItemTypes"
 
 export interface IFormProps {
   form: IFormSet
-  taskId?: number
+  itemId?: number
   index?: number
   disableStatuses?: Map<IItem['id'], boolean>
   unionOfErrorAndUnfieldedFormIndexes?: IOnFormCallHolder['formIndex'][]

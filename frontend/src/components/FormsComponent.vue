@@ -3,10 +3,7 @@ import type { IOnFormCallHolder } from "src/types/InputFormTypes";
 import type { IItem } from "src/types/ItemTypes";
 import { computed, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
-import { useTaskStore } from "src/stores/taskStore";
-import { ETaskAPIs } from "src/types/TaskAPIs";
 import { Notify } from "quasar";
-
 
 const { activeItemId, componentProfileType } = defineProps<{
   activeItemId: IItem['id']
@@ -14,10 +11,10 @@ const { activeItemId, componentProfileType } = defineProps<{
 }>();
 
 //0. import the specific Store and APIs.
-let store: any = null
+let useStore: any = null
 await import(`../stores/${componentProfileType.toLowerCase()}Store`)
-  .then(st => store = st[`use${componentProfileType}Store`])
-const STORE = store();
+  .then(st => useStore = st[`use${componentProfileType}Store`])
+const STORE = useStore();
 
 let API: any = null
 await import(`../types/APIsTypes/${componentProfileType}APIs`)
@@ -25,25 +22,23 @@ await import(`../types/APIsTypes/${componentProfileType}APIs`)
 
 
 //1. get an initial data down
-
-const taskStore = useTaskStore();
-const LOADING = computed(() => taskStore.loading);
-const targetTask = ref<IItem | null>(null);
+const LOADING = computed(() => STORE.loading);
+const targetItem = ref<IItem | null>(null);
 
 /**
- * retrive the targetTask
+ * retrive the targetItem
  */
 watch(
   () => activeItemId,
   (newVal) => {
-    targetTask.value = null
-    targetTask.value = JSON.parse(JSON.stringify(taskStore.items.find(item => item.id === newVal)));
+    targetItem.value = null
+    targetItem.value = STORE.items.find((item: IItem) => item.id === newVal);
 
     //Push the header as a additional field on the top of the fields.
-    targetTask.value?.fields.unshift({
+    targetItem.value?.fields.unshift({
       id: '1-0',
       type: 'paragraph',
-      content: targetTask.value.name,
+      content: targetItem.value.name,
       size: {
         lg: 12,
         md: 12,
@@ -56,7 +51,7 @@ watch(
   { immediate: true }
 );
 
-const disableStatuses = computed(() => taskStore.disableStatuses);
+const disableStatuses = computed(() => STORE.disableStatuses);
 
 
 //2. interface adjusting
@@ -66,8 +61,8 @@ const disableStatuses = computed(() => taskStore.disableStatuses);
 const isParagraphOnlyOnThePage = computed<boolean>(() => {
   const formNames = new Set();
 
-  if (targetTask.value)
-    for (const item of targetTask.value.fields) {
+  if (targetItem.value)
+    for (const item of targetItem.value.fields) {
       formNames.add(item.type);
     };
   return formNames.has("paragraph") && formNames.size === 1;
@@ -94,12 +89,12 @@ function collectTheErrorsToTheMessage() {
   const formsIndexGetFielded = new Set<number>();
   const formsIndexError = new Set<number>();
 
-  if (targetTask.value?.fields)
-    for (let i = 0; i < targetTask.value.fields.length; i++) {
+  if (targetItem.value?.fields)
+    for (let i = 0; i < targetItem.value.fields.length; i++) {
       // @ts-expect-error: This check has already been done above.
-      if (!(targetTask.value?.fields[i].type === 'paragraph' || targetTask.value?.fields[i].optional))
+      if (!(targetItem.value?.fields[i].type === 'paragraph' || targetItem.value?.fields[i].optional))
         formsIndexRequired.add(i);
-      if (targetTask.value?.fields[i]?.optional)
+      if (targetItem.value?.fields[i]?.optional)
         formsIndexOptional.add(i);
     };
 
@@ -124,7 +119,7 @@ function collectTheErrorsToTheMessage() {
 }
 
 /**
- * Submiting the task up
+ * Submiting the item up
  */
 async function onFormSubmit() {
   collectTheErrorsToTheMessage();
@@ -146,16 +141,16 @@ async function onFormSubmit() {
   };
 
   // @ts-expect-error: TS is smart too mach
-  await taskStore.postItem(ETaskAPIs.getTask, targetTask.value.id, pureformResponseCollections)
-    .then(isSuccess => {
-      if (isSuccess && targetTask.value)
-        taskStore.SET_DISABLE_STATUS({ taskId: targetTask.value.id, isDisable: true });
+  await STORE.postItem(API.getitem, targetItem.value.id, pureformResponseCollections)
+    .then((isSuccess: boolean) => {
+      if (isSuccess && targetItem.value)
+        STORE.SET_DISABLE_STATUS({ itemId: targetItem.value.id, isDisable: true });
     });
 }
 
 const isBtnDisabled = computed(() => {
-  if (targetTask?.value?.id)
-    return taskStore.GET_DISABLE_STATUS(targetTask.value.id);
+  if (targetItem?.value?.id)
+    return STORE.GET_DISABLE_STATUS(targetItem.value.id);
   return false;
 });
 
@@ -164,11 +159,11 @@ const isBtnDisabled = computed(() => {
 
 <template>
   <div>
-    <div v-if="!LOADING && targetTask">
-      <div v-if="!LOADING && targetTask && targetTask.id && disableStatuses && unionOfErrorAndUnfieldedFormIndexes" 
+    <div v-if="!LOADING && targetItem">
+      <div v-if="!LOADING && targetItem && targetItem.id && disableStatuses && unionOfErrorAndUnfieldedFormIndexes" 
             class="flex justify-between">
         <AI_InputForm 
-          v-for="(form, ind) of targetTask.fields" :key="ind + targetTask.id" :form :taskId="targetTask.id"
+          v-for="(form, ind) of targetItem.fields" :key="ind + targetItem.id" :form :itemId="targetItem.id"
           :index="ind" :disableStatuses :unionOfErrorAndUnfieldedFormIndexes @form-calling="onFormCallHolder" />
       </div>
 

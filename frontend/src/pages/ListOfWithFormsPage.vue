@@ -13,10 +13,10 @@ const {componentProfileType} = defineProps<{
 }>()
 
 //0. import the specific Store and APIs.
-let store: any = null
+let useStore: any = null
 await import(`../stores/${componentProfileType.toLowerCase()}Store`)
-  .then(st => store = st[`use${componentProfileType}Store`])
-const STORE = store();
+  .then(st => useStore = st[`use${componentProfileType}Store`])
+const STORE = useStore();
 
 let API: any = null
 await import(`../types/APIsTypes/${componentProfileType}APIs`)
