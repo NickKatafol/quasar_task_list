@@ -107,11 +107,11 @@ function collectTheErrorsToTheMessage(fields: IItemField[]) {
       formsIndexError.add(formResponse.formIndex);
   }
 
-  const errorMessage = `you have ${formsIndexError.size} errors`;
+  const errorMessage = `you have ${formsIndexError.size} ${formsIndexError.size === 1 ? 'error' : 'errors'}`;
 
   const unionErrorAndFielded = formsIndexError.union(formsIndexGetFielded);
   const requiredAndEmptyYet = formsIndexRequired.difference(unionErrorAndFielded);
-  const emptyValueMessage = `you have ${requiredAndEmptyYet.size} unfilled fields`;
+  const emptyValueMessage = `you have ${requiredAndEmptyYet.size} unfilled ${requiredAndEmptyYet.size === 1 ? 'field' : 'fields'}`;  
 
   msg = `${formsIndexError.size ? errorMessage : ''} ${(formsIndexError.size && requiredAndEmptyYet.size) ? " & " : ""} ${requiredAndEmptyYet.size ? emptyValueMessage : ''}`;
   isSabmitAllowed.value = !(formsIndexError.size + requiredAndEmptyYet.size)

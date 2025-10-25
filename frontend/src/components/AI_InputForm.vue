@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { IFormProps, IFormSet, IOnFormCallHolder } from 'src/types/InputFormTypes';
 import type { IItem, IItemField, UFieldType } from 'src/types/ItemTypes';
-import { computed, onBeforeMount, onBeforeUnmount, onMounted, onUnmounted, ref, toRefs, watch } from 'vue';
+import { computed, onUnmounted, type PropType, ref, toRefs, watch } from 'vue';
 
 //1. common
 const pr = defineProps({
   form: {
-    type: Object as IFormSet,
+    type: Object as PropType<IFormSet>,
     default: () => ({
       content: '',
       id: 'input',
@@ -110,21 +110,7 @@ watch(() => form.value, newVal => {
   styleEl = document.createElement('style')
   styleEl.innerText = style.value
   document.head.append((styleEl))
-
-  // buffer.value = newVal?.content || ''
 }, { immediate: true, deep: true });
-
-
-// watch(() => form.value, newVal => {
-//   style.value = styleGenerator(newVal.size)
-//   styleEl = document.createElement('style')
-//   styleEl.innerText = style.value
-//   document.head.append((styleEl))
-
-//   // buffer.value = newVal?.content || ''
-// }, { immediate: true, deep: true });
-
-
 
 onUnmounted(() => {
   if (styleEl) {
@@ -167,13 +153,7 @@ const isDisable = computed<boolean>(() => {
 const buffer = ref('');
 
 watch(() => form.value, (newVal: IFormSet) => {
-}, {immediate: true})
-
-// if (form?.value?.content){
-//   buffer.value = ''
-//   buffer.value = form.value.content;
-// }
-
+}, { immediate: true })
 
 const output = computed({
   get() {
@@ -209,6 +189,7 @@ const output = computed({
  * processing the captured file
  */
 const isFileCaptured = ref(false)
+
 function onFileHolder({ target }: Event) {
   if (target?.type !== 'file')
     return;
@@ -289,14 +270,16 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
       </div>
 
       <div v-else>
-        <div v-if="form.type" class="input-container">
-          <input v-model="output" :disabled="isDisable" accept="'image/*" :type="HTMLinputTypeMatch[form.type]"
-            :id="htmlID" :placeholder="form.placeholder || ''" class="input-container__input"
-            :class="{ 'unvalid': isUnvalid && !isFocusIn }" @change="onFileHolder" />
-          <div :class="{
-            'input-container__search-icon': form.icon === 'search',
-            'input-container__attachment-icon': form.icon === 'attachment',
-          }"></div>
+        <div v-if="form.type" 
+            :class="{ 'unvalid': isUnvalid && !isFocusIn && HTMLinputTypeMatch[form.type] === 'file', 'file-captured': isFileCaptured}" 
+            class="pb-[0.35rem]"
+        >
+          <div class="input-container">
+            <input v-model="output" :disabled="isDisable" accept="'image/*" :type="HTMLinputTypeMatch[form.type]"
+              :id="htmlID" :placeholder="form.placeholder || ''" class="input-container__input"
+              :class="{ 'unvalid': isUnvalid && !isFocusIn }" @change="onFileHolder" />
+            <label :for="htmlID" :class="{ 'input-container__search-icon': form.icon === 'search' }"></label>
+          </div>
         </div>
       </div>
 
@@ -315,23 +298,6 @@ watch(() => [...unionOfErrorAndUnfieldedFormIndexes?.value], newVal => {
   font-size: 1.5rem;
   line-height: 2rem;
   margin-bottom: 0.5rem;
-}
-
-input[type="file"]::file-selector-button {
-  width: rem(50);
-  height: rem(25);
-  background: url(../assets/attachment.jpg) no-repeat;
-  opacity: 0.6;
-  background-size: contain;
-  background-color: transparent;
-  color: transparent;
-  border: none;
-  cursor: pointer;
-  margin-left: rem(4);
-}
-
-input[type="file"] {
-  cursor: pointer;
 }
 
 .superwrapper {
@@ -362,9 +328,18 @@ input[type="file"] {
         order: 2;
       }
 
+      input[type="file"] {
+        width: 0.1px;
+        height: 0.1px;
+        opacity: 0;
+        overflow: hidden;
+        position: absolute;
+        z-index: -1;
+      }
+
       &__search-icon {
-        width: rem(16);
-        height: rem(16);
+        width: rem(20);
+        height: rem(20);
         background: url(../assets/search.jpeg) no-repeat;
         background-size: contain;
         margin-right: rem(8);
@@ -372,21 +347,39 @@ input[type="file"] {
         margin-top: rem(4);
       }
 
-      &__attachment-icon {
-        width: rem(30);
-        height: rem(30);
+      input[type="file"]~label {
+        display: flex;
+        width: 100%;
+        border-radius: rem(4);
+        cursor: pointer;
+        transition: background-color 0.3s;
+      }
+
+      input[type="file"]~label::before {
+        display: block;
+        width: rem(40);
+        height: 100%;
+        content: '';
+        padding-bottom: rem(36);
         background: url(../assets/att.jpg) no-repeat;
         background-size: contain;
-        margin-left: rem(8);
-        order: 1;
-        opacity: 0.7;
+        border-radius: rem(8);
+      }
 
-        &:hover {
-          opacity: 0.7;
-        }
+      input[type="file"] {
+        width: 0.1px;
+        height: 0.1px;
+        opacity: 0;
+        overflow: hidden;
+        position: absolute;
+        z-index: -1;
       }
     }
   }
+}
+
+.file-captured {
+  border-bottom: $green 1px solid;
 }
 
 .unvalid {
