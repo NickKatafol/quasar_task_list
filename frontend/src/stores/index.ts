@@ -1,7 +1,7 @@
 import { defineStore } from '#q-app/wrappers';
 import { createPinia } from 'pinia';
 import { BaseStorePlugin } from './baseStorePlugin.pinia';
-import type {IItem, ICollectionItem} from '../types/TaskTypes';
+import type {IItem, ICollectionItem} from '../types/ItemTypes';
 import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
 
 declare module 'pinia' {

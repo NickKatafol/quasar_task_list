@@ -3,7 +3,7 @@ import { api } from 'boot/axios';
 import { Notify } from 'quasar';
 import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
-import type { IItem, ICollectionItem } from "../types/TaskTypes";
+import type { IItem, ICollectionItem } from "../types/ItemTypes";
 import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {

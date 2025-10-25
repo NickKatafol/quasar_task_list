@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { shallowMount } from '@vue/test-utils'
 import AI_InputForm from '../AI_InputForm.vue'
-import type { IItemField } from 'src/types/TaskTypes';
+import type { IItemField } from 'src/types/ItemTypes';
 
 describe('AI_InputForm.vue', () => {
   function mounter({ type, optional }: IItemField) {

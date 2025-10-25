@@ -1,5 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
-import type { IItem } from 'src/types/TaskTypes';
+import type { IItem } from 'src/types/ItemTypes';
 import { ref } from 'vue';
 
 const useTaskStore = defineStore('taskStore', () => {

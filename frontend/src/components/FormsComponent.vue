@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IOnFormCallHolder } from "src/types/InputFormTypes";
-import type { IItem } from "src/types/TaskTypes";
+import type { IItem } from "src/types/ItemTypes";
 import { computed, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { useTaskStore } from "src/stores/taskStore";

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ICollectionItem } from "../types/TaskTypes";
+import type { ICollectionItem } from "../types/ItemTypes";
 import { computed, onMounted, ref, watch } from "vue";
 import ListItem from "../components/ListItem.vue";
 import AI_InputForm from "../components/AI_InputForm.vue";
@@ -19,14 +19,14 @@ await import(`../stores/${componentProfileType.toLowerCase()}Store`)
 const STORE = store();
 
 let API: any = null
-await import(`../types/${componentProfileType}APIsTypes/${componentProfileType}APIs`)
+await import(`../types/APIsTypes/${componentProfileType}APIs`)
   .then(api => API = api[`E${componentProfileType}APIs`])
 
 
 //1. Common data
 const activeTaskId = ref<ICollectionItem["id"]>(-1);
 const runCascadeAppearance = ref(false);
-const runTaskAppearance = ref(false);
+const runListAppearance = ref(false);
 const LOADING = computed(() => STORE.loading);
 
 
@@ -88,7 +88,7 @@ const filterForm = ref<IFormSet>({
 function onTaskListHolder(ev: Event) {
   const targetElement = ev?.target as HTMLElement;
   activeTaskId.value = Number(targetElement.dataset.id);
-  runTaskAppearance.value = false;
+  runListAppearance.value = false;
 }
 
 /**
@@ -97,7 +97,7 @@ function onTaskListHolder(ev: Event) {
 watch(activeTaskId, async (newId) => {
   await STORE.getItem(API.getItem, newId)
     .then(() => {
-      setTimeout(() => (runTaskAppearance.value = true), 500);
+      setTimeout(() => (runListAppearance.value = true), 500);
     })
 }, {
   immediate: true,
@@ -131,7 +131,7 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
       </div>
     </section>
 
-    <section v-if="!LOADING" :class="{ show: runTaskAppearance }" 
+    <section v-if="!LOADING" :class="{ show: runListAppearance }" 
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative">
         <FormsComponent :activeTaskId class="task-sector" />
     </section>

@@ -1,4 +1,4 @@
-import type { IItem, IItemField } from "./TaskTypes"
+import type { IItem, IItemField } from "./ItemTypes"
 
 export interface IFormProps {
   form: IFormSet

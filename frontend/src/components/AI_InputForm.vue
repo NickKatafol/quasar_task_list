@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { IFormProps, IFormSet, IOnFormCallHolder } from 'src/types/InputFormTypes';
-import type { IItem, IItemField, UFieldType } from 'src/types/TaskTypes';
+import type { IItem, IItemField, UFieldType } from 'src/types/ItemTypes';
 import { computed, onBeforeMount, onBeforeUnmount, onMounted, onUnmounted, ref, toRefs, watch } from 'vue';
 
 //1. common

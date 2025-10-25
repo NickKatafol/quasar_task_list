@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ICollectionItem } from "../types/TaskTypes";
+import type { ICollectionItem } from "../types/ItemTypes";
 
 const { itemData, isItemActive } = defineProps<{
   itemData: ICollectionItem
