@@ -4,6 +4,26 @@ export interface IItem extends ICollectionItem {
   fields: IItemField[]
 };
 
+
+// export class Item implements ICollectionItem {
+
+//   constructor(
+//     public id: number,
+//     public name: string,
+//     public subHeading: string,
+//     public status: UResponseStatus,
+//     public requiresSubmit: boolean,
+//     public fields: IItemField[],
+//   ) { }
+
+//   setFieldValue(formIndex: number, val: any) {
+//     if (this.fields[formIndex])
+//       this.fields[formIndex].content = val
+//   }
+// }
+
+
+
 export interface ICollectionItem {
   id: number
   name: string
@@ -18,7 +38,7 @@ export interface IItemField {
   type?: UFieldType
   label?: string
   optional?: boolean
-  options?: {value: string, label: string}[]
+  options?: { value: string, label: string }[]
   validation?: {
     min?: number
     max?: number

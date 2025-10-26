@@ -39,9 +39,16 @@ const pr = defineProps({
 
 const { form, itemId, index, disableStatuses, unionOfErrorAndUnfieldedFormIndexes } = toRefs<IFormProps>(pr);
 
+
+
 const emits = defineEmits<{
   'form-calling': [pl: IOnFormCallHolder]
 }>();
+
+
+
+
+
 
 type UInputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph';
 const HTMLinputTypeMatch: Record<UFieldType, UInputTypes> = {
@@ -150,14 +157,12 @@ const isDisable = computed<boolean>(() => {
 
 
 //5. Data output
-const buffer = ref('');
-
 const output = computed({
   get() {
-    return buffer.value;
+    return form.value.content;
   },
   set(val) {
-    if (form.value.type !== 'inputDocument') {
+    if (form.value.type !== 'inputDocument' && val) {
 
       if (form.value?.validation?.min) {
         if (val?.length < form.value?.validation?.min && val?.length > 0)
@@ -173,7 +178,6 @@ const output = computed({
           warnings.value.max = '';
       }
 
-      buffer.value = val;
       countTheErrors();
 
       if (index?.value != null)

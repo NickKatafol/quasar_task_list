@@ -21,22 +21,18 @@ await import(`../types/APIsTypes/${componentProfileType}APIs`)
   .then(api => API = api[`E${componentProfileType}APIs`])
 
 
-//1. get an initial data down
+//1. get the data
 const LOADING = computed(() => STORE.loading);
-const targetItem = ref<IItem | null>(null);
-
-/**
- * retrive the targetItem
- */
-watch(
-  () => activeItemId,
-  (newVal) => {
-    targetItem.value = STORE.items.find((item: IItem) => item.id === newVal);
-  },
-  { immediate: true }
-);
-
 const disableStatuses = computed(() => STORE.disableStatuses);
+
+const targetItem = computed(() => {
+  return STORE.items.find((item: IItem) => item.id === activeItemId);
+})
+
+function onFormCallHolder({ formIndex, val, formErrorCount, isOptional }: IOnFormCallHolder) {
+  formResponseCollection.value[formIndex] = { formIndex, val, formErrorCount, isOptional };
+  STORE.upgrateItem({ activeItemId, formIndex, val })
+};
 
 
 //2. interface adjusting
@@ -54,16 +50,11 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 });
 
 
-//3. Submit support
+//3. Submit 
 const formResponseCollection = ref<Record<string, IOnFormCallHolder>>({});
 const isSabmitAllowed = ref(false);
 const warningMessage = ref("");
 const unionOfErrorAndUnfieldedFormIndexes = ref<IOnFormCallHolder['formIndex'][]>([]);
-
-
-function onFormCallHolder({ formIndex, val, formErrorCount, isOptional }: IOnFormCallHolder) {
-  formResponseCollection.value[formIndex] = { formIndex, val, formErrorCount, isOptional };
-};
 
 /**
  * collect the form errors to a message
@@ -96,7 +87,7 @@ function collectTheErrorsToTheMessage(fields: IItemField[]) {
 
   const unionErrorAndFielded = formsIndexError.union(formsIndexGetFielded);
   const requiredAndEmptyYet = formsIndexRequired.difference(unionErrorAndFielded);
-  const emptyValueMessage = `you have ${requiredAndEmptyYet.size} unfilled ${requiredAndEmptyYet.size === 1 ? 'field' : 'fields'}`;  
+  const emptyValueMessage = `you have ${requiredAndEmptyYet.size} unfilled ${requiredAndEmptyYet.size === 1 ? 'field' : 'fields'}`;
 
   msg = `${formsIndexError.size ? errorMessage : ''} ${(formsIndexError.size && requiredAndEmptyYet.size) ? " & " : ""} ${requiredAndEmptyYet.size ? emptyValueMessage : ''}`;
   isSabmitAllowed.value = !(formsIndexError.size + requiredAndEmptyYet.size)
@@ -104,19 +95,22 @@ function collectTheErrorsToTheMessage(fields: IItemField[]) {
   const UnfieldedFormIndexes = formsIndexRequired.difference(formsIndexGetFielded);
   unionOfWrong = [...UnfieldedFormIndexes];
 
-  return {msg, unionOfWrong}
+  return { msg, unionOfWrong }
 }
+
+
+
 
 /**
  * Submiting the item up
  */
 async function onFormSubmit() {
-  if(targetItem.value?.fields){
-    const {msg, unionOfWrong} = collectTheErrorsToTheMessage(targetItem.value.fields)
+  if (targetItem.value?.fields) {
+    const { msg, unionOfWrong } = collectTheErrorsToTheMessage(targetItem.value.fields)
     warningMessage.value = msg
     unionOfErrorAndUnfieldedFormIndexes.value = unionOfWrong
   }
-    
+
   if (!isSabmitAllowed.value) {
     Notify.create({
       type: "negative",
@@ -133,7 +127,6 @@ async function onFormSubmit() {
     pureformResponseCollections.push(pureformResponseCollection);
   };
 
-  // @ts-expect-error: TS is smart too mach
   await STORE.postItem(API.postItem, targetItem.value.id, pureformResponseCollections)
     .then((isSuccess: boolean) => {
       if (isSuccess && targetItem.value)
@@ -153,12 +146,11 @@ const isBtnDisabled = computed(() => {
 <template>
   <div>
     <div v-if="!LOADING && targetItem">
-      <div v-if="!LOADING && targetItem && targetItem.id && disableStatuses && unionOfErrorAndUnfieldedFormIndexes" 
-            class="flex justify-between">
-        <AI_InputForm 
-          v-for="(form, ind) of targetItem.fields" :key="ind + (form.id || '-5-') + targetItem.id" :form :itemId="targetItem.id"
-          :index="ind" :disableStatuses :unionOfErrorAndUnfieldedFormIndexes @form-calling="onFormCallHolder" 
-        />
+      <div v-if="!LOADING && targetItem && targetItem.id && disableStatuses && unionOfErrorAndUnfieldedFormIndexes"
+        class="flex justify-between">
+        <AI_InputForm v-for="(form, ind) of targetItem.fields" :key="ind + (form.id || '-5-') + targetItem.id" :form
+          :itemId="targetItem.id" :index="ind" :disableStatuses :unionOfErrorAndUnfieldedFormIndexes
+          @form-calling="onFormCallHolder" />
       </div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">

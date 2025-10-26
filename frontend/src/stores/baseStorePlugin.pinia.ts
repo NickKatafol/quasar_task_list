@@ -61,7 +61,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     loading.value = true;
 
     //Preventing an innesesary fetch while the item is downloaded already
-    const item = items.value.find(item => item.id === taskId);
+    const item = items.value.some(item => item.id === taskId);
 
     if (item) {
       loading.value = false;
@@ -164,6 +164,19 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       });
   };
 
+  const upgrateItem = ({ activeItemId, formIndex, val }: { activeItemId: IItem['id'], formIndex: IOnFormCallHolder['formIndex'], val: IOnFormCallHolder['val'] }) => {
+    const itemInd = items.value.findIndex(item => item.id === activeItemId);
+
+    if (items.value &&
+      items.value[itemInd] &&
+      items.value[itemInd].fields &&
+      items.value[itemInd].fields[formIndex]
+    ) {
+      // @ts-expect-error: no time to do
+      items.value[itemInd].fields[formIndex].content = val
+    }
+  }
+
   return {
     // State
     items,
@@ -174,5 +187,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     getItem,
     getCollection,
     postItem,
+    upgrateItem
   };
 };
