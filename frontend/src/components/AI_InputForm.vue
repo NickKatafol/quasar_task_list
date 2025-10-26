@@ -158,7 +158,7 @@ const output = computed({
     }
   },
   set(val) {
-    if (form.value.type !== 'inputDocument' && val) {
+    if (form.value.type !== 'inputDocument') {
       if (form.value?.validation?.min) {
         if (val?.length < form.value?.validation?.min && val?.length > 0)
           warnings.value.min = `minimum line length: ${form.value.validation?.min} characters`;
@@ -250,7 +250,12 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
       <div v-else-if="form.type === 'inputSelect'" :class="{ 'unvalid': isUnvalid && !isFocusIn }" class="pb-[0.35rem]">
         <select v-model="output" :disabled="isDisable" class="select-form">
           <option disabled value="">Select Country</option>
-          <option v-for="(set, ind) of form.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
+          <option 
+            v-for="(set, ind) of form.options" 
+            :key="ind + 'select'" 
+            :value="set.value" 
+            :disabled="isDisable"
+          >
             {{ set.label }}
           </option>
         </select>
@@ -269,17 +274,32 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
           'file-captured': false
         }" class="pb-[0.35rem]">
           <div class="input-container" :class="{}">
-            <input v-model="output" :disabled="isDisable" accept="'image/*" :type="HTMLinputTypeMatch[form.type]"
-              :id="htmlID" :placeholder="form.placeholder || ''" class="input-container__input"
-              :class="{ 'unvalid': isUnvalid && !isFocusIn }" @change="onFileHolder" />
+            <input 
+              v-model="output" 
+              :disabled="isDisable" 
+              accept="'image/*" 
+              :type="HTMLinputTypeMatch[form.type]"
+              :id="htmlID" 
+              :placeholder="form.placeholder || ''" 
+              class="input-container__input"
+              :class="{ 'unvalid': isUnvalid && !isFocusIn }" 
+              @change="onFileHolder" 
+            />
             <label :for="htmlID"
-              :class="{ 'input-container__search-icon': form.icon === 'search', 'cursor-not-allowed-imp': isDisable }"></label>
+              :class="{ 'input-container__search-icon': form.icon === 'search', 
+                        'cursor-not-allowed-imp': isDisable }"
+            >
+            </label>
           </div>
         </div>
       </div>
 
       <div>
-        <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'" class="warning pt-1 text-red-600 w-full">
+        <div 
+          v-for="(warning, key, ind) of warnings" 
+          :key="ind + 'warning'" 
+          class="warning pt-1 text-red-600 w-full"
+        >
           {{ warning }}
         </div>
         <div v-show="!warnings.attachmentType && fileName" class="text-green-600">

@@ -57,7 +57,6 @@ const warningMessage = ref("");
 const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IOnFormCallHolder['formIndex'][]>>({}); 
 
 
-
 /**
  * count the form errors in 'warnings'.
  */
@@ -144,23 +143,34 @@ const isBtnDisabled = computed(() => {
 
 </script>
 
-
 <template>
   <div>
     <div v-if="!LOADING && targetItem">
-      <div v-if="!LOADING && targetItem && targetItem.id && disableStatuses && unionOfErrorAndUnfieldedFormIndexes"
-        class="flex justify-between">
-        <AI_InputForm v-for="(form, ind) of targetItem.fields" :key="ind + (form.id || '-5-') + targetItem.id" :form
-          :itemId="targetItem.id" :index="ind" :disableStatuses :errorAndUnfieldedFormIndexes="unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
-          @form-calling="onFormCallHolder" />
+      <div 
+        v-if="!LOADING && targetItem && targetItem.id && targetItem.fields && disableStatuses && unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
+        class="flex justify-between"
+      >
+        <AI_InputForm 
+          v-for="(form, ind) of targetItem.fields" 
+          :key="ind + (form.id || '-5-') + targetItem.id" 
+          :form
+          :itemId="targetItem.id" 
+          :index="ind" 
+          :disableStatuses 
+          :errorAndUnfieldedFormIndexes="unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
+          @form-calling="onFormCallHolder" 
+        />
       </div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">
-        <q-btn :disable="isBtnDisabled" color="primary" class="ml-auto mr-[1rem] uppercase" @click="onFormSubmit">
+        <q-btn 
+          :disable="isBtnDisabled" 
+          color="primary" class="ml-auto mr-[1rem] uppercase" 
+          @click="onFormSubmit"
+        >
           {{ $t("submit") }}
         </q-btn>
       </div>
-      <!-- <pre>fields == {{ targetItem.fields }}</pre> -->
     </div>
   </div>
 </template>

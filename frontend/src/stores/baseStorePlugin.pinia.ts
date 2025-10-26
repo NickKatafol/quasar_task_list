@@ -174,11 +174,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       items.value[itemInd].fields &&
       items.value[itemInd].fields[formIndex]
     ) {
-
-      // console.log('val =====', val)
-      // console.log('items.value[itemInd].fields[formIndex].content =====', items.value[itemInd].fields[formIndex].content)
-
-      // items.value[itemInd].fields[formIndex].content = null
       items.value[itemInd].fields[formIndex].content = val
       items.value[itemInd].fields[formIndex].warnings = warnings
     }
