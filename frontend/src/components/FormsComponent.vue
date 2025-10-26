@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { IOnFormCallHolder } from "src/types/InputFormTypes";
 import type { IItem, IItemField } from "src/types/ItemTypes";
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
 
@@ -26,6 +26,8 @@ const LOADING = computed(() => STORE.loading);
 const disableStatuses = computed(() => STORE.disableStatuses);
 
 const targetItem = computed(() => {
+  unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = []
+
   return STORE.items.find((item: IItem) => item.id === activeItemId);
 })
 
