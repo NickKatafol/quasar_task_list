@@ -110,11 +110,12 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */
-  const postItem = async (url: string, taskId: IItem['id'], pureformResponseCollections: Omit<IOnFormCallHolder, 'formErrorCount' & 'isOptional'>[]): Promise<boolean> => {
+  const postItem = async (url: string, taskId: IItem['id']): Promise<boolean> => {
     const fullURL = url.replace(/:[^/]+/, String(taskId));
+    const item = items.value.filter(item => item.id === taskId);
 
     return await api
-      .post(fullURL, pureformResponseCollections)
+      .post(fullURL, item)
       .then(async (response: AxiosResponse<{ message: string, status: boolean }>) => {
         await handleApiResponse(response);
 
@@ -164,7 +165,8 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       });
   };
 
-  const upgrateItem = ({ activeItemId, formIndex, val }: { activeItemId: IItem['id'], formIndex: IOnFormCallHolder['formIndex'], val: IOnFormCallHolder['val'] }) => {
+  const upgrateItem = ({ activeItemId, formIndex, val, warnings }
+    : { activeItemId: IItem['id'], formIndex: IOnFormCallHolder['formIndex'], val: IOnFormCallHolder['val'], warnings: IOnFormCallHolder['warnings'] }) => {
     const itemInd = items.value.findIndex(item => item.id === activeItemId);
 
     if (items.value &&
@@ -172,8 +174,13 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       items.value[itemInd].fields &&
       items.value[itemInd].fields[formIndex]
     ) {
-      // @ts-expect-error: no time to do
+
+      // console.log('val =====', val)
+      // console.log('items.value[itemInd].fields[formIndex].content =====', items.value[itemInd].fields[formIndex].content)
+
+      // items.value[itemInd].fields[formIndex].content = null
       items.value[itemInd].fields[formIndex].content = val
+      items.value[itemInd].fields[formIndex].warnings = warnings
     }
   }
 

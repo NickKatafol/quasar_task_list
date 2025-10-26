@@ -29,9 +29,9 @@ const targetItem = computed(() => {
   return STORE.items.find((item: IItem) => item.id === activeItemId);
 })
 
-function onFormCallHolder({ formIndex, val, formErrorCount, isOptional }: IOnFormCallHolder) {
-  formResponseCollection.value[formIndex] = { formIndex, val, formErrorCount, isOptional };
-  STORE.upgrateItem({ activeItemId, formIndex, val })
+function onFormCallHolder({ formIndex, val, warnings }: IOnFormCallHolder) {
+  // formResponseCollection.value[formIndex] = { formIndex, val, formErrorCount };
+  STORE.upgrateItem({ activeItemId, formIndex, val, warnings })
 };
 
 
@@ -51,15 +51,29 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 
 
 //3. Submit 
-const formResponseCollection = ref<Record<string, IOnFormCallHolder>>({});
+// const formResponseCollection = ref<Record<string, IOnFormCallHolder>>({});
 const isSabmitAllowed = ref(false);
 const warningMessage = ref("");
-const unionOfErrorAndUnfieldedFormIndexes = ref<IOnFormCallHolder['formIndex'][]>([]);
+const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IOnFormCallHolder['formIndex'][]>>({}); 
+
+
+
+/**
+ * count the form errors in 'warnings'.
+ */
+function countTheErrors(warnings: IOnFormCallHolder['warnings']) {
+  let count = 0;
+  for (const [key, val] of Object.entries(warnings)) {
+    if (val)
+      count += 1;
+  };
+  return count;
+};
 
 /**
  * collect the form errors to a message
  */
-function collectTheErrorsToTheMessage(fields: IItemField[]) {
+function collectTheErrorsToTheMessage(fields: IItemField[]): { msg: string, unionOfWrong: number[] } {
   const formsIndexRequired = new Set<number>();
   const formsIndexOptional = new Set<number>();
   const formsIndexGetFielded = new Set<number>();
@@ -69,19 +83,18 @@ function collectTheErrorsToTheMessage(fields: IItemField[]) {
 
   if (fields)
     for (let i = 0; i < fields.length; i++) {
+      let warningsFixed = fields[i]?.warnings || { min: '', max: '', attachmentType: '' }
+
       // @ts-expect-error: This check has already been done above.
       if (!(fields[i].type === 'paragraph' || fields[i].optional))
         formsIndexRequired.add(i);
       if (fields[i]?.optional)
         formsIndexOptional.add(i);
+      if (fields[i]?.content && !countTheErrors(warningsFixed))
+        formsIndexGetFielded.add(i);
+      if (countTheErrors(warningsFixed))
+        formsIndexError.add(i);
     };
-
-  for (const [formIndex, formResponse] of Object.entries(formResponseCollection.value)) {
-    if (formResponse.val && !formResponse.formErrorCount)
-      formsIndexGetFielded.add(formResponse.formIndex);
-    if (formResponse.formErrorCount)
-      formsIndexError.add(formResponse.formIndex);
-  }
 
   const errorMessage = `you have ${formsIndexError.size} ${formsIndexError.size === 1 ? 'error' : 'errors'}`;
 
@@ -98,9 +111,6 @@ function collectTheErrorsToTheMessage(fields: IItemField[]) {
   return { msg, unionOfWrong }
 }
 
-
-
-
 /**
  * Submiting the item up
  */
@@ -108,7 +118,7 @@ async function onFormSubmit() {
   if (targetItem.value?.fields) {
     const { msg, unionOfWrong } = collectTheErrorsToTheMessage(targetItem.value.fields)
     warningMessage.value = msg
-    unionOfErrorAndUnfieldedFormIndexes.value = unionOfWrong
+    unionOfErrorAndUnfieldedFormIndexes.value[String(activeItemId)] = unionOfWrong
   }
 
   if (!isSabmitAllowed.value) {
@@ -119,15 +129,7 @@ async function onFormSubmit() {
     return;
   }
 
-  //delete the unnessesary fields "formErrorCount" & isOptional
-  const pureformResponseCollections = [];
-
-  for (const [key, val] of Object.entries(formResponseCollection.value)) {
-    const { formErrorCount, isOptional, ...pureformResponseCollection } = val;
-    pureformResponseCollections.push(pureformResponseCollection);
-  };
-
-  await STORE.postItem(API.postItem, targetItem.value.id, pureformResponseCollections)
+  await STORE.postItem(API.postItem, targetItem.value.id)
     .then((isSuccess: boolean) => {
       if (isSuccess && targetItem.value)
         STORE.SET_DISABLE_STATUS({ itemId: targetItem.value.id, isDisable: true });
@@ -149,7 +151,7 @@ const isBtnDisabled = computed(() => {
       <div v-if="!LOADING && targetItem && targetItem.id && disableStatuses && unionOfErrorAndUnfieldedFormIndexes"
         class="flex justify-between">
         <AI_InputForm v-for="(form, ind) of targetItem.fields" :key="ind + (form.id || '-5-') + targetItem.id" :form
-          :itemId="targetItem.id" :index="ind" :disableStatuses :unionOfErrorAndUnfieldedFormIndexes
+          :itemId="targetItem.id" :index="ind" :disableStatuses :errorAndUnfieldedFormIndexes="unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
           @form-calling="onFormCallHolder" />
       </div>
 
@@ -158,6 +160,7 @@ const isBtnDisabled = computed(() => {
           {{ $t("submit") }}
         </q-btn>
       </div>
+      <!-- <pre>fields == {{ targetItem.fields }}</pre> -->
     </div>
   </div>
 </template>

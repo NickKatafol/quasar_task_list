@@ -5,10 +5,10 @@ export interface IFormProps {
   itemId?: number
   index?: number
   disableStatuses?: Map<IItem['id'], boolean>
-  unionOfErrorAndUnfieldedFormIndexes?: IOnFormCallHolder['formIndex'][]
+  errorAndUnfieldedFormIndexes?: IOnFormCallHolder['formIndex'][]
 };
 
-export interface IFormSet extends IItemField  {
+export interface IFormSet extends IItemField {
   placeholder?: string
   icon?: 'search' | 'attachment'
 };
@@ -16,8 +16,13 @@ export interface IFormSet extends IItemField  {
 export interface IOnFormCallHolder {
   formIndex: number
   val: unknown
-  formErrorCount: number
-  isOptional: boolean | undefined
+  warnings: Record<string, string>
 };
+
+export interface IFormWarnings {
+  min: string
+  max: string
+  attachmentType: string
+}
 
 
