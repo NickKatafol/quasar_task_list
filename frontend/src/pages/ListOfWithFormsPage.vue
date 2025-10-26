@@ -7,7 +7,7 @@ import AI_InputForm from "../components/AI_InputForm.vue";
 import type { IFormSet, IOnFormCallHolder } from "src/types/InputFormTypes";
 import FormsComponent from "../components/FormsComponent.vue";
 
-const {componentProfileType} = defineProps<{
+const {componentProfileType, pageTitle} = defineProps<{
   componentProfileType: string
   pageTitle: string
 }>()

@@ -4,10 +4,17 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: () => import('layouts/MainLayout.vue'),
-    children: [{ path: '', component: () => import('pages/ListOfWithFormsPage.vue') }],
+    children: [
+      {
+        path: '', component: () => import('pages/ListOfWithFormsPage.vue'),
+        props: {
+          componentProfileType: 'Task',
+          pageTitle: 'Task List'
+        }
+      }
+    ],
     props: {
-      componentProfileType: 'Task',
-      pageTitle: 'Task List'
+      imgName: '../assets/logo.png',
     }
   },
 

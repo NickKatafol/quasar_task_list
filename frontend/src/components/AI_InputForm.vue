@@ -152,9 +152,6 @@ const isDisable = computed<boolean>(() => {
 //5. Data output
 const buffer = ref('');
 
-watch(() => form.value, (newVal: IFormSet) => {
-}, { immediate: true })
-
 const output = computed({
   get() {
     return buffer.value;
