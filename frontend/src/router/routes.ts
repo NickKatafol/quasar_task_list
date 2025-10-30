@@ -10,6 +10,7 @@ const routes: RouteRecordRaw[] = [
         props: {
           listTitle: 'Task',
           detailedItemComponentName: 'ItemDetailedByForms',
+          itemCardComponentName: 'ItemCard'
         }
       }
     ],

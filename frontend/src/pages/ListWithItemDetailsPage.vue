@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { ICollectionItem, IItem } from "../types/ItemTypes";
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
-import ListItem from "../components/ListItem.vue";
 import AI_InputForm from "../components/AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
 import type { IFormSet, IFormOutput } from "src/types/InputFormTypes";
 
-const {detailedItemComponentName} = defineProps<{
+const {detailedItemComponentName, itemCardComponentName} = defineProps<{
   listTitle: string
   detailedItemComponentName: string
+  itemCardComponentName: string
 }>()
 
 //0. import the detailedItemComponent and its specific Store and APIs.
@@ -18,6 +18,7 @@ const {detailedItemComponentName} = defineProps<{
 //Dependency Inversion at SOLID principles.
 
 const DetailedItem = await defineAsyncComponent(() => import(`../components/${detailedItemComponentName}.vue`))
+const ItemCard = await defineAsyncComponent(() => import(`../components/${itemCardComponentName}.vue`))
 
 let useStore: any = null
 await import(`../stores/${detailedItemComponentName}Store`)
@@ -143,7 +144,7 @@ function onFilterFormCallHolder({ val }: IFormOutput) {
       <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
 
       <div v-if="collectionList.length" :class="{ show: runListCascadeAppearance }" @click="onItemListHolder">
-        <ListItem 
+        <ItemCard 
           v-for="(item, ind) of collectionList" :key="ind + 'list'" v-memo="[item.id, item.id === activeItemId]"
           :isItemActive="item.id === activeItemId" class="list-item" :item-data="item"  :data-id="item.id"/>
       </div>
