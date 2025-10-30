@@ -4,28 +4,20 @@ import type { IItem, IItemField } from "src/types/ItemTypes";
 import { computed, ref } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
+import {useItemDetailedByFormsStore} from '../stores/ItemDetailedByFormsStore'
+import {EItemDetailedByFormsAPIs} from '../types/APIsTypes/ItemDetailedByFormsAPIs'
 
-const { activeItemId, detailedItemComponentName } = defineProps<{
+const { activeItemId } = defineProps<{
   activeItemId: IItem['id']
-  detailedItemComponentName: string
 }>();
 
-//0. import the specific Store and APIs.
-let useStore: any = null
-await import(`../stores/${detailedItemComponentName}Store`)
-  .then(st => useStore = st[`use${detailedItemComponentName}Store`])
-const STORE = useStore();
-
-let API: any = null
-await import(`../types/APIsTypes/${detailedItemComponentName}APIs`)
-  .then(api => API = api[`E${detailedItemComponentName}APIs`])
+const STORE = useItemDetailedByFormsStore();
 
 //1. get the data
 const disableStatuses = computed(() => STORE.disableStatuses);
 
 const targetItem = computed(() => {
   unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = []
-
   return STORE.items.find((item: IItem) => item.id === activeItemId);
 })
 
@@ -128,7 +120,7 @@ async function onFormSubmit() {
     return;
   }
 
-  await STORE.postItem(API.postItem, targetItem.value.id)
+  await STORE.postItem(EItemDetailedByFormsAPIs.postItem, targetItem.value.id)
     .then((isSuccess: boolean) => {
       if (isSuccess && targetItem.value)
         STORE.SET_DISABLE_STATUS({ itemId: targetItem.value.id, isDisable: true });

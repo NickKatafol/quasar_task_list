@@ -11,6 +11,8 @@ declare module 'pinia' {
     getItem: (url: string, taskId: IItem['id']) => Promise<boolean>
     getCollection: (url: string) => Promise<boolean>
     postItem: (url: string, taskId: IItem['id'], formResponseCollection: Record<string, IOnFormCallHolder>) => Promise<boolean>
+    upgrateItem: ({ activeItemId, formIndex, val, warnings }
+    : { activeItemId: IItem['id'], formIndex: IOnFormCallHolder['formIndex'], val: IOnFormCallHolder['val'], warnings: IOnFormCallHolder['warnings'] }) => void
   }
 };
 
