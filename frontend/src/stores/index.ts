@@ -1,19 +1,16 @@
 import { defineStore } from '#q-app/wrappers';
 import { createPinia } from 'pinia';
-import { BaseStorePlugin } from './baseStorePlugin.pinia';
-import type {IItem, ICollectionItem} from '../types/ItemTypes';
-import type { IFormOutput } from 'src/types/InputFormTypes';
+import { BaseStorePlugin, type collection, type item } from './baseStorePlugin.pinia';
 
 declare module 'pinia' {
   export interface PiniaCustomProperties {
-    items: IItem[]
-    collection: ICollectionItem[]
-    getItem: (url: string, taskId: IItem['id']) => Promise<boolean>
+    items: item[]
+    collection: collection[]
+    getItem: (url: string, itemId: item['id']) => Promise<boolean>
     getCollection: (url: string) => Promise<boolean>
-    postItem: (url: string, taskId: IItem['id'], formResponseCollection: Record<string, IFormOutput>) => Promise<boolean>
-    upgrateItem: ({ activeItemId, formIndex, val, warnings }
-    : { activeItemId: IItem['id'], formIndex: IFormOutput['formIndex'], val: IFormOutput['val'], warnings: IFormOutput['warnings'] }) => void
-    retriveItem: (itemId: IItem['id']) => IItem
+    postItem: (url: string, itemId: item['id']) => Promise<boolean>
+    upgrateItem: <T> ({ itemId, pl }: { itemId: item['id'], pl: T }) => void
+    retriveItem: (itemId: item['id']) => item
   }
 };
 

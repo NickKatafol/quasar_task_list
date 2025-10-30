@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ICollectionItem } from "../types/ItemTypes";
+import type { ICollectionItem } from "./types/ItemTypes";
 
 const { itemData, isItemActive } = defineProps<{
   itemData: ICollectionItem
@@ -9,10 +9,14 @@ const { itemData, isItemActive } = defineProps<{
 
 <template>
   <div class="list-wrapper">
-    <div :data-id="itemData.id" :class="{'active-item': isItemActive}" class="section-top">
+    <div :data-id="itemData.id" :class="{ 'active-item': isItemActive }" class="section-top">
       <div class="description">
-        <div :class="{'active-title': isItemActive}" class="description__title">{{ itemData.name }}</div>
-        <div class="description__subtitle">{{ itemData.subHeading }}</div>
+        <div :class="{ 'active-title': isItemActive }" class="description__title">
+          {{ itemData.name }}
+        </div>
+        <div class="description__subtitle">
+          {{ itemData.subHeading }}
+        </div>
       </div>
       <div class="arrow">
         <div class="arrow__right"></div>
@@ -75,7 +79,7 @@ const { itemData, isItemActive } = defineProps<{
     width: calc(100% - 2rem);
     height: rem(8);
     border-bottom: $gray_light 1px solid;
-    margin: 0 auto;    
+    margin: 0 auto;
   }
 }
 

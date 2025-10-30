@@ -3,7 +3,7 @@ const {imgName } = defineProps<{
   imgName: string
 }>()
 
-const img = '/src/assets/' + imgName;
+const img = '/src/assets/imgs/' + imgName;
 
 </script>
 

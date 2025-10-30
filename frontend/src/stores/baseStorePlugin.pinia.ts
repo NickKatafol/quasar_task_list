@@ -3,13 +3,14 @@ import { api } from 'boot/axios';
 import { Notify } from 'quasar';
 import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
-import type { IItem, ICollectionItem } from "../types/ItemTypes";
-import type { IFormOutput } from 'src/types/InputFormTypes';
+
+export interface item {id: number}
+export interface collection {id: number}
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
-  const items = ref<IItem[]>([]); // single items e.g. books ready to use again.
-  const collection = ref<ICollectionItem[]>([]); // array of item announcements e.g. book introductions.
+  const items = ref<item[]>([]); // single items e.g. books ready to use again.
+  const collection = ref<collection[]>([]); // array of item announcements e.g. book introductions.
 
   // util
   /**
@@ -55,37 +56,22 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {enum} url API endpoint
    * @returns {Promise}
    */
-  const getItem = async (url: string, taskId: IItem['id']): Promise<boolean> => {
+  const getItem = async (url: string, itemId: item['id']): Promise<boolean> => {
     //Preventing an innesesary fetch while the item is downloaded already
-    const item = items.value.some(item => item.id === taskId);
+    const item = items.value.some((item: item) => item.id === itemId);
 
     if (item) {
       return true;
     }
 
-    const fullURL = url.replace(/:[^/]+/, String(taskId));
+    const fullURL = url.replace(/:[^/]+/, String(itemId));
 
     return await api
       .get(fullURL)
       .then(async (response: AxiosResponse<any>) => {
         await handleApiResponse<any>(response);
 
-        const resp = response.data.data[0];
-        //Push the header as a additional field on the top of the fields.
-        resp.fields.unshift({
-          id: '1-0',
-          type: 'paragraph',
-          content: response.data.data[0].name,
-          size: {
-            lg: 12,
-            md: 12,
-            sm: 12,
-            xs: 12,
-          },
-          isTitle: true
-        });
-
-        items.value.push(resp);
+        items.value.push(response.data.data[0]);
 
         handleApiSuccess(`${context.store.$id} retrieved the Item successfully`);
         return true;
@@ -104,9 +90,9 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */
-  const postItem = async (url: string, taskId: IItem['id']): Promise<boolean> => {
-    const fullURL = url.replace(/:[^/]+/, String(taskId));
-    const item = items.value.filter(item => item.id === taskId);
+  const postItem = async (url: string, itemId: item['id']): Promise<boolean> => {
+    const fullURL = url.replace(/:[^/]+/, String(itemId));
+    const item = items.value.filter((item: item) => item.id === itemId);
 
     return await api
       .post(fullURL, item)
@@ -139,8 +125,8 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
     return await api
       .get(url)
-      .then(async (response: AxiosResponse<{ data: ICollectionItem[] }>) => {
-        await handleApiResponse<{ data: ICollectionItem[] }>(response);
+      .then(async (response: AxiosResponse<{ data: collection[] }>) => {
+        await handleApiResponse<{ data: collection[] }>(response);
 
         collection.value = response.data.data;
 
@@ -156,21 +142,24 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       });
   };
 
-  const upgrateItem = ({ activeItemId, formIndex, val, warnings }
-    : { activeItemId: IItem['id'], formIndex: IFormOutput['formIndex'], val: IFormOutput['val'], warnings: IFormOutput['warnings'] }) => {
-    const itemInd = items.value.findIndex(item => item.id === activeItemId);
+
+  /**
+   * We can do it mach easier using an ES6 class
+   */
+  const upgrateItem = <T> ({ activeItemId, formOutput }: { activeItemId: item['id'], formOutput: T }) => {
+    const itemInd = items.value.findIndex((item: item) => item.id === activeItemId);
 
     if (items.value &&
       items.value[itemInd] &&
       items.value[itemInd].fields &&
-      items.value[itemInd].fields[formIndex]
+      items.value[itemInd].fields[formOutput.formIndex]
     ) {
-      items.value[itemInd].fields[formIndex].content = val
-      items.value[itemInd].fields[formIndex].warnings = warnings
+      items.value[itemInd].fields[formOutput.formIndex].content = formOutput.val
+      items.value[itemInd].fields[formOutput.formIndex].warnings = formOutput.warnings
     }
   }
 
-  const retriveItem = (itemId: IItem['id']) => items.value.find((item: IItem) => item.id === itemId)
+  const retriveItem = (itemId: item['id']) => items.value.find((item: item) => item.id === itemId)
 
   return {
     // State

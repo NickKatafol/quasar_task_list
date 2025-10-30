@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { IFormProps, IFormSet, IFormOutput } from 'src/types/InputFormTypes';
-import type { IItem, IItemField, UFieldType } from 'src/types/ItemTypes';
+import type { IFormProps, IFormSet, IFormOutput } from './types/InputFormTypes';
+import type { IItem, IItemField, UFieldType } from './types/ItemTypes';
 import { computed, onUnmounted, type PropType, ref, toRefs, watch } from 'vue';
 
 //1. common
@@ -353,7 +353,7 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
       &__search-icon {
         width: rem(20);
         height: rem(20);
-        background: url(../assets/search.jpeg) no-repeat;
+        background: url(../../assets/imgs/search.jpeg) no-repeat;
         background-size: contain;
         margin-right: rem(8);
         order: 3;
@@ -373,7 +373,7 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
         height: 100%;
         content: '';
         padding-bottom: rem(36);
-        background: url(../assets/att.jpg) no-repeat;
+        background: url(../../assets/imgs/att.jpg) no-repeat;
         background-size: contain;
         border-radius: rem(8);
       }

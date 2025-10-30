@@ -1,22 +1,23 @@
 <script setup lang="ts">
-import type { IFormOutput } from "src/types/InputFormTypes";
-import type { IItem, IItemField } from "src/types/ItemTypes";
+import type { IFormOutput } from "./types/InputFormTypes";
+import type { IItem, IItemField } from "./types/ItemTypes";
 import { computed, ref } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
 
-const { activeItemId, pageId } = defineProps<{
+const { activeItemId, pageId, APIPath } = defineProps<{
   activeItemId: IItem['id']
   pageId: string
+  APIPath: string
 }>();
 
 let useStore: any = null
-await import(`../stores/${pageId}Store`)
+await import(`./stores/${pageId}Store`)
   .then(st => useStore = st[`use${pageId}Store`])
 const STORE = useStore();
 
 let API: any = null
-await import(`../types/APIsTypes/${pageId}APIs`)
+await import(`${APIPath}/${pageId}APIs`)
   .then(api => API = api[`E${pageId}APIs`])
 
 
@@ -25,11 +26,29 @@ const disableStatuses = computed(() => STORE.disableStatuses);
 
 const targetItem = computed(() => {
   unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = [];
-  return STORE.retriveItem(activeItemId);
+
+  let item = STORE.retriveItem(activeItemId);
+
+  //Push the header as a additional field on the top of the fields.
+  if(item)
+    item.fields.unshift({
+      id: '1-0',
+      type: 'paragraph',
+      content: item.name,
+      size: {
+        lg: 12,
+        md: 12,
+        sm: 12,
+        xs: 12,
+      },
+      isTitle: true
+    });
+
+  return item
 })
 
-function onFormCallHolder({ formIndex, val, warnings }: IFormOutput) {
-  STORE.upgrateItem({ activeItemId, formIndex, val, warnings });
+function onFormCallHolder(formOutput: IFormOutput) {
+  STORE.upgrateItem({ activeItemId, formOutput });
 };
 
 
@@ -51,7 +70,7 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 //3. Submit 
 const isSabmitAllowed = ref(false);
 const warningMessage = ref("");
-const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IFormOutput['formIndex'][]>>({}); 
+const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IFormOutput['formIndex'][]>>({});
 
 /**
  * count the form errors in 'warnings'.
@@ -143,28 +162,19 @@ const isBtnDisabled = computed(() => {
 <template>
   <div>
     <div v-if="targetItem">
-      <div 
+      <div
         v-if="targetItem && targetItem.id && targetItem.fields && disableStatuses && unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
         class="flex justify-between"
       >
-        <AI_InputForm 
-          v-for="(form, ind) of targetItem.fields" 
-          :key="ind + (form.id || '-5-') + targetItem.id" 
-          :form
-          :itemId="targetItem.id" 
-          :index="ind" 
-          :disableStatuses 
+        <AI_InputForm v-for="(form, ind) of targetItem.fields" :key="ind + (form.id || '-5-') + targetItem.id" :form
+          :itemId="targetItem.id" :index="ind" :disableStatuses
           :errorAndUnfieldedFormIndexes="unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
           @form-calling="onFormCallHolder" 
         />
       </div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">
-        <q-btn 
-          :disable="isBtnDisabled" 
-          color="primary" class="ml-auto mr-[1rem] uppercase" 
-          @click="onFormSubmit"
-        >
+        <q-btn :disable="isBtnDisabled" color="primary" class="ml-auto mr-[1rem] uppercase" @click="onFormSubmit">
           {{ $t("submit") }}
         </q-btn>
       </div>

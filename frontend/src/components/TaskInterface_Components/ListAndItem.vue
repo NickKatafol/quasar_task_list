@@ -1,13 +1,14 @@
 <script setup lang="ts">
-import type { ICollectionItem, IItem } from "../types/ItemTypes";
+import type { ICollectionItem } from "./types/ItemTypes";
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
-import AI_InputForm from "../components/AI_InputForm.vue";
+import AI_InputForm from "./AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
-import type { IFormSet, IFormOutput } from "src/types/InputFormTypes";
+import type { IFormSet, IFormOutput } from "./types/InputFormTypes";
 
-const {pageId, detailedItemComponentName, itemCardComponentName} = defineProps<{
+const {pageId, APIPath, detailedItemComponentName, itemCardComponentName} = defineProps<{
   listTitle: string
   pageId: string
+  APIPath: string
   detailedItemComponentName: string
   itemCardComponentName: string
 }>()
@@ -18,16 +19,16 @@ const {pageId, detailedItemComponentName, itemCardComponentName} = defineProps<{
 //The point is the any of DetailedItemComponent should have the same props type.
 //Dependency Inversion at SOLID principles.
 
-const DetailedItem = await defineAsyncComponent(() => import(`../components/${detailedItemComponentName}.vue`))
-const ItemCard = await defineAsyncComponent(() => import(`../components/${itemCardComponentName}.vue`))
+const DetailedItem = await defineAsyncComponent(() => import(`./${detailedItemComponentName}.vue`))
+const ItemCard = await defineAsyncComponent(() => import(`./${itemCardComponentName}.vue`))
 
 let useStore: any = null
-await import(`../stores/${pageId}Store`)
+await import(`./stores/${pageId}Store`)
   .then(st => useStore = st[`use${pageId}Store`])
 const STORE = useStore();
 
 let API: any = null
-await import(`../types/APIsTypes/${pageId}APIs`)
+await import(`${APIPath}/${pageId}APIs`)
   .then(api => API = api[`E${pageId}APIs`])
 
 
@@ -112,7 +113,7 @@ watch(activeItemId, async (newId) => {
   isItemLoaded.value = false;
 
   await STORE.getItem(API.getItem, newId)
-    .then(() => {
+    .then((itemId: number | string) => {
       isItemLoaded.value = true
       setTimeout(() => (runDetailedItemComponentAppearance.value = true), 20);
     })}, {
@@ -157,7 +158,7 @@ function onFilterFormCallHolder({ val }: IFormOutput) {
 
     <section :class="{ show: runDetailedItemComponentAppearance }" 
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex">
-        <DetailedItem :activeItemId :pageId class="item-section" />
+        <DetailedItem :activeItemId :pageId :APIPath class="item-section" />
         <q-spinner-ios v-if="!isItemLoaded" color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
     </section>
   </q-page>

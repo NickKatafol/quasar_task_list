@@ -1,5 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
-import type { IItem } from 'src/types/ItemTypes';
+import type { IItem } from '../types/ItemTypes';
 import { ref } from 'vue';
 
 
@@ -24,7 +24,7 @@ const useTask1Store = defineStore('taskStore', () => {
   function GET_DISABLE_STATUS(itemId: IItem['id']) {
     return disableStatuses.value.get(itemId);
   };
-
+  
   return {
     disableStatuses,
     SET_DISABLE_STATUS,
