@@ -5,10 +5,13 @@ import { ref } from 'vue';
 
 
 /**
- * This Store is for detailedItemComponent
- * but got name after Page Id
- * becouse we can hold several pages used the same detailedItemComponent.
- * The data of there Stores should be separated.
+ * This Store is for a detailedItemComponent
+ * but got a name after the Page Id
+ * becouse of we can hold several pages used the same detailedItemComponent.
+ * The data of this Stores should be separated.
+ * 
+ * The Store for ListWithItemDetailsPage.vue is from Plugin,
+ * and it get nested into the detailedItemComponent Store of the Page.
  */
 
 
