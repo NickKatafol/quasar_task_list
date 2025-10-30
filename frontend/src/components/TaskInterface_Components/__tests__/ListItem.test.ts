@@ -1,32 +1,32 @@
 import { describe, it, expect } from 'vitest'
 import { mount } from '@vue/test-utils'
-import ListItem from '../ListItem.vue'
+import ItemCard from '../ItemCard.vue'
 
-describe('ListItem.vue', () => {
+describe('ItemCard.vue', () => {
   it('the component rendered correctly', () => {
-    const wrapper = mount(ListItem, {
+    const wrapper = mount(ItemCard, {
       props: {
         itemData: {
           id: 5,
-          name: 'ListItem',
-          subHeading: 'SubHeading of the ListItem',
+          name: 'ItemCard',
+          subHeading: 'SubHeading of the ItemCard',
           status: 'completed'
         },
         isItemActive: false
       }
     })
 
-    expect(wrapper.find(".description__title").text()).toBe("ListItem")
-    expect(wrapper.find(".description__subtitle").text()).toBe("SubHeading of the ListItem")
+    expect(wrapper.find(".description__title").text()).toBe("ItemCard")
+    expect(wrapper.find(".description__subtitle").text()).toBe("SubHeading of the ItemCard")
   })
 
   it('is the component show up the Active behavior', () => {
-    const wrapper = mount(ListItem, {
+    const wrapper = mount(ItemCard, {
       props: {
         itemData: {
           id: 5,
-          name: 'ListItem',
-          subHeading: 'SubHeading of the ListItem',
+          name: 'ItemCard',
+          subHeading: 'SubHeading of the ItemCard',
           status: 'completed'
         },
         isItemActive: true
