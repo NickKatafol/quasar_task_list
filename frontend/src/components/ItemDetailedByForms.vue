@@ -4,17 +4,11 @@ import type { IItem, IItemField } from "src/types/ItemTypes";
 import { computed, ref } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
-import {useItemDetailedByFormsStore} from '../stores/ItemDetailedByFormsStore'
-
-// import {EItemDetailedByFormsAPIs} from '../types/APIsTypes/ItemDetailedByFormsAPIs'
 
 const { activeItemId, pageId } = defineProps<{
   activeItemId: IItem['id']
   pageId: string
 }>();
-
-// const STORE = useItemDetailedByFormsStore();
-
 
 let useStore: any = null
 await import(`../stores/${pageId}Store`)
@@ -24,8 +18,6 @@ const STORE = useStore();
 let API: any = null
 await import(`../types/APIsTypes/${pageId}APIs`)
   .then(api => API = api[`E${pageId}APIs`])
-
-
 
 
 //1. get the data
