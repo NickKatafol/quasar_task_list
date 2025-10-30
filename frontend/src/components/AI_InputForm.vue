@@ -43,14 +43,13 @@ const emits = defineEmits<{
   'form-calling': [pl: IFormOutput]
 }>();
 
-type UInputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph';
+type UInputTypes = 'text' | 'textarea' | 'file' | 'dataset' | 'select' | 'paragraph';
 const HTMLinputTypeMatch: Record<UFieldType, UInputTypes> = {
   'paragraph': 'paragraph',
   'inputText': 'text',
   'inputDocument': 'file',
   'inputSelect': 'select',
   'inputTextArea': 'textarea',
-  'checkbox': 'checkbox'
 };
 
 const htmlID = ref('');
@@ -125,7 +124,6 @@ const warnings = ref<IFormOutput['warnings']>({ min: '', max: '', attachmentType
 
 
 //4. Settings
-
 /**
  * make the forms desabled
  */
@@ -268,11 +266,7 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
       </div>
 
       <div v-else>
-      <!-- isFileCaptured && !warnings.attachmentType -->
-        <div v-if="form.type" :class="{
-          'unvalid': isUnvalid && !isFocusIn && HTMLinputTypeMatch[form.type] === 'file',
-          'file-captured': false
-        }" class="pb-[0.35rem]">
+        <div v-if="form.type" :class="{'unvalid': isUnvalid && !isFocusIn && HTMLinputTypeMatch[form.type] === 'file'}" class="pb-[0.35rem]">
           <div class="input-container" :class="{}">
             <input 
               v-model="output" 
@@ -398,10 +392,6 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
       }
     }
   }
-}
-
-.file-captured {
-  border-bottom: $green 1px solid;
 }
 
 .unvalid {

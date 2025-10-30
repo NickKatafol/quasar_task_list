@@ -17,7 +17,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Object} response to test
    * @returns {Promise}
    */
-  const handleApiResponse = <R>(response: AxiosResponse<R>) => {
+  const handleApiResponse = <R>(response: AxiosResponse<R>): Promise<any> => {
     return new Promise((resolve, reject) => {
       if (response.status) {
         resolve(response);
@@ -26,7 +26,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       }
     });
   };
-
   /**
    * displays error notification
    * @param {String} message to display
@@ -69,7 +68,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     return await api
       .get(fullURL)
       .then(async (response: AxiosResponse<any>) => {
-        await handleApiResponse(response);
+        await handleApiResponse<any>(response);
 
         const resp = response.data.data[0];
         //Push the header as a additional field on the top of the fields.
@@ -112,7 +111,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     return await api
       .post(fullURL, item)
       .then(async (response: AxiosResponse<{ message: string, status: boolean }>) => {
-        await handleApiResponse(response);
+        await handleApiResponse<{ message: string, status: boolean }>(response);
 
         handleApiSuccess(`${context.store.$id} get the server responce: "${response.data.message}".`);
 
@@ -141,7 +140,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     return await api
       .get(url)
       .then(async (response: AxiosResponse<{ data: ICollectionItem[] }>) => {
-        await handleApiResponse(response);
+        await handleApiResponse<{ data: ICollectionItem[] }>(response);
 
         collection.value = response.data.data;
 

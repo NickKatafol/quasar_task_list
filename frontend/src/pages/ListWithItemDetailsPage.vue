@@ -11,10 +11,10 @@ const {detailedItemComponentName} = defineProps<{
   detailedItemComponentName: string
 }>()
 
-//0. import the detailedItemComponent and the specific for the detailedItemComponent the Store and APIs.
+//0. import the detailedItemComponent and its specific Store and APIs.
 
 //We can implement ListWithItemDetailsPage.vue with ANY kind of DetailedItem Components, dynamicly.
-//The point is the DetailedItemComponent shood have the same props type.
+//The point is the any of DetailedItemComponent should have the same props type.
 //Dependency Inversion at SOLID principles.
 
 const DetailedItem = await defineAsyncComponent(() => import(`../components/${detailedItemComponentName}.vue`))
@@ -123,7 +123,8 @@ watch(activeItemId, async (newId) => {
  * @param {string} the filter parameter
  */
 function onFilterFormCallHolder({ val }: IFormOutput) {
-  if (typeof val === "string") filterForm.value.content = val;
+  if (typeof val === "string") 
+    filterForm.value.content = val;
 };
 </script>
 
