@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import type { ICollectionItem } from "./types/ItemTypes";
+import type { ICollectionItem, IItem } from "./types/ItemTypes";
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
 import type { IFormSet, IFormOutput } from "./types/InputFormTypes";
 
-const {pageId, APIPath, detailedItemComponentName, itemCardComponentName} = defineProps<{
+const { pageId, APIPath, detailedItemComponentName, itemCardComponentName } = defineProps<{
   listTitle: string
   pageId: string
   APIPath: string
@@ -99,7 +99,7 @@ async function onItemListHolder(ev: Event) {
   const targetElement = ev?.target as HTMLElement;
   const itemId = Number(targetElement.dataset.id);
 
-  if(itemId === activeItemId.value)
+  if (itemId === activeItemId.value)
     return;
 
   activeItemId.value = itemId;
@@ -113,10 +113,26 @@ watch(activeItemId, async (newId) => {
   isItemLoaded.value = false;
 
   await STORE.getItem(API.getItem, newId)
-    .then((itemId: number | string) => {
+    .then(async(item: IItem) => {
+      //Push the header as a additional field on the top of the fields.
+      if (item && item.fields)
+        STORE.retriveItem(item.id).fields.unshift({
+          id: '1-0',
+          type: 'paragraph',
+          content: item.name,
+          size: {
+            lg: 12,
+            md: 12,
+            sm: 12,
+            xs: 12,
+          },
+          isTitle: true
+        })
+
       isItemLoaded.value = true
       setTimeout(() => (runDetailedItemComponentAppearance.value = true), 20);
-    })}, {
+    })
+}, {
   immediate: true,
 });
 
@@ -126,7 +142,7 @@ watch(activeItemId, async (newId) => {
  * @param {string} the filter parameter
  */
 function onFilterFormCallHolder({ val }: IFormOutput) {
-  if (typeof val === "string") 
+  if (typeof val === "string")
     filterForm.value.content = val;
 };
 </script>
@@ -140,26 +156,25 @@ function onFilterFormCallHolder({ val }: IFormOutput) {
 
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="mb-4 font-bold text-2xl">
-        {{ $t(`listTitle.${listTitle}`) }}
+        {{ $t(`${pageId}.${listTitle}`) }}
       </header>
 
       <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
 
       <div v-if="collectionList.length" :class="{ show: runListCascadeAppearance }" @click="onItemListHolder">
-        <ItemCard 
-          v-for="(item, ind) of collectionList" :key="ind + 'list'" v-memo="[item.id, item.id === activeItemId]"
-          :isItemActive="item.id === activeItemId" class="list-item" :item-data="item"  :data-id="item.id"/>
+        <ItemCard v-for="(item, ind) of collectionList" :key="ind + 'list'" v-memo="[item.id, item.id === activeItemId]"
+          :isItemActive="item.id === activeItemId" class="list-item" :item-data="item" :data-id="item.id" />
       </div>
 
       <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">
-        the items matched the filter are absent
+        {{ $t(`${pageId}.filter_are_absent`) }}
       </div>
     </section>
 
-    <section :class="{ show: runDetailedItemComponentAppearance }" 
+    <section :class="{ show: runDetailedItemComponentAppearance }"
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex">
-        <DetailedItem :activeItemId :pageId :APIPath class="item-section" />
-        <q-spinner-ios v-if="!isItemLoaded" color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
+      <DetailedItem :activeItemId :pageId :APIPath class="item-section" />
+      <q-spinner-ios v-if="!isItemLoaded" color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
     </section>
   </q-page>
 </template>
@@ -202,13 +217,14 @@ $appear: $OutCubic 0.5s;
   transform: translateY(-30px);
   margin-top: 0.5rem;
 }
+
 .show .item-section {
   opacity: 1;
   transition: all 0.7s ease;
   transition-delay: 20ms;
 }
+
 .item-section {
   opacity: 0;
 }
-
 </style>

@@ -35,6 +35,10 @@ const pr = defineProps({
     type: Array<number>,
     default: () => ([])
   },
+  pageId: {
+    type: String,
+    default: ''
+  }
 });
 
 const { form, itemId, index, disableStatuses, errorAndUnfieldedFormIndexes } = toRefs<IFormProps>(pr);
@@ -296,8 +300,8 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
         >
           {{ warning }}
         </div>
-        <div v-show="!warnings.attachmentType && fileName" class="text-green-600">
-          {{ $t('attached_file') }}: {{ fileName }}
+        <div v-if="!warnings?.attachmentType && fileName && pageId" class="text-green-600">
+          {{ $t(`${pageId}.attached_file`) }}: {{ fileName }}
         </div>
       </div>
     </div>

@@ -3,14 +3,14 @@ import type { RouteRecordRaw } from 'vue-router';
 const routes: RouteRecordRaw[] = [
   {
     path: '/',
-    component: () => import('components/InterfaceFree_Components/MainLayout.vue'),
+    component: () => import('layouts/MainLayout.vue'),
     children: [
       {
         path: '', component: () => import('components/TaskInterface_Components/ListAndItem.vue'),
         props: {
           listTitle: 'Task',
           pageId: 'Task1',
-          APIPath: '../../pages/Task1Page/APIsTypes',
+          APIPath: '../../pages/Task1/APIsTypes',
           detailedItemComponentName: 'ItemDetailedByForms',
           itemCardComponentName: 'ItemCard',
         }
@@ -25,7 +25,7 @@ const routes: RouteRecordRaw[] = [
   // but you can also remove it
   {
     path: '/:catchAll(.*)*',
-    component: () => import('pages/ErrorPage/ErrorNotFound.vue'),
+    component: () => import('pages/Error/ErrorNotFound.vue'),
   },
 ];
 

@@ -9,7 +9,7 @@ export interface collection {id: number}
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
-  const items = ref<item[]>([]); // single items e.g. books ready to use again.
+  const items = ref<item[]>([]);            // single items e.g. books ready to use again.
   const collection = ref<collection[]>([]); // array of item announcements e.g. book introductions.
 
   // util
@@ -56,12 +56,12 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {enum} url API endpoint
    * @returns {Promise}
    */
-  const getItem = async (url: string, itemId: item['id']): Promise<boolean> => {
+  const getItem = async (url: string, itemId: item['id']): Promise<item> => {
     //Preventing an innesesary fetch while the item is downloaded already
-    const item = items.value.some((item: item) => item.id === itemId);
+    const isItem = items.value.some((item: item) => item.id === itemId);
 
-    if (item) {
-      return true;
+    if (isItem) {
+      return {id: itemId};
     }
 
     const fullURL = url.replace(/:[^/]+/, String(itemId));
@@ -74,14 +74,15 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         items.value.push(response.data.data[0]);
 
         handleApiSuccess(`${context.store.$id} retrieved the Item successfully`);
-        return true;
+        return response.data.data[0];
       })
       .catch(() => {
         handleApiError(`error getting ${context.store.$id}`);
-        return false;
+        return {id: null};
       })
-      .finally((isSuccess: boolean = false) => {
-        return isSuccess
+      // @ts-expect-error: TS
+      .finally((item: item | null) => {
+        return item
       });
   };
 
@@ -144,7 +145,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
 
   /**
-   * We can do it mach easier using an ES6 class
+   * We can do it mach easier using ES6 classes
    */
   const upgrateItem = <T> ({ activeItemId, formOutput }: { activeItemId: item['id'], formOutput: T }) => {
     const itemInd = items.value.findIndex((item: item) => item.id === activeItemId);
@@ -154,12 +155,12 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       items.value[itemInd].fields &&
       items.value[itemInd].fields[formOutput.formIndex]
     ) {
-      items.value[itemInd].fields[formOutput.formIndex].content = formOutput.val
-      items.value[itemInd].fields[formOutput.formIndex].warnings = formOutput.warnings
-    }
+      items.value[itemInd].fields[formOutput.formIndex].content = formOutput.val;
+      items.value[itemInd].fields[formOutput.formIndex].warnings = formOutput.warnings;
+    };
   }
 
-  const retriveItem = (itemId: item['id']) => items.value.find((item: item) => item.id === itemId)
+  const retriveItem = (itemId: item['id']) => items.value.find((item: item) => item?.id === itemId);
 
   return {
     // State

@@ -4,6 +4,7 @@ import type { IItem, IItemField } from "./types/ItemTypes";
 import { computed, ref } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
+import { collectTheErrorsToTheMessage } from "./utils/collectTheErrorsToTheMessage";
 
 const { activeItemId, pageId, APIPath } = defineProps<{
   activeItemId: IItem['id']
@@ -26,25 +27,7 @@ const disableStatuses = computed(() => STORE.disableStatuses);
 
 const targetItem = computed(() => {
   unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = [];
-
-  let item = STORE.retriveItem(activeItemId);
-
-  //Push the header as a additional field on the top of the fields.
-  if(item)
-    item.fields.unshift({
-      id: '1-0',
-      type: 'paragraph',
-      content: item.name,
-      size: {
-        lg: 12,
-        md: 12,
-        sm: 12,
-        xs: 12,
-      },
-      isTitle: true
-    });
-
-  return item
+  return STORE.retriveItem(activeItemId);
 })
 
 function onFormCallHolder(formOutput: IFormOutput) {
@@ -68,79 +51,25 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 
 
 //3. Submit 
-const isSabmitAllowed = ref(false);
 const warningMessage = ref("");
 const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IFormOutput['formIndex'][]>>({});
-
-/**
- * count the form errors in 'warnings'.
- */
-function countTheErrors(warnings: IFormOutput['warnings']) {
-  let count = 0;
-  for (const [key, val] of Object.entries(warnings)) {
-    if (val)
-      count += 1;
-  };
-  return count;
-};
-
-/**
- * collect the form errors to a message
- */
-function collectTheErrorsToTheMessage(fields: IItemField[]): { msg: string, unionOfWrong: number[] } {
-  const formsIndexRequired = new Set<number>();
-  const formsIndexOptional = new Set<number>();
-  const formsIndexGetFielded = new Set<number>();
-  const formsIndexError = new Set<number>();
-  let msg = ''
-  let unionOfWrong: number[] = []
-
-  if (fields)
-    for (let i = 0; i < fields.length; i++) {
-      let warningsFixed = fields[i]?.warnings || { min: '', max: '', attachmentType: '' }
-
-      // @ts-expect-error: This check has already been done above.
-      if (!(fields[i].type === 'paragraph' || fields[i].optional))
-        formsIndexRequired.add(i);
-      if (fields[i]?.optional)
-        formsIndexOptional.add(i);
-      if (fields[i]?.content && !countTheErrors(warningsFixed))
-        formsIndexGetFielded.add(i);
-      if (countTheErrors(warningsFixed))
-        formsIndexError.add(i);
-    };
-
-  const errorMessage = `you have ${formsIndexError.size} ${formsIndexError.size === 1 ? 'error' : 'errors'}`;
-
-  const unionErrorAndFielded = formsIndexError.union(formsIndexGetFielded);
-  const requiredAndEmptyYet = formsIndexRequired.difference(unionErrorAndFielded);
-  const emptyValueMessage = `you have ${requiredAndEmptyYet.size} unfilled ${requiredAndEmptyYet.size === 1 ? 'field' : 'fields'}`;
-
-  msg = `${formsIndexError.size ? errorMessage : ''} ${(formsIndexError.size && requiredAndEmptyYet.size) ? " & " : ""} ${requiredAndEmptyYet.size ? emptyValueMessage : ''}`;
-  isSabmitAllowed.value = !(formsIndexError.size + requiredAndEmptyYet.size)
-
-  const UnfieldedFormIndexes = formsIndexRequired.difference(formsIndexGetFielded);
-  unionOfWrong = [...UnfieldedFormIndexes];
-
-  return { msg, unionOfWrong }
-}
 
 /**
  * Submiting the item up
  */
 async function onFormSubmit() {
   if (targetItem.value?.fields) {
-    const { msg, unionOfWrong } = collectTheErrorsToTheMessage(targetItem.value.fields)
+    const { msg, unionOfWrong, isSabmitAllowed } = collectTheErrorsToTheMessage(targetItem.value.fields)
     warningMessage.value = msg
     unionOfErrorAndUnfieldedFormIndexes.value[String(activeItemId)] = unionOfWrong
-  }
 
-  if (!isSabmitAllowed.value) {
-    Notify.create({
-      type: "negative",
-      message: warningMessage.value,
-    });
-    return;
+    if (!isSabmitAllowed) {
+      Notify.create({
+        type: "negative",
+        message: warningMessage.value,
+      });
+      return;
+    }
   }
 
   // @ts-ignore: TS wrong
@@ -164,18 +93,16 @@ const isBtnDisabled = computed(() => {
     <div v-if="targetItem">
       <div
         v-if="targetItem && targetItem.id && targetItem.fields && disableStatuses && unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
-        class="flex justify-between"
-      >
+        class="flex justify-between">
         <AI_InputForm v-for="(form, ind) of targetItem.fields" :key="ind + (form.id || '-5-') + targetItem.id" :form
-          :itemId="targetItem.id" :index="ind" :disableStatuses
+          :itemId="targetItem.id" :index="ind" :disableStatuses :pageId
           :errorAndUnfieldedFormIndexes="unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
-          @form-calling="onFormCallHolder" 
-        />
+          @form-calling="onFormCallHolder" />
       </div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">
         <q-btn :disable="isBtnDisabled" color="primary" class="ml-auto mr-[1rem] uppercase" @click="onFormSubmit">
-          {{ $t("submit") }}
+          {{ $t(`${pageId}.submit`) }}
         </q-btn>
       </div>
     </div>

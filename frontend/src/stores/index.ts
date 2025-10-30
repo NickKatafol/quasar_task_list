@@ -6,7 +6,7 @@ declare module 'pinia' {
   export interface PiniaCustomProperties {
     items: item[]
     collection: collection[]
-    getItem: (url: string, itemId: item['id']) => Promise<boolean>
+    getItem: (url: string, itemId: item['id']) => Promise<item>
     getCollection: (url: string) => Promise<boolean>
     postItem: (url: string, itemId: item['id']) => Promise<boolean>
     upgrateItem: <T> ({ itemId, pl }: { itemId: item['id'], pl: T }) => void
