@@ -26,7 +26,6 @@ export interface IItemField {
     max?: number
     acceptType?: UFileAcceptedType
   }
-  warnings: IOnFormCallHolder['warnings']
   size?: {
     "max-sm"?: UFieldSizeRange
     xs?: UFieldSizeRange
@@ -35,7 +34,7 @@ export interface IItemField {
     lg?: UFieldSizeRange
   }
   isTitle?: boolean
-  notMargin?: boolean
+  warnings?: IOnFormCallHolder['warnings']
 };
 
 export type UViewportSize = 'max-sm' | 'xs' | 'sm' | 'md' | 'lg';

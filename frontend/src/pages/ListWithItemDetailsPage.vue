@@ -5,28 +5,27 @@ import ListItem from "../components/ListItem.vue";
 import AI_InputForm from "../components/AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
 import type { IFormSet, IOnFormCallHolder } from "src/types/InputFormTypes";
-import FormsComponent from "../components/FormsComponent.vue";
+import ItemDetailedByForms from "../components/ItemDetailedByForms.vue";
 
-const {componentProfileType} = defineProps<{
-  componentProfileType: string
-  pageTitle: string
+const {componentProfile} = defineProps<{
+  componentProfile: string
 }>()
 
 //0. import the specific Store and APIs.
 let useStore: any = null
-await import(`../stores/${componentProfileType.toLowerCase()}Store`)
-  .then(st => useStore = st[`use${componentProfileType}Store`])
+await import(`../stores/${componentProfile.toLowerCase()}Store`)
+  .then(st => useStore = st[`use${componentProfile}Store`])
 const STORE = useStore();
 
 let API: any = null
-await import(`../types/APIsTypes/${componentProfileType}APIs`)
-  .then(api => API = api[`E${componentProfileType}APIs`])
+await import(`../types/APIsTypes/${componentProfile.toLowerCase()}APIs`)
+  .then(api => API = api[`E${componentProfile}APIs`])
 
 
 //1. Common data
 const activeItemId = ref<ICollectionItem["id"]>(-1);
-const runCascadeAppearance = ref(false);
-const runListAppearance = ref(false);
+const runListCascadeAppearance = ref(false);
+const runDetailedItemComponentAppearance = ref(false);
 const LOADING = computed(() => STORE.loading);
 
 
@@ -39,7 +38,7 @@ const LOADING = computed(() => STORE.loading);
 await STORE.getCollection(API.getCollection).then((isSuccess: boolean) => {
   if (isSuccess) {
     activeItemId.value = STORE.collection[0]?.id || -1;
-    setTimeout(() => (runCascadeAppearance.value = true), 300);
+    setTimeout(() => (runListCascadeAppearance.value = true), 300);
   }
 });
 
@@ -71,10 +70,10 @@ const filterForm = ref<IFormSet>({
     max: 300,
   },
   size: {
-    lg: 4,
-    md: 4,
-    sm: 4,
-    xs: 4,
+    lg: 12,
+    md: 12,
+    sm: 12,
+    xs: 12,
   },
   icon: "search",
   notMargin: true,
@@ -88,7 +87,7 @@ const filterForm = ref<IFormSet>({
 function onItemListHolder(ev: Event) {
   const targetElement = ev?.target as HTMLElement;
   activeItemId.value = Number(targetElement.dataset.id);
-  runListAppearance.value = false;
+  runDetailedItemComponentAppearance.value = false;
 }
 
 /**
@@ -97,7 +96,7 @@ function onItemListHolder(ev: Event) {
 watch(activeItemId, async (newId) => {
   await STORE.getItem(API.getItem, newId)
     .then(() => {
-      setTimeout(() => (runListAppearance.value = true), 500);
+      setTimeout(() => (runDetailedItemComponentAppearance.value = true), 500);
     })
 }, {
   immediate: true,
@@ -114,14 +113,19 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 
 <template>
   <q-page class="flex md:flex-row flex-col">
+
+    <!-- The left section don't go with its own separate component
+    because left and right sections are not siblings with equal rights.
+    The left section is leader, the right section is followed. -->
+
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="mb-4 font-bold text-2xl">
-        {{ $t("titles['pageTitle']") }}
+        {{ $t(`listTitle.${componentProfile}`) }}
       </header>
 
       <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
 
-      <div v-if="collectionList.length" :class="{ show: runCascadeAppearance }" @click="onItemListHolder">
+      <div v-if="collectionList.length" :class="{ show: runListCascadeAppearance }" @click="onItemListHolder">
         <ListItem 
           v-for="(item, ind) of collectionList" :key="ind + 'list'" v-memo="[item.id, item.id === activeItemId]"
           :isItemActive="item.id === activeItemId" class="list-item" :item-data="item"  :data-id="item.id"/>
@@ -132,9 +136,9 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
       </div>
     </section>
 
-    <section v-if="!LOADING" :class="{ show: runListAppearance }" 
+    <section v-if="!LOADING" :class="{ show: runDetailedItemComponentAppearance }" 
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative">
-        <FormsComponent :activeItemId :componentProfileType class="item-section" />
+        <ItemDetailedByForms :activeItemId :componentProfile class="item-section" />
     </section>
     <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>
@@ -142,7 +146,7 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 
 
 <style lang="scss" scoped>
-//Cascading appearance of the task cards.
+//Cascading appearance of the List cards.
 
 @mixin tr-reset() {
   opacity: 1;

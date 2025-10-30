@@ -77,7 +77,7 @@ function styleGenerator(size: IItemField['size']): string {
     '12': 100
   };
 
-  if (size && itemId?.value)
+  if (size && itemId?.value !== undefined)
     return `
       @media (width <=40rem) {
         .custom-${itemId.value}-${form.value.id} {

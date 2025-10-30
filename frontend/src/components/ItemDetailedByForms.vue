@@ -5,21 +5,20 @@ import { computed, ref } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
 
-const { activeItemId, componentProfileType } = defineProps<{
+const { activeItemId, componentProfile } = defineProps<{
   activeItemId: IItem['id']
-  componentProfileType: string
+  componentProfile: string
 }>();
 
 //0. import the specific Store and APIs.
 let useStore: any = null
-await import(`../stores/${componentProfileType.toLowerCase()}Store`)
-  .then(st => useStore = st[`use${componentProfileType}Store`])
+await import(`../stores/${componentProfile.toLowerCase()}Store`)
+  .then(st => useStore = st[`use${componentProfile}Store`])
 const STORE = useStore();
 
 let API: any = null
-await import(`../types/APIsTypes/${componentProfileType}APIs`)
-  .then(api => API = api[`E${componentProfileType}APIs`])
-
+await import(`../types/APIsTypes/${componentProfile.toLowerCase()}APIs`)
+  .then(api => API = api[`E${componentProfile}APIs`])
 
 //1. get the data
 const LOADING = computed(() => STORE.loading);
