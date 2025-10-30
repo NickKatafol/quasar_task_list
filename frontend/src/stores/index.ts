@@ -8,7 +8,6 @@ declare module 'pinia' {
   export interface PiniaCustomProperties {
     items: IItem[]
     collection: ICollectionItem[]
-    loading: boolean
     getItem: (url: string, taskId: IItem['id']) => Promise<boolean>
     getCollection: (url: string) => Promise<boolean>
     postItem: (url: string, taskId: IItem['id'], formResponseCollection: Record<string, IOnFormCallHolder>) => Promise<boolean>

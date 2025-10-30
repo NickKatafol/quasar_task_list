@@ -1,8 +1,8 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
-import type { IItem } from 'src/types/ItemTypes';
+import type { ICollectionItem, IItem } from 'src/types/ItemTypes';
 import { ref } from 'vue';
 
-const useTaskStore = defineStore('taskStore', () => {
+const useItemDetailedByFormsStore = defineStore('taskStore', () => {
   const disableStatuses = ref(new Map<IItem['id'], boolean>);
 
   function SET_DISABLE_STATUS({itemId, isDisable}: {itemId: IItem['id'], isDisable: boolean}) {
@@ -20,7 +20,7 @@ const useTaskStore = defineStore('taskStore', () => {
 });
 
 if (import.meta.hot) {
-  import.meta.hot.accept(acceptHMRUpdate(useTaskStore, import.meta.hot));
+  import.meta.hot.accept(acceptHMRUpdate(useItemDetailedByFormsStore, import.meta.hot));
 };
 
-export {useTaskStore}
+export {useItemDetailedByFormsStore}

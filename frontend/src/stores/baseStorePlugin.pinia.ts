@@ -10,7 +10,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
   const items = ref<IItem[]>([]); // single items e.g. books ready to use again.
   const collection = ref<ICollectionItem[]>([]); // array of item announcements e.g. book introductions.
-  const loading = ref(false); // loading status of current store
 
   // util
   /**
@@ -58,13 +57,10 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @returns {Promise}
    */
   const getItem = async (url: string, taskId: IItem['id']): Promise<boolean> => {
-    loading.value = true;
-
     //Preventing an innesesary fetch while the item is downloaded already
     const item = items.value.some(item => item.id === taskId);
 
     if (item) {
-      loading.value = false;
       return true;
     }
 
@@ -100,7 +96,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         return false;
       })
       .finally((isSuccess: boolean = false) => {
-        loading.value = false;
         return isSuccess
       });
   };
@@ -138,10 +133,8 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @returns {Promise}
    */
   const getCollection = async (url: string): Promise<boolean> => {
-    loading.value = true;
 
     if (collection.value.length) {
-      loading.value = false;
       return Promise.resolve(true);
     };
 
@@ -160,7 +153,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         return false;
       })
       .finally((isSuccess: boolean = false) => {
-        loading.value = false;
         return isSuccess;
       });
   };
@@ -183,7 +175,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     // State
     items,
     collection,
-    loading,
 
     // Actions
     getItem,

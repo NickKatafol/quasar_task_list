@@ -7,26 +7,26 @@ import AI_InputForm from "../components/AI_InputForm.vue";
 import type { IFormSet, IOnFormCallHolder } from "src/types/InputFormTypes";
 import ItemDetailedByForms from "../components/ItemDetailedByForms.vue";
 
-const {componentProfile} = defineProps<{
-  componentProfile: string
+const {detailedItemComponentName} = defineProps<{
+  listTitle: string
+  detailedItemComponentName: string
 }>()
 
 //0. import the specific Store and APIs.
 let useStore: any = null
-await import(`../stores/${componentProfile.toLowerCase()}Store`)
-  .then(st => useStore = st[`use${componentProfile}Store`])
+await import(`../stores/${detailedItemComponentName}Store`)
+  .then(st => useStore = st[`use${detailedItemComponentName}Store`])
 const STORE = useStore();
 
 let API: any = null
-await import(`../types/APIsTypes/${componentProfile.toLowerCase()}APIs`)
-  .then(api => API = api[`E${componentProfile}APIs`])
+await import(`../types/APIsTypes/${detailedItemComponentName}APIs`)
+  .then(api => API = api[`E${detailedItemComponentName}APIs`])
 
 
 //1. Common data
 const activeItemId = ref<ICollectionItem["id"]>(-1);
 const runListCascadeAppearance = ref(false);
 const runDetailedItemComponentAppearance = ref(false);
-const LOADING = computed(() => STORE.loading);
 
 
 //2. Collection List
@@ -80,6 +80,7 @@ const filterForm = ref<IFormSet>({
 });
 
 //4. item section
+const isItemLoaded = ref(true)
 /**
  * point up a item
  * @param {event: Event} an event object
@@ -94,9 +95,12 @@ function onItemListHolder(ev: Event) {
  * fetch the item ID pointed
  */
 watch(activeItemId, async (newId) => {
+  isItemLoaded.value = false;
+
   await STORE.getItem(API.getItem, newId)
     .then(() => {
-      setTimeout(() => (runDetailedItemComponentAppearance.value = true), 500);
+      isItemLoaded.value = true
+      setTimeout(() => (runDetailedItemComponentAppearance.value = true), 20);
     })
 }, {
   immediate: true,
@@ -120,7 +124,7 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
 
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="mb-4 font-bold text-2xl">
-        {{ $t(`listTitle.${componentProfile}`) }}
+        {{ $t(`listTitle.${listTitle}`) }}
       </header>
 
       <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
@@ -136,11 +140,13 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
       </div>
     </section>
 
-    <section v-if="!LOADING" :class="{ show: runDetailedItemComponentAppearance }" 
-      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative">
-        <ItemDetailedByForms :activeItemId :componentProfile class="item-section" />
+
+
+    <section :class="{ show: runDetailedItemComponentAppearance }" 
+      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex">
+        <ItemDetailedByForms :activeItemId :detailedItemComponentName class="item-section" />
+        <q-spinner-ios v-if="!isItemLoaded" color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
     </section>
-    <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
   </q-page>
 </template>
 
@@ -184,7 +190,7 @@ $appear: $OutCubic 0.5s;
 }
 .show .item-section {
   opacity: 1;
-  transition: all 0.5s ease;
+  transition: all 0.7s ease;
   transition-delay: 20ms;
 }
 .item-section {

@@ -5,23 +5,22 @@ import { computed, ref } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
 
-const { activeItemId, componentProfile } = defineProps<{
+const { activeItemId, detailedItemComponentName } = defineProps<{
   activeItemId: IItem['id']
-  componentProfile: string
+  detailedItemComponentName: string
 }>();
 
 //0. import the specific Store and APIs.
 let useStore: any = null
-await import(`../stores/${componentProfile.toLowerCase()}Store`)
-  .then(st => useStore = st[`use${componentProfile}Store`])
+await import(`../stores/${detailedItemComponentName}Store`)
+  .then(st => useStore = st[`use${detailedItemComponentName}Store`])
 const STORE = useStore();
 
 let API: any = null
-await import(`../types/APIsTypes/${componentProfile.toLowerCase()}APIs`)
-  .then(api => API = api[`E${componentProfile}APIs`])
+await import(`../types/APIsTypes/${detailedItemComponentName}APIs`)
+  .then(api => API = api[`E${detailedItemComponentName}APIs`])
 
 //1. get the data
-const LOADING = computed(() => STORE.loading);
 const disableStatuses = computed(() => STORE.disableStatuses);
 
 const targetItem = computed(() => {
@@ -146,9 +145,9 @@ const isBtnDisabled = computed(() => {
 
 <template>
   <div>
-    <div v-if="!LOADING && targetItem">
+    <div v-if="targetItem">
       <div 
-        v-if="!LOADING && targetItem && targetItem.id && targetItem.fields && disableStatuses && unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
+        v-if="targetItem && targetItem.id && targetItem.fields && disableStatuses && unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
         class="flex justify-between"
       >
         <AI_InputForm 

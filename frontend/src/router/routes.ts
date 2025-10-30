@@ -8,7 +8,8 @@ const routes: RouteRecordRaw[] = [
       {
         path: '', component: () => import('pages/ListWithItemDetailsPage.vue'),
         props: {
-          componentProfile: 'Task',
+          listTitle: 'Task',
+          detailedItemComponentName: 'ItemDetailedByForms',
         }
       }
     ],
