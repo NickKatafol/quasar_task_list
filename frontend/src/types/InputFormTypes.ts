@@ -1,11 +1,12 @@
 import type { IItem, IItemField } from "./ItemTypes"
 
+//a
 export interface IFormProps {
   form: IFormSet
   itemId?: number
   index?: number
   disableStatuses?: Map<IItem['id'], boolean>
-  errorAndUnfieldedFormIndexes?: IOnFormCallHolder['formIndex'][]
+  errorAndUnfieldedFormIndexes?: IFormOutput['formIndex'][]
 };
 
 export interface IFormSet extends IItemField {
@@ -14,10 +15,11 @@ export interface IFormSet extends IItemField {
   notMargin?: boolean
 };
 
-export interface IOnFormCallHolder {
+//b
+export interface IFormOutput {
   formIndex: number
   val: unknown
-  warnings: Record<string, string>
+  warnings: Record<keyof IFormWarnings, string>
 };
 
 export interface IFormWarnings {

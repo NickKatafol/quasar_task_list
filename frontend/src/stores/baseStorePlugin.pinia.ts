@@ -4,7 +4,7 @@ import { Notify } from 'quasar';
 import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
 import type { IItem, ICollectionItem } from "../types/ItemTypes";
-import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
+import type { IFormOutput } from 'src/types/InputFormTypes';
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
@@ -158,7 +158,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   };
 
   const upgrateItem = ({ activeItemId, formIndex, val, warnings }
-    : { activeItemId: IItem['id'], formIndex: IOnFormCallHolder['formIndex'], val: IOnFormCallHolder['val'], warnings: IOnFormCallHolder['warnings'] }) => {
+    : { activeItemId: IItem['id'], formIndex: IFormOutput['formIndex'], val: IFormOutput['val'], warnings: IFormOutput['warnings'] }) => {
     const itemInd = items.value.findIndex(item => item.id === activeItemId);
 
     if (items.value &&
@@ -171,6 +171,8 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     }
   }
 
+  const retriveItem = (itemId: IItem['id']) => items.value.find((item: IItem) => item.id === itemId)
+
   return {
     // State
     items,
@@ -180,6 +182,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     getItem,
     getCollection,
     postItem,
-    upgrateItem
+    upgrateItem,
+    retriveItem
   };
 };

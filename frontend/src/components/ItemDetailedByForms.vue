@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IOnFormCallHolder } from "src/types/InputFormTypes";
+import type { IFormOutput } from "src/types/InputFormTypes";
 import type { IItem, IItemField } from "src/types/ItemTypes";
 import { computed, ref } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
@@ -17,13 +17,12 @@ const STORE = useItemDetailedByFormsStore();
 const disableStatuses = computed(() => STORE.disableStatuses);
 
 const targetItem = computed(() => {
-  unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = []
-  return STORE.items.find((item: IItem) => item.id === activeItemId);
+  unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = [];
+  return STORE.retriveItem(activeItemId);
 })
 
-function onFormCallHolder({ formIndex, val, warnings }: IOnFormCallHolder) {
-  // formResponseCollection.value[formIndex] = { formIndex, val, formErrorCount };
-  STORE.upgrateItem({ activeItemId, formIndex, val, warnings })
+function onFormCallHolder({ formIndex, val, warnings }: IFormOutput) {
+  STORE.upgrateItem({ activeItemId, formIndex, val, warnings });
 };
 
 
@@ -43,16 +42,14 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 
 
 //3. Submit 
-// const formResponseCollection = ref<Record<string, IOnFormCallHolder>>({});
 const isSabmitAllowed = ref(false);
 const warningMessage = ref("");
-const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IOnFormCallHolder['formIndex'][]>>({}); 
-
+const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IFormOutput['formIndex'][]>>({}); 
 
 /**
  * count the form errors in 'warnings'.
  */
-function countTheErrors(warnings: IOnFormCallHolder['warnings']) {
+function countTheErrors(warnings: IFormOutput['warnings']) {
   let count = 0;
   for (const [key, val] of Object.entries(warnings)) {
     if (val)
@@ -120,6 +117,7 @@ async function onFormSubmit() {
     return;
   }
 
+  // @ts-ignore: TS wrong
   await STORE.postItem(EItemDetailedByFormsAPIs.postItem, targetItem.value.id)
     .then((isSuccess: boolean) => {
       if (isSuccess && targetItem.value)

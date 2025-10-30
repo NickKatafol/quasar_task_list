@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import type { ICollectionItem } from "../types/ItemTypes";
+import type { ICollectionItem, IItem } from "../types/ItemTypes";
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
 import ListItem from "../components/ListItem.vue";
 import AI_InputForm from "../components/AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
-import type { IFormSet, IOnFormCallHolder } from "src/types/InputFormTypes";
+import type { IFormSet, IFormOutput } from "src/types/InputFormTypes";
 
 const {detailedItemComponentName} = defineProps<{
   listTitle: string
@@ -12,6 +12,11 @@ const {detailedItemComponentName} = defineProps<{
 }>()
 
 //0. import the detailedItemComponent and the specific for the detailedItemComponent the Store and APIs.
+
+//We can implement ListWithItemDetailsPage.vue with ANY kind of DetailedItem Components, dynamicly.
+//The point is the DetailedItemComponent shood have the same props type.
+//Dependency Inversion at SOLID principles.
+
 const DetailedItem = await defineAsyncComponent(() => import(`../components/${detailedItemComponentName}.vue`))
 
 let useStore: any = null
@@ -28,6 +33,7 @@ await import(`../types/APIsTypes/${detailedItemComponentName}APIs`)
 const activeItemId = ref<ICollectionItem["id"]>(-1);
 const runListCascadeAppearance = ref(false);
 const runDetailedItemComponentAppearance = ref(false);
+const isItemLoaded = ref(true);
 
 
 //2. Collection List
@@ -36,12 +42,13 @@ const runDetailedItemComponentAppearance = ref(false);
  * then a triggering to FETCH THE FIRST item and run the cascad of the card appearances.
  * @param {enum} url API endpoint
  */
-await STORE.getCollection(API.getCollection).then((isSuccess: boolean) => {
-  if (isSuccess) {
-    activeItemId.value = STORE.collection[0]?.id || -1;
-    setTimeout(() => (runListCascadeAppearance.value = true), 300);
-  }
-});
+await STORE.getCollection(API.getCollection)
+  .then((isSuccess: boolean) => {
+    if (isSuccess) {
+      activeItemId.value = STORE.collection[0]?.id || -1;
+      setTimeout(() => (runListCascadeAppearance.value = true), 300);
+    }
+  })
 
 const collectionList = computed(() => {
   if (filterForm.value?.content && filterForm.value?.validation?.min)
@@ -81,14 +88,18 @@ const filterForm = ref<IFormSet>({
 });
 
 //4. item section
-const isItemLoaded = ref(true)
 /**
  * point up a item
  * @param {event: Event} an event object
  */
-function onItemListHolder(ev: Event) {
+async function onItemListHolder(ev: Event) {
   const targetElement = ev?.target as HTMLElement;
-  activeItemId.value = Number(targetElement.dataset.id);
+  const itemId = Number(targetElement.dataset.id);
+
+  if(itemId === activeItemId.value)
+    return;
+
+  activeItemId.value = itemId;
   runDetailedItemComponentAppearance.value = false;
 }
 
@@ -102,16 +113,16 @@ watch(activeItemId, async (newId) => {
     .then(() => {
       isItemLoaded.value = true
       setTimeout(() => (runDetailedItemComponentAppearance.value = true), 20);
-    })
-}, {
+    })}, {
   immediate: true,
 });
+
 
 /**
  * it get triggered by the filter_input and set the filter parameter up.
  * @param {string} the filter parameter
  */
-function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
+function onFilterFormCallHolder({ val }: IFormOutput) {
   if (typeof val === "string") filterForm.value.content = val;
 };
 </script>
@@ -120,8 +131,8 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
   <q-page class="flex md:flex-row flex-col">
 
     <!-- The left section don't go with its own separate component
-    because left and right sections are not siblings with equal rights.
-    The left section is leader, the right section is followed. -->
+    because the left and right sections are not siblings with equal rights.
+    The left section is a leader, the right section is followed. -->
 
     <section class="md:border-r md:border-[#93989a] w-full md:w-[calc(100%/7*2)] p-2">
       <header class="mb-4 font-bold text-2xl">
@@ -140,8 +151,6 @@ function onFilterFormCallHolder({ val }: IOnFormCallHolder) {
         the items matched the filter are absent
       </div>
     </section>
-
-
 
     <section :class="{ show: runDetailedItemComponentAppearance }" 
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex">

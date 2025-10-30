@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { IFormProps, IFormSet, IFormWarnings, IOnFormCallHolder } from 'src/types/InputFormTypes';
+import type { IFormProps, IFormSet, IFormOutput } from 'src/types/InputFormTypes';
 import type { IItem, IItemField, UFieldType } from 'src/types/ItemTypes';
 import { computed, onUnmounted, type PropType, ref, toRefs, watch } from 'vue';
 
@@ -40,7 +40,7 @@ const pr = defineProps({
 const { form, itemId, index, disableStatuses, errorAndUnfieldedFormIndexes } = toRefs<IFormProps>(pr);
 
 const emits = defineEmits<{
-  'form-calling': [pl: IOnFormCallHolder]
+  'form-calling': [pl: IFormOutput]
 }>();
 
 type UInputTypes = 'text' | 'textarea' | 'checkbox' | 'radio' | 'file' | 'dataset' | 'select' | 'paragraph';
@@ -121,7 +121,7 @@ onUnmounted(() => {
 
 
 //3. Validation
-const warnings = ref<IOnFormCallHolder['warnings']>({ min: '', max: '', attachmentType: '' });
+const warnings = ref<IFormOutput['warnings']>({ min: '', max: '', attachmentType: '' });
 
 
 //4. Settings
@@ -154,7 +154,7 @@ const output = computed({
         isFileCaptured.value = false;
         fileName.value = '';
       }
-      return;
+      return '';
     }
   },
   set(val) {
@@ -247,9 +247,9 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
         {{ form.content }}
       </div>
 
-      <div v-else-if="form.type === 'inputSelect'" :class="{ 'unvalid': isUnvalid && !isFocusIn }" class="pb-[0.35rem]">
+      <div v-else-if="form.type === 'inputSelect' && form.label" :class="{ 'unvalid': isUnvalid && !isFocusIn }" class="pb-[0.35rem]">
         <select v-model="output" :disabled="isDisable" class="select-form">
-          <option disabled value="">Select Country</option>
+          <option disabled value="">Select {{ form.label?.charAt(0).toUpperCase()+form.label?.slice(1)}}</option>
           <option 
             v-for="(set, ind) of form.options" 
             :key="ind + 'select'" 

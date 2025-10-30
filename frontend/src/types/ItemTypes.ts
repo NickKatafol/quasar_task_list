@@ -1,4 +1,4 @@
-import type { IOnFormCallHolder } from "./InputFormTypes"
+import type { IFormOutput } from "./InputFormTypes"
 
 //main
 export interface IItem extends ICollectionItem {
@@ -34,7 +34,7 @@ export interface IItemField {
     lg?: UFieldSizeRange
   }
   isTitle?: boolean
-  warnings?: IOnFormCallHolder['warnings']
+  warnings?: IFormOutput['warnings']
 };
 
 export type UViewportSize = 'max-sm' | 'xs' | 'sm' | 'md' | 'lg';

@@ -2,7 +2,7 @@ import { defineStore } from '#q-app/wrappers';
 import { createPinia } from 'pinia';
 import { BaseStorePlugin } from './baseStorePlugin.pinia';
 import type {IItem, ICollectionItem} from '../types/ItemTypes';
-import type { IOnFormCallHolder } from 'src/types/InputFormTypes';
+import type { IFormOutput } from 'src/types/InputFormTypes';
 
 declare module 'pinia' {
   export interface PiniaCustomProperties {
@@ -10,9 +10,10 @@ declare module 'pinia' {
     collection: ICollectionItem[]
     getItem: (url: string, taskId: IItem['id']) => Promise<boolean>
     getCollection: (url: string) => Promise<boolean>
-    postItem: (url: string, taskId: IItem['id'], formResponseCollection: Record<string, IOnFormCallHolder>) => Promise<boolean>
+    postItem: (url: string, taskId: IItem['id'], formResponseCollection: Record<string, IFormOutput>) => Promise<boolean>
     upgrateItem: ({ activeItemId, formIndex, val, warnings }
-    : { activeItemId: IItem['id'], formIndex: IOnFormCallHolder['formIndex'], val: IOnFormCallHolder['val'], warnings: IOnFormCallHolder['warnings'] }) => void
+    : { activeItemId: IItem['id'], formIndex: IFormOutput['formIndex'], val: IFormOutput['val'], warnings: IFormOutput['warnings'] }) => void
+    retriveItem: (itemId: IItem['id']) => IItem
   }
 };
 
