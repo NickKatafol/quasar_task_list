@@ -16,7 +16,7 @@ const routes: RouteRecordRaw[] = [
       }
     ],
     props: {
-      imgName: '../assets/logo.png',
+      imgName: 'logo.png',
     }
   },
 
