@@ -5,12 +5,12 @@ import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
 
 export interface IBaseStoreItem {id: number}
-export interface IBaseStoreollectionItem {id: number}
+export interface IBaseStoreCollectionItem {id: number}
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
   const items = ref<IBaseStoreItem[]>([]);            // single items e.g. books ready to use again.
-  const collection = ref<IBaseStoreollectionItem[]>([]); // array of item announcements e.g. book introductions.
+  const collection = ref<IBaseStoreCollectionItem[]>([]); // array of item announcements e.g. book introductions.
 
   // util
   /**
@@ -125,8 +125,8 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
     return await api
       .get(url)
-      .then(async (response: AxiosResponse<{ data: IBaseStoreollectionItem[] }>) => {
-        await handleApiResponse<{ data: IBaseStoreollectionItem[] }>(response);
+      .then(async (response: AxiosResponse<{ data: IBaseStoreCollectionItem[] }>) => {
+        await handleApiResponse<{ data: IBaseStoreCollectionItem[] }>(response);
 
         collection.value = response.data.data;
 

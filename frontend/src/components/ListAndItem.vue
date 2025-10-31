@@ -113,7 +113,7 @@ watch(activeItemId, async (newId) => {
   isItemLoaded.value = false;
 
   await STORE.getItem(API.getItem, newId)
-    .then(async(item: IItem) => {
+    .then((item: IItem) => {
       //Push the header as a additional field on the top of the fields.
       if (item && item.fields)
         STORE.retriveItem(item.id).fields.unshift({

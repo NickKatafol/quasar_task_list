@@ -1,12 +1,12 @@
 import { defineStore } from '#q-app/wrappers';
 import { createPinia } from 'pinia';
-import { BaseStorePlugin, type IBaseStoreollectionItem, type IBaseStoreItem } from './baseStorePlugin.pinia';
+import { BaseStorePlugin, type IBaseStoreCollectionItem, type IBaseStoreItem } from './baseStorePlugin.pinia';
 import { Ref } from 'vue';
 
 declare module 'pinia' {
   export interface PiniaCustomProperties {
     items: Ref<IBaseStoreItem[]>
-    collection: Ref<IBaseStoreollectionItem[]>
+    collection: Ref<IBaseStoreCollectionItem[]>
     getItem: (url: string, itemId: IBaseStoreItem['id']) => Promise<IBaseStoreItem>
     getCollection: (url: string) => Promise<boolean>
     postItem: (url: string, itemId: IBaseStoreItem['id']) => Promise<boolean>
