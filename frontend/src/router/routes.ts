@@ -10,7 +10,7 @@ const routes: RouteRecordRaw[] = [
         props: {
           listTitle: 'Task',
           pageId: 'Task1',
-          APIPath: '../../pages/Task1/APIsTypes',
+          pathToPage: '../../pages/Task1',
           detailedItemComponentName: 'ItemDetailedByForms',
           itemCardComponentName: 'ItemCard',
         }

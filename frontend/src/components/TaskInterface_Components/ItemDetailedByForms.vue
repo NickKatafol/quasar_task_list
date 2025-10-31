@@ -6,19 +6,19 @@ import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
 import { collectTheErrorsToTheMessage } from "./utils/collectTheErrorsToTheMessage";
 
-const { activeItemId, pageId, APIPath } = defineProps<{
+const { activeItemId, pageId, pathToPage } = defineProps<{
   activeItemId: IItem['id']
   pageId: string
-  APIPath: string
+  pathToPage: string
 }>();
 
 let useStore: any = null
-await import(`./stores/${pageId}Store`)
+await import(`${pathToPage}/stores/${pageId}Store`)
   .then(st => useStore = st[`use${pageId}Store`])
 const STORE = useStore();
 
 let API: any = null
-await import(`${APIPath}/${pageId}APIs`)
+await import(`${pathToPage}/APIsTypes/${pageId}APIs`)
   .then(api => API = api[`E${pageId}APIs`])
 
 

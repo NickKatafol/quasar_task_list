@@ -5,10 +5,10 @@ import AI_InputForm from "./AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
 import type { IFormSet, IFormOutput } from "./types/InputFormTypes";
 
-const { pageId, APIPath, detailedItemComponentName, itemCardComponentName } = defineProps<{
+const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName } = defineProps<{
   listTitle: string
   pageId: string
-  APIPath: string
+  pathToPage: string
   detailedItemComponentName: string
   itemCardComponentName: string
 }>()
@@ -23,12 +23,12 @@ const DetailedItem = await defineAsyncComponent(() => import(`./${detailedItemCo
 const ItemCard = await defineAsyncComponent(() => import(`./${itemCardComponentName}.vue`))
 
 let useStore: any = null
-await import(`./stores/${pageId}Store`)
+await import(`${pathToPage}/stores/${pageId}Store`)
   .then(st => useStore = st[`use${pageId}Store`])
 const STORE = useStore();
 
 let API: any = null
-await import(`${APIPath}/${pageId}APIs`)
+await import(`${pathToPage}/APIsTypes/${pageId}APIs`)
   .then(api => API = api[`E${pageId}APIs`])
 
 
@@ -173,7 +173,7 @@ function onFilterFormCallHolder({ val }: IFormOutput) {
 
     <section :class="{ show: runDetailedItemComponentAppearance }"
       class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex">
-      <DetailedItem :activeItemId :pageId :APIPath class="item-section" />
+      <DetailedItem :activeItemId :pageId :pathToPage class="item-section" />
       <q-spinner-ios v-if="!isItemLoaded" color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
     </section>
   </q-page>
