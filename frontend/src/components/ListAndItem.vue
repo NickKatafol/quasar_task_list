@@ -87,7 +87,6 @@ const filterForm = ref<IFormSet>({
     xs: 12,
   },
   icon: "search",
-  notMargin: true,
 });
 
 //4. item section
@@ -159,7 +158,7 @@ function onFilterFormCallHolder({ val }: IFormOutput) {
         {{ $t(`${pageId}.${listTitle}`) }}
       </header>
 
-      <AI_InputForm class="mt-2" :index="0" :form="filterForm" @form-calling="onFilterFormCallHolder" />
+      <AI_InputForm class="mt-2" :index="0" :form="filterForm" outMarginX="0rem" @form-calling="onFilterFormCallHolder" />
 
       <div v-if="collectionList.length" :class="{ show: runListCascadeAppearance }" @click="onItemListHolder">
         <ItemCard v-for="(item, ind) of collectionList" :key="ind + 'list'" v-memo="[item.id, item.id === activeItemId]"

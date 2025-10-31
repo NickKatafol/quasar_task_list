@@ -56,7 +56,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {enum} url API endpoint
    * @returns {Promise}
    */
-  const getItem = async (url: string, itemId: IBaseStoreItem['id']): Promise<item> => {
+  const getItem = async (url: string, itemId: IBaseStoreItem['id']): Promise<IBaseStoreItem> => {
     //Preventing an innesesary fetch while the item is downloaded already
     const isItem = items.value.some((item: IBaseStoreItem) => item.id === itemId);
 

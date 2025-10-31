@@ -23,6 +23,10 @@ const pr = defineProps({
     type: Number,
     default: 0
   },
+  outMarginX: {
+    type: String,
+    default:  '1rem'
+  },
   index: {
     type: Number,
     default: 0
@@ -239,7 +243,7 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
 
 <template>
   <div class="superwrapper" :class="[`custom-${itemId}-${form.id}`]">
-    <div class="form-wrapper" :class="{ 'mx-[1rem]': !form.notMargin }" @mouseenter="onUpOfTheTarget">
+    <div class="form-wrapper" :style="{'margin': `0 ${outMarginX}`,}" @mouseenter="onUpOfTheTarget">
       <div v-if="form.label">
         <span class="capitalize">{{ form.label }}</span>
         <span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>

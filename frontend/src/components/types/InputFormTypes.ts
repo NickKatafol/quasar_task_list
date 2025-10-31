@@ -12,7 +12,6 @@ export interface IFormProps {
 export interface IFormSet extends IItemField {
   placeholder?: string
   icon?: 'search' | 'attachment'
-  notMargin?: boolean
 };
 
 //b
