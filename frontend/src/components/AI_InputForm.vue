@@ -357,7 +357,7 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
       &__search-icon {
         width: rem(20);
         height: rem(20);
-        background: url(../../assets/imgs/search.jpeg) no-repeat;
+        background: url(../assets/imgs/search.jpeg) no-repeat;
         background-size: contain;
         margin-right: rem(8);
         order: 3;
@@ -377,7 +377,7 @@ watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
         height: 100%;
         content: '';
         padding-bottom: rem(36);
-        background: url(../../assets/imgs/att.jpg) no-repeat;
+        background: url(../assets/imgs/att.jpg) no-repeat;
         background-size: contain;
         border-radius: rem(8);
       }

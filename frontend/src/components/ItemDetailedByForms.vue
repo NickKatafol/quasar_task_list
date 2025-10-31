@@ -31,7 +31,7 @@ const targetItem = computed(() => {
 })
 
 function onFormCallHolder(formOutput: IFormOutput) {
-  STORE.upgrateItem({ activeItemId, formOutput });
+  STORE.UPGRATE_ITEM({ activeItemId, formOutput });
 };
 
 

@@ -119,7 +119,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @returns {Promise}
    */
   const getCollection = async (url: string): Promise<boolean> => {
-
     if (collection.value.length) {
       return Promise.resolve(true);
     };
@@ -144,22 +143,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   };
 
 
-  /**
-   * We can do it mach easier using ES6 classes
-   */
-  const upgrateItem = <T> ({ activeItemId, formOutput }: { activeItemId: IBaseStoreItem['id'], formOutput: T }) => {
-    const itemInd = items.value.findIndex((item: IBaseStoreItem) => item.id === activeItemId);
-
-    if (items.value &&
-      items.value[itemInd] &&
-      items.value[itemInd].fields &&
-      items.value[itemInd].fields[formOutput.formIndex]
-    ) {
-      items.value[itemInd].fields[formOutput.formIndex].content = formOutput.val;
-      items.value[itemInd].fields[formOutput.formIndex].warnings = formOutput.warnings;
-    };
-  }
-
   const retriveItem = (itemId: IBaseStoreItem['id']) => items.value.find((item: IBaseStoreItem) => item?.id === itemId);
 
   return {
@@ -171,7 +154,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     getItem,
     getCollection,
     postItem,
-    upgrateItem,
     retriveItem
   };
 };
