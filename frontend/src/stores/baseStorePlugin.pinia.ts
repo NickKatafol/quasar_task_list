@@ -87,7 +87,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   };
 
   /**
-   * calls GET function and assigns response to item value
+   * calls POST function
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */

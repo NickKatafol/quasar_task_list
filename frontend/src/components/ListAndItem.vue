@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import type { ICollectionItem, IItem } from "./types/ItemTypes";
+import type { IFormSet, IFormOutput } from "./types/InputFormTypes";
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
-import type { IFormSet, IFormOutput } from "./types/InputFormTypes";
 
 const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName } = defineProps<{
   listTitle: string
