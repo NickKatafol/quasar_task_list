@@ -6,11 +6,11 @@ const routes: RouteRecordRaw[] = [
     component: () => import('layouts/MainLayout.vue'),
     children: [
       {
-        path: '', component: () => import('components/TaskInterface_Components/ListAndItem.vue'),
+        path: '', component: () => import('components/ListAndItem.vue'),
         props: {
           listTitle: 'Task',
           pageId: 'Task1',
-          pathToPage: '../../pages/Task1',
+          pathToPage: '../pages/Task1',
           detailedItemComponentName: 'ItemDetailedByForms',
           itemCardComponentName: 'ItemCard',
         }
