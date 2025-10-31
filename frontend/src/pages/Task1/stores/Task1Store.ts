@@ -1,5 +1,5 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
-import type { IItem } from '../types/ItemTypes';
+import type { IItem } from 'src/components/types/ItemTypes';
 import { ref } from 'vue';
 
 

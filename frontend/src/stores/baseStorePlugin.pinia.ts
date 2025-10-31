@@ -4,13 +4,13 @@ import { Notify } from 'quasar';
 import type { PiniaPluginContext } from 'pinia';
 import type { AxiosResponse } from 'axios';
 
-export interface item {id: number}
-export interface collection {id: number}
+export interface IBaseStoreItem {id: number}
+export interface IBaseStoreollectionItem {id: number}
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
-  const items = ref<item[]>([]);            // single items e.g. books ready to use again.
-  const collection = ref<collection[]>([]); // array of item announcements e.g. book introductions.
+  const items = ref<IBaseStoreItem[]>([]);            // single items e.g. books ready to use again.
+  const collection = ref<IBaseStoreollectionItem[]>([]); // array of item announcements e.g. book introductions.
 
   // util
   /**
@@ -56,9 +56,9 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {enum} url API endpoint
    * @returns {Promise}
    */
-  const getItem = async (url: string, itemId: item['id']): Promise<item> => {
+  const getItem = async (url: string, itemId: IBaseStoreItem['id']): Promise<item> => {
     //Preventing an innesesary fetch while the item is downloaded already
-    const isItem = items.value.some((item: item) => item.id === itemId);
+    const isItem = items.value.some((item: IBaseStoreItem) => item.id === itemId);
 
     if (isItem) {
       return {id: itemId};
@@ -81,7 +81,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         return {id: null};
       })
       // @ts-expect-error: TS
-      .finally((item: item | null) => {
+      .finally((item: IBaseStoreItem | null) => {
         return item
       });
   };
@@ -91,9 +91,9 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */
-  const postItem = async (url: string, itemId: item['id']): Promise<boolean> => {
+  const postItem = async (url: string, itemId: IBaseStoreItem['id']): Promise<boolean> => {
     const fullURL = url.replace(/:[^/]+/, String(itemId));
-    const item = items.value.filter((item: item) => item.id === itemId);
+    const item = items.value.filter((item: IBaseStoreItem) => item.id === itemId);
 
     return await api
       .post(fullURL, item)
@@ -126,8 +126,8 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
 
     return await api
       .get(url)
-      .then(async (response: AxiosResponse<{ data: collection[] }>) => {
-        await handleApiResponse<{ data: collection[] }>(response);
+      .then(async (response: AxiosResponse<{ data: IBaseStoreollectionItem[] }>) => {
+        await handleApiResponse<{ data: IBaseStoreollectionItem[] }>(response);
 
         collection.value = response.data.data;
 
@@ -147,8 +147,8 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   /**
    * We can do it mach easier using ES6 classes
    */
-  const upgrateItem = <T> ({ activeItemId, formOutput }: { activeItemId: item['id'], formOutput: T }) => {
-    const itemInd = items.value.findIndex((item: item) => item.id === activeItemId);
+  const upgrateItem = <T> ({ activeItemId, formOutput }: { activeItemId: IBaseStoreItem['id'], formOutput: T }) => {
+    const itemInd = items.value.findIndex((item: IBaseStoreItem) => item.id === activeItemId);
 
     if (items.value &&
       items.value[itemInd] &&
@@ -160,7 +160,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     };
   }
 
-  const retriveItem = (itemId: item['id']) => items.value.find((item: item) => item?.id === itemId);
+  const retriveItem = (itemId: IBaseStoreItem['id']) => items.value.find((item: IBaseStoreItem) => item?.id === itemId);
 
   return {
     // State
