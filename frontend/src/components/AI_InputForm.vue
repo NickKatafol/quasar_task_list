@@ -36,8 +36,8 @@ export interface IFormOutput {
 };
 
 //supported types
-export type IFormWarnings = Record<keyof IValidation, string>
 export type UFieldType = UFieldCustomType | UFieldRegularType
+export type IFormWarnings = Record<keyof IValidation, string>
 export interface IValidation {
   min?: number
   max?: number

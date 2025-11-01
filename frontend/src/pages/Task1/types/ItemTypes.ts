@@ -1,5 +1,3 @@
-import type { IFormOutput } from "src/components/AI_InputForm.vue"
-
 //main
 export interface IItem extends ICollectionItem {
   requiresSubmit: boolean
@@ -27,14 +25,13 @@ export interface IItemField {
     acceptType?: UFileAcceptedType
   }
   size?: {
-    "max-sm"?: UFieldSizeRange
     xs?: UFieldSizeRange
     sm?: UFieldSizeRange
     md?: UFieldSizeRange
     lg?: UFieldSizeRange
   }
   isTitle?: boolean
-  warnings?: IFormOutput['warnings']
+  warnings?: IFormWarnings
 };
 
 export type UViewportSize = 'max-sm' | 'xs' | 'sm' | 'md' | 'lg';
@@ -44,6 +41,11 @@ export type UFieldType = 'paragraph' | 'inputText' | 'inputDocument' | 'inputSel
 export type UFileAcceptedType = 'image' | 'pdf';
 
 
-
-
+export type IFormWarnings = Record<keyof IValidation, string>
+export interface IValidation {
+  min?: number
+  max?: number
+  acceptType?: UFileAcceptedImageType | 'image' | 'pdf'
+}
+type UFileAcceptedImageType = 'jpg' | 'jpeg' | 'gif' | 'webp' | 'svg';
 

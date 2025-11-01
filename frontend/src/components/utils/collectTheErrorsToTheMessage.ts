@@ -1,12 +1,17 @@
-import type { IFormOutput } from "../types/InputFormTypes";
-import type { IItemField } from "../types/ItemTypes";
+// collectTheErrorsToTheMessage
+export interface IField {
+  warnings: {[k: string]: string}
+  type: 'paragraph' | any
+  optional: boolean
+  content: any 
+};
 
 /**
  * collect the form errors to a message
  * @param {IItemField[]} fields
  * @returns { msg: string, unionOfWrong: number[], isSabmitAllowed: boolean }
  */
-export function collectTheErrorsToTheMessage(fields: IItemField[]): { msg: string, unionOfWrong: number[], isSabmitAllowed: boolean } {
+export function collectTheErrorsToTheMessage(fields: IField[]): { msg: string, unionOfWrong: number[], isSabmitAllowed: boolean } {
   const formsIndexRequired = new Set<number>();
   const formsIndexOptional = new Set<number>();
   const formsIndexGetFielded = new Set<number>();
@@ -18,7 +23,7 @@ export function collectTheErrorsToTheMessage(fields: IItemField[]): { msg: strin
     for (let i = 0; i < fields.length; i++) {
       let warningsFixed = fields[i]?.warnings || { min: '', max: '', acceptType: '' }
 
-      // @ts-expect-error: This check has already been done above.
+      // @ts-expect-error: it was checked above.
       if (!(fields[i].type === 'paragraph' || fields[i].optional))
         formsIndexRequired.add(i);
       if (fields[i]?.optional)
@@ -45,12 +50,13 @@ export function collectTheErrorsToTheMessage(fields: IItemField[]): { msg: strin
 }
 
 
+// countTheErrors
 /**
  * count the form errors in 'warnings'.
- * @param { IFormOutput['warnings']} warnings
+ * @param { {[k: string]: string} } warnings
  * @returns { number } count of the errors
  */
-export function countTheErrors(warnings: IFormOutput['warnings']): number {
+export function countTheErrors(warnings: {[k: string]: string}): number {
   let count = 0;
   for (const [key, val] of Object.entries(warnings)) {
     if (val)
