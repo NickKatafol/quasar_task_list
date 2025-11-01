@@ -1,10 +1,18 @@
-<script setup lang="ts">
-import type { ICollectionItem } from 'src/pages/Task1/types/ItemTypes';
-
-const { itemData, isItemActive } = defineProps<{
-  itemData: ICollectionItem
+<script lang="ts">
+export interface IItemCardProps {
   isItemActive: boolean
-}>();
+  itemData: {
+    id: number
+    name: string
+    subHeading: string
+  }
+}
+</script>
+
+
+<script setup lang="ts">
+const { itemData, isItemActive } = defineProps<IItemCardProps>()
+
 </script>
 
 <template>
