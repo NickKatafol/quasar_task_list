@@ -1,5 +1,5 @@
 // collectTheErrorsToTheMessage
-export interface IField {
+export interface IField_collector {
   warnings: {[k: string]: string}
   type: 'paragraph' | any
   optional: boolean
@@ -11,7 +11,7 @@ export interface IField {
  * @param {IItemField[]} fields
  * @returns { msg: string, unionOfWrong: number[], isSabmitAllowed: boolean }
  */
-export function collectTheErrorsToTheMessage(fields: IField[]): { msg: string, unionOfWrong: number[], isSabmitAllowed: boolean } {
+export function collectTheErrorsToTheMessage(fields: IField_collector[]): { msg: string, unionOfWrong: number[], isSabmitAllowed: boolean } {
   const formsIndexRequired = new Set<number>();
   const formsIndexOptional = new Set<number>();
   const formsIndexGetFielded = new Set<number>();

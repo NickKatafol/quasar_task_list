@@ -15,6 +15,7 @@ export interface IAI_InputFormParams {
   index?: number | undefined
   formId?: string | undefined
   itemId?: number | undefined
+  pageId?: string | undefined
   type?: UFieldType | undefined
   label?: string | undefined
   optional?: boolean | undefined
@@ -23,7 +24,6 @@ export interface IAI_InputFormParams {
   placeholder?: string | undefined
   icon?: 'search' | 'attachment' | undefined
   isTitle?: boolean | undefined
-  pageId?: string | undefined
   disableStatuses?: Map<IAI_InputFormParams['itemId'], boolean> | undefined
   warnings?: IFormWarnings | undefined
 }
