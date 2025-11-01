@@ -1,16 +1,22 @@
+<script lang="ts">
+export interface IListAndItemProps {
+  listTitle: string
+  pageId: string
+  pathToPage: string
+  detailedItemComponentName: string
+  itemCardComponentName: string
+}
+
+</script>
+
+
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
 import AI_InputForm, { type IFormOutput } from "./AI_InputForm.vue";
 import type { ICollectionItem, IItem } from "src/pages/Task1/types/ItemTypes";
 // import debounce from "src/utils/debounce";
 
-const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName } = defineProps<{
-  listTitle: string
-  pageId: string
-  pathToPage: string
-  detailedItemComponentName: string
-  itemCardComponentName: string
-}>()
+const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName } = defineProps<IListAndItemProps>()
 
 //0. import the detailedItemComponent and its specific Store and APIs.
 
