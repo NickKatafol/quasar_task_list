@@ -1,15 +1,31 @@
-<script setup lang="ts">
-import { computed, ref } from "vue";
-import AI_InputForm, { type IFormOutput } from "./AI_InputForm.vue";
-import { Notify } from "quasar";
-import { collectTheErrorsToTheMessage } from "./utils/collectTheErrorsToTheMessage";
-import type { IItem } from "src/pages/Task1/types/ItemTypes";
-
-const { activeItemId, pageId, pathToPage } = defineProps<{
-  activeItemId: IItem['id']
+<script lang="ts">
+export interface IItemDetailedByFormsProps {
+  activeItemId: number
   pageId: string
   pathToPage: string
-}>();
+}
+
+export interface IFormOutput {
+  formIndex: number
+  val: any
+  warnings: IFormWarnings
+};
+export type IFormWarnings = Record<keyof IValidation, string>
+export interface IValidation {
+  min?: number
+  max?: number
+  acceptType?: UFileAcceptedImageType | 'image' | 'pdf'
+}
+type UFileAcceptedImageType = 'jpg' | 'jpeg' | 'gif' | 'webp' | 'svg';
+</script>
+
+<script setup lang="ts">
+import { computed, ref } from "vue";
+import AI_InputForm from "./AI_InputForm.vue";
+import { Notify } from "quasar";
+import { collectTheErrorsToTheMessage } from "./utils/collectTheErrorsToTheMessage";
+
+const { activeItemId, pageId, pathToPage } = defineProps<IItemDetailedByFormsProps>();
 
 let useStore: any = null
 await import(`${pathToPage}/stores/${pageId}Store`)
