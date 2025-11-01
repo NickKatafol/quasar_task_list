@@ -1,74 +1,109 @@
+<script lang="ts">
+// input
+export interface IAI_InputFormProps {
+  content?: Ucontent
+  size?: ASize
+  outMarginX?: UOutMarginX
+  errorAndUnfieldedFormIndexes?: number[] | undefined
+  params?: IAI_InputFormParams
+};
+
+export type Ucontent = any 
+export type ASize = Record<UViewportSize, UFieldSizeRange>
+export type UOutMarginX = string
+export interface IAI_InputFormParams {
+  index?: number | undefined
+  formId?: string | undefined
+  itemId?: number | undefined
+  type?: UFieldType | undefined
+  label?: string | undefined
+  optional?: boolean | undefined
+  options?: { value: string, label: string }[] | undefined     //for select
+  validation?: IValidation | undefined
+  placeholder?: string | undefined
+  icon?: 'search' | 'attachment' | undefined
+  isTitle?: boolean | undefined
+  pageId?: string | undefined
+  disableStatuses?: Map<IAI_InputFormParams['itemId'], boolean> | undefined
+  warnings?: IFormWarnings | undefined
+}
+
+// output
+export interface IFormOutput {
+  formIndex: number
+  val: Ucontent
+  warnings: IFormWarnings
+};
+
+//supported types
+export type IFormWarnings = Record<keyof IValidation, string>
+export type UFieldType = UFieldCustomType | UFieldRegularType
+export interface IValidation {
+  min?: number
+  max?: number
+  acceptType?: UFileAcceptedImageType | 'image' | 'pdf'
+}
+type UFieldCustomType = 'paragraph' | 'inputText' | 'inputDocument' | 'inputSelect' | 'inputTextArea';
+type UFieldRegularType = 'paragraph' | 'text' | 'file' | 'select' | 'textarea';
+type UFileAcceptedImageType = 'jpg' | 'jpeg' | 'gif' | 'webp' | 'svg';
+type UViewportSize = 'xs' | 'sm' | 'md' | 'lg';
+type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+const FD = new FormData()
+type AFD = typeof FD
+</script>
+
+
 <script setup lang="ts">
-import type { IFormProps, IFormSet, IFormOutput } from './types/InputFormTypes';
-import type { IItem, IItemField, UFieldType } from './types/ItemTypes';
-import { computed, onUnmounted, type PropType, ref, toRefs, watch } from 'vue';
+import { computed, onUnmounted, ref, toRefs, watch } from 'vue';
 
 //1. common
-const pr = defineProps({
-  form: {
-    type: Object as PropType<IFormSet>,
-    default: () => ({
-      content: '',
-      id: 'input',
-      type: 'inputText',
-      label: '',
-      optional: false,
-      validation: null,
-      size: { lg: 5, md: 5, sm: 5, xs: 5 },
-      placeholder: '',
-      icon: '',
-    })
-  },
-  itemId: {
-    type: Number,
-    default: 0
-  },
-  outMarginX: {
-    type: String,
-    default:  '1rem'
-  },
-  index: {
-    type: Number,
-    default: 0
-  },
-  disableStatuses: {
-    type: Map<IItem['id'], boolean>,
-    default: () => { return new Map() }
-  },
-  errorAndUnfieldedFormIndexes: {
-    type: Array<number>,
-    default: () => ([])
-  },
-  pageId: {
-    type: String,
-    default: ''
-  }
-});
+const pr = withDefaults(defineProps<IAI_InputFormProps>(), {
+  content: '',
+  size: () => ({ lg: 12, md: 12, sm: 12, xs: 12 }),
+  outMarginX: '1rem',
+  params: () => ({
+    index: 0,
+    formId: 'input',
+    itemId: 0,
+    type: 'inputText',
+    label: '',
+    optional: false,
+    validation: undefined,
+    placeholder: '',
+    icon: undefined,
+    pageId: '',
+    errorAndUnfieldedFormIndexes: [],
+    disableStatuses: new Map(),
+    warnings: { min: '', max: '', acceptType: '' }
+  }),
+})
 
-const { form, itemId, index, disableStatuses, errorAndUnfieldedFormIndexes } = toRefs<IFormProps>(pr);
+const { content, size, outMarginX, params, errorAndUnfieldedFormIndexes } = toRefs(pr)
 
 const emits = defineEmits<{
   'form-calling': [pl: IFormOutput]
 }>();
 
-type UInputTypes = 'text' | 'textarea' | 'file' | 'dataset' | 'select' | 'paragraph';
-const HTMLinputTypeMatch: Record<UFieldType, UInputTypes> = {
+const HTMLinputTypeMatch: Record<UFieldType, UFieldRegularType> = {
   'paragraph': 'paragraph',
   'inputText': 'text',
   'inputDocument': 'file',
   'inputSelect': 'select',
   'inputTextArea': 'textarea',
+  text: 'text',
+  file: 'file',
+  select: 'select',
+  textarea: 'textarea'
 };
 
 const htmlID = ref('');
-if (form?.value?.id)
-  htmlID.value = form.value.id + index?.value;
+if (params.value?.formId)
+  htmlID.value = params.value.formId + params.value.index;
 
 
 //2. CSS
-const style = ref(``);
-
-function styleGenerator(size: IItemField['size']): string {
+function styleGenerator(size: ASize): string {
   const widthRange = {
     '1': 8.33,
     '2': 16.66,
@@ -84,25 +119,25 @@ function styleGenerator(size: IItemField['size']): string {
     '12': 100
   };
 
-  if (size && itemId?.value !== undefined)
+  if (size && params.value.formId !== undefined)
     return `
       @media (width <=40rem) {
-        .custom-${itemId.value}-${form.value.id} {
+        .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
           width: ${widthRange[size?.xs]}%;
         }
       }
       @media (width >=40rem) {
-        .custom-${itemId.value}-${form.value.id} {
+        .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
           width: ${widthRange[size?.sm]}%;
         }
       }
       @media (width >=48rem) {
-        .custom-${itemId.value}-${form.value.id} {
+        .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
           width: ${widthRange[size?.md]}%;
         }
       }
       @media (width >=64rem) {
-        .custom-${itemId.value}-${form.value.id} {
+        .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
           width: ${widthRange[size?.lg]}%;
         }
       }
@@ -112,12 +147,14 @@ function styleGenerator(size: IItemField['size']): string {
 
 let styleEl: HTMLStyleElement | null = null;
 
-watch(() => form.value, newVal => {
-  style.value = styleGenerator(newVal.size)
+function setCSSUp(size: ASize) {
+  const style = styleGenerator(size)
   styleEl = document.createElement('style')
-  styleEl.innerText = style.value
+  styleEl.innerText = style
   document.head.append((styleEl))
-}, { immediate: true, deep: true });
+}
+
+setCSSUp(size.value)
 
 onUnmounted(() => {
   if (styleEl) {
@@ -128,34 +165,32 @@ onUnmounted(() => {
 
 
 //3. Validation
-const warnings = ref<IFormOutput['warnings']>({ min: '', max: '', attachmentType: '' });
+const warnings = ref<IFormOutput['warnings']>({ min: '', max: '', acceptType: '' });
 
 
 //4. Settings
 /**
  * make the forms desabled
  */
-// @ts-expect-error: Temporary workaround
 const isDisable = computed<boolean>(() => {
-  if (itemId?.value && disableStatuses?.value)
-    return disableStatuses.value.get(itemId.value);
+  if (params.value.itemId && params.value.disableStatuses)
+    return !!params.value.disableStatuses.get(params.value.itemId);
   return false;
 });
 
 
 //5. Data output
-const output = computed({
+const output = computed<string>({
   get() {
-    if (form.value.warnings) {
-      warnings.value = form.value.warnings
-    }
+    if (params.value.warnings) 
+      warnings.value = params.value.warnings
 
-    if (form.value.type !== 'inputDocument')
-      return form.value.content;
+    if (!(params.value.type === 'inputDocument' || params.value.type === 'file'))
+      return content.value;
     else {
-      if (form.value.content) {
+      if (content.value) {
         isFileCaptured.value = true;
-        fileName.value = form.value.content.get('file').name;
+        fileName.value = content.value.get('file').name;
       } else {
         isFileCaptured.value = false;
         fileName.value = '';
@@ -164,23 +199,23 @@ const output = computed({
     }
   },
   set(val) {
-    if (form.value.type !== 'inputDocument') {
-      if (form.value?.validation?.min) {
-        if (val?.length < form.value?.validation?.min && val?.length > 0)
-          warnings.value.min = `minimum line length: ${form.value.validation?.min} characters`;
+    if (!(params.value.type === 'inputDocument' || params.value.type === 'file')) {
+      if (params.value?.validation?.min && typeof val === 'string') {
+        if (val?.length < params.value?.validation?.min && val?.length > 0)
+          warnings.value.min = `minimum line length: ${params.value.validation?.min} characters`;
         else
           warnings.value.min = '';
       }
 
-      if (form.value?.validation?.max) {
-        if (val?.length > form.value.validation?.max)
-          warnings.value.max = `maximum line length: ${form.value.validation?.max} characters`;
+      if (params.value?.validation?.max && typeof val === 'string') {
+        if (val?.length > params.value.validation?.max)
+          warnings.value.max = `maximum line length: ${params.value.validation?.max} characters`;
         else
           warnings.value.max = '';
       }
 
-      if (index?.value != null)
-        emits('form-calling', { formIndex: index?.value, val, warnings: warnings.value });
+      if (params.value.index != null)
+        emits('form-calling', { formIndex: params.value.index, val, warnings: warnings.value });
     }
   }
 });
@@ -198,27 +233,30 @@ function onFileHolder({ target }: Event) {
 
   fileName.value = target.files[0].name;
   const fileType = fileName.value.split('.').pop() || '';
+
   let allowedFileTypes: string[] = [];
-  if (form.value.validation?.acceptType === 'image') allowedFileTypes = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
-  if (form.value.validation?.acceptType === 'pdf') allowedFileTypes = ['pdf'];
+  if (params.value.validation?.acceptType === 'image') 
+    allowedFileTypes = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
+  if (params.value.validation?.acceptType === 'pdf') 
+    allowedFileTypes = ['pdf'];
 
   if (!allowedFileTypes.includes(fileType))
-    warnings.value.attachmentType = `Get allowed only ${allowedFileTypes.join(', ')}. Not the ${fileType}.`;
+    warnings.value.acceptType = `Get allowed only ${allowedFileTypes.join(', ')}. Not the ${fileType}.`;
   else {
-    warnings.value.attachmentType = '';
+    warnings.value.acceptType = '';
     fd = new FormData();
     fd.append('file', target.files[0]);
   }
 
-  if (index?.value != null)
-    emits('form-calling', { formIndex: index?.value, val: warnings.value.attachmentType ? null : fd, warnings: warnings.value });
+  if (params.value.index != null)
+    emits('form-calling', { formIndex: params.value.index, val: warnings.value.acceptType ? null : fd, warnings: warnings.value });
 
   isFileCaptured.value = true;
 }
 
 const isUnvalid = computed(() => {
-  if (index?.value)
-    return errorAndUnfieldedFormIndexes?.value?.includes(index?.value);
+  if (params.value.index && errorAndUnfieldedFormIndexes.value)
+    return errorAndUnfieldedFormIndexes.value?.includes(params.value.index);
   return false;
 })
 
@@ -232,80 +270,67 @@ function onUpOfTheTarget() {
   isFocusIn.value = true;
 };
 
-// @ts-expect-error: TS is 
-watch(() => [...errorAndUnfieldedFormIndexes?.value], newVal => {
-  if (newVal.length)
-    isFocusIn.value = false;
-}, { immediate: true, deep: true });
+if(errorAndUnfieldedFormIndexes.value)
+  // @ts-expect-error: TS is 
+  watch(() => [...errorAndUnfieldedFormIndexes.value], newVal => {
+    if (newVal.length)
+      isFocusIn.value = false;
+  }, { immediate: true, deep: true });
 
 
 </script>
 
 <template>
-  <div class="superwrapper" :class="[`custom-${itemId}-${form.id}`]">
-    <div class="form-wrapper" :style="{'margin': `0 ${outMarginX}`,}" @mouseenter="onUpOfTheTarget">
-      <div v-if="form.label">
-        <span class="capitalize">{{ form.label }}</span>
-        <span v-if="form.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
+  <div class="superwrapper" :class="[`custom-${params.itemId || params.formId}-${params.formId}`]">
+    <div class="form-wrapper" :style="{ 'margin': `0 ${outMarginX}`, }" @mouseenter="onUpOfTheTarget">
+      <div v-if="params.label">
+        <span class="capitalize">{{ params.label }}</span>
+        <span v-if="params.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
       </div>
 
-      <div v-if="form.type === 'paragraph'" :class="{ title: form.isTitle }" class="content">
-        {{ form.content }}
+      <div v-if="params.type === 'paragraph'" :class="{ title: params.isTitle }" class="content">
+        {{ content }}
       </div>
 
-      <div v-else-if="form.type === 'inputSelect' && form.label" :class="{ 'unvalid': isUnvalid && !isFocusIn }" class="pb-[0.35rem]">
+      <div v-else-if="(params.type === 'inputSelect' || params.type === 'select') && params.label" :class="{ 'unvalid': isUnvalid && !isFocusIn }"
+        class="pb-[0.35rem]">
         <select v-model="output" :disabled="isDisable" class="select-form">
-          <option disabled value="">Select {{ form.label?.charAt(0).toUpperCase()+form.label?.slice(1)}}</option>
-          <option 
-            v-for="(set, ind) of form.options" 
-            :key="ind + 'select'" 
-            :value="set.value" 
-            :disabled="isDisable"
-          >
+          <option disabled value="">Select {{ params.label?.charAt(0).toUpperCase() + params.label?.slice(1) }}</option>
+          <option v-for="(set, ind) of params.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
             {{ set.label }}
           </option>
         </select>
       </div>
 
-      <div v-else-if="form.type === 'inputTextArea'" class="textarea-wrapper w-full"
+      <div v-else-if="params.type === 'inputTextArea' || params.type === 'textarea'" class="textarea-wrapper w-full"
         :class="{ 'unvalid': isUnvalid && !isFocusIn }">
         <textarea v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
           class="border border-gray-500 rounded-[6px] w-full"></textarea>
       </div>
 
       <div v-else>
-        <div v-if="form.type" :class="{'unvalid': isUnvalid && !isFocusIn && HTMLinputTypeMatch[form.type] === 'file'}" class="pb-[0.35rem]">
+        <div v-if="params.type"
+          :class="{ 'unvalid': isUnvalid && !isFocusIn && HTMLinputTypeMatch[params.type] === 'file' }"
+          class="pb-[0.35rem]">
           <div class="input-container" :class="{}">
-            <input 
-              v-model="output" 
-              :disabled="isDisable" 
-              accept="'image/*" 
-              :type="HTMLinputTypeMatch[form.type]"
-              :id="htmlID" 
-              :placeholder="form.placeholder || ''" 
-              class="input-container__input"
-              :class="{ 'unvalid': isUnvalid && !isFocusIn }" 
-              @change="onFileHolder" 
-            />
-            <label :for="htmlID"
-              :class="{ 'input-container__search-icon': form.icon === 'search', 
-                        'cursor-not-allowed-imp': isDisable }"
-            >
+            <input v-model="output" :disabled="isDisable" accept="'image/*" :type="HTMLinputTypeMatch[params.type]"
+              :id="htmlID" :placeholder="params.placeholder || ''" class="input-container__input"
+              :class="{ 'unvalid': isUnvalid && !isFocusIn }" @change="onFileHolder" />
+            <label :for="htmlID" :class="{
+              'input-container__search-icon': params.icon === 'search',
+              'cursor-not-allowed-imp': isDisable
+            }">
             </label>
           </div>
         </div>
       </div>
 
       <div>
-        <div 
-          v-for="(warning, key, ind) of warnings" 
-          :key="ind + 'warning'" 
-          class="warning pt-1 text-red-600 w-full"
-        >
+        <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'" class="warning pt-1 text-red-600 w-full">
           {{ warning }}
         </div>
-        <div v-if="!warnings?.attachmentType && fileName && pageId" class="text-green-600">
-          {{ $t(`${pageId}.attached_file`) }}: {{ fileName }}
+        <div v-if="!warnings?.acceptType && fileName && params.pageId" class="text-green-600">
+          {{ $t(`${params.pageId}.attached_file`) }}: {{ fileName }}
         </div>
       </div>
     </div>

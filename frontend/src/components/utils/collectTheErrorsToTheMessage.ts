@@ -16,7 +16,7 @@ export function collectTheErrorsToTheMessage(fields: IItemField[]): { msg: strin
 
   if (fields)
     for (let i = 0; i < fields.length; i++) {
-      let warningsFixed = fields[i]?.warnings || { min: '', max: '', attachmentType: '' }
+      let warningsFixed = fields[i]?.warnings || { min: '', max: '', acceptType: '' }
 
       // @ts-expect-error: This check has already been done above.
       if (!(fields[i].type === 'paragraph' || fields[i].optional))

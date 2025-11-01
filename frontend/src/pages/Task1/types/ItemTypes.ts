@@ -1,4 +1,4 @@
-import type { IFormOutput } from "./InputFormTypes"
+import type { IFormOutput } from "src/components/AI_InputForm.vue"
 
 //main
 export interface IItem extends ICollectionItem {

@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import type { IFormOutput } from "./types/InputFormTypes";
-import type { IItem, IItemField } from "./types/ItemTypes";
 import { computed, ref } from "vue";
-import AI_InputForm from "./AI_InputForm.vue";
+import AI_InputForm, { type IFormOutput } from "./AI_InputForm.vue";
 import { Notify } from "quasar";
 import { collectTheErrorsToTheMessage } from "./utils/collectTheErrorsToTheMessage";
+import type { IItem } from "src/pages/Task1/types/ItemTypes";
 
 const { activeItemId, pageId, pathToPage } = defineProps<{
   activeItemId: IItem['id']
@@ -94,8 +93,18 @@ const isBtnDisabled = computed(() => {
       <div
         v-if="targetItem && targetItem.id && targetItem.fields && disableStatuses && unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
         class="flex justify-between">
-        <AI_InputForm v-for="(form, ind) of targetItem.fields" :key="ind + (form.id || '-5-') + targetItem.id" :form
-          :itemId="targetItem.id" :index="ind" :disableStatuses :pageId
+        <AI_InputForm v-for="(form, index) of targetItem.fields" 
+          :key="index + (form.id || '-5-') + targetItem.id" 
+          :content="form.content"
+          :size="form.size"
+          :params="{
+            ...form, 
+            index, 
+            formId: form.id, 
+            itemId: targetItem.id, 
+            pageId, 
+            disableStatuses,
+          }" 
           :errorAndUnfieldedFormIndexes="unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
           @form-calling="onFormCallHolder" />
       </div>

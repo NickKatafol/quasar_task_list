@@ -1,7 +1,7 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
-import type { IFormOutput } from 'src/components/types/InputFormTypes';
-import type { IItem } from 'src/components/types/ItemTypes';
 import { ref } from 'vue';
+import type { IItem } from '../types/ItemTypes';
+import type { IFormOutput } from 'src/components/AI_InputForm.vue';
 
 
 

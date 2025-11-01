@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import type { ICollectionItem, IItem } from "./types/ItemTypes";
-import type { IFormSet, IFormOutput } from "./types/InputFormTypes";
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
-import AI_InputForm from "./AI_InputForm.vue";
+import AI_InputForm, { type IFormOutput } from "./AI_InputForm.vue";
+import type { ICollectionItem, IItem } from "src/pages/Task1/types/ItemTypes";
 // import debounce from "src/utils/debounce";
 
 const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName } = defineProps<{
@@ -69,12 +68,13 @@ const collectionList = computed(() => {
  * set the search_input Autofocused
  */
 onMounted(() => {
-  if (filterForm.value?.id) document.getElementById(filterForm.value.id + "0")?.focus();
+  if (filterForm.value?.formId) 
+    document.getElementById(filterForm.value.formId + filterForm.value.index)?.focus();
 });
 
-const filterForm = ref<IFormSet>({
+const filterForm = ref({
   content: "",
-  id: "filterForm",
+  formId: "filterForm",
   type: "inputText",
   validation: {
     min: 3,
@@ -86,8 +86,11 @@ const filterForm = ref<IFormSet>({
     sm: 12,
     xs: 12,
   },
+  index: 0,
   icon: "search",
-});
+  outMarginX: '0rem',
+})
+
 
 //4. item section
 /**
@@ -140,9 +143,8 @@ watch(activeItemId, async (newId) => {
  * it get triggered by the filter_input and set the filter parameter up.
  * @param {string} the filter parameter
  */
-function onFilterFormCallHolder({ val }: IFormOutput) {
-  if (typeof val === "string")
-    filterForm.value.content = val;
+function onFilterFormCallHolder(pl: IFormOutput) {
+  filterForm.value.content = pl.val;
 };
 </script>
 
@@ -158,7 +160,14 @@ function onFilterFormCallHolder({ val }: IFormOutput) {
         {{ $t(`${pageId}.${listTitle}`) }}
       </header>
 
-      <AI_InputForm class="mt-2" :index="0" :form="filterForm" outMarginX="0rem" @form-calling="onFilterFormCallHolder" />
+      <AI_InputForm 
+        class="mt-2" 
+        :content="filterForm.content"
+        :size="filterForm.size"
+        :outMarginX="filterForm.outMarginX"
+        :params="{...filterForm, index: filterForm.index}"
+        @form-calling="onFilterFormCallHolder" 
+      />
 
       <div v-if="collectionList.length" :class="{ show: runListCascadeAppearance }" @click="onItemListHolder">
         <ItemCard v-for="(item, ind) of collectionList" :key="ind + 'list'" v-memo="[item.id, item.id === activeItemId]"
