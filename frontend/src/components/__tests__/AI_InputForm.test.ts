@@ -1,36 +1,40 @@
 import { describe, it, expect } from 'vitest'
-import { shallowMount } from '@vue/test-utils'
-import AI_InputForm from '../AI_InputForm.vue'
-import type { IItemField } from '../types/ItemTypes';
+import { mount, shallowMount } from '@vue/test-utils'
+import AI_InputForm, { type IAI_InputFormProps } from '../AI_InputForm.vue'
+
+
+function mounter({ type, optional }: any) {
+  return shallowMount(AI_InputForm, {
+    props: {
+      content: 'Paragraph mode. Lorem.',
+      size: { lg: 12, md: 12, sm: 12, xs: 12 },
+      outMarginX: '1rem',
+      errorAndUnfieldedFormIndexes: [3],
+
+      params: {
+        index: 3,
+        formId: 'input',
+        itemId: 0,
+        pageId: 'pageId',
+        type,
+        label: '',
+        optional,
+        validation: {
+          min: 3
+        },
+        warnings: { min: '', max: '', acceptType: '' }
+      }
+    }
+  })
+}
 
 describe('AI_InputForm.vue', () => {
-  function mounter({ type, optional }: IItemField)  {
-    return shallowMount(AI_InputForm, {
-      props: {
-        form: {
-          content: 'Paragraph mode. Lorem.',
-          id: 'input',
-          type,
-          label: '',
-          optional,
-          size: { lg: 5, md: 5, sm: 5, xs: 5 },
-          placeholder: '',
-        },
-        taskId: 15,
-        index: 1,
-        disableStatuses: new Map([[15, false]])
-      },
+  it('the component on the Paragraph mode is rendered correctly', () => {
+    const wrapper = mounter({ type: 'paragraph', optional: false })
 
-    })
-  }
-
-  it('the component on the Paragraph mode rendered correctly', () => {
-    const wrapper = mounter({ type: 'paragraph', optional: true })
-    
     expect(wrapper.text()).toContain('Paragraph mode. Lorem.')
   })
-
-
+  
 })
 
 
