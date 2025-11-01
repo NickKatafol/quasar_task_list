@@ -7,13 +7,22 @@ export interface IListAndItemProps {
   itemCardComponentName: string
 }
 
+interface IFormOutput_ListAndItem {
+  val: any
+};
+
+interface ICollectionItem_ListAndItem {
+  id: number
+  name: string
+  fields: Object[]
+}
+
 </script>
 
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
-import AI_InputForm, { type IFormOutput } from "./AI_InputForm.vue";
-import type { ICollectionItem, IItem } from "src/pages/Task1/types/ItemTypes";
+import AI_InputForm from "./AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
 
 const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName } = defineProps<IListAndItemProps>()
@@ -38,7 +47,7 @@ await import(`${pathToPage}/APIsTypes/${pageId}APIs`)
 
 
 //1. Common data
-const activeItemId = ref<ICollectionItem["id"]>(-1);
+const activeItemId = ref<ICollectionItem_ListAndItem["id"]>(-1);
 const runListCascadeAppearance = ref(false);
 const runDetailedItemComponentAppearance = ref(false);
 const isItemLoaded = ref(true);
@@ -61,7 +70,7 @@ await STORE.getCollection(API.getCollection)
 const collectionList = computed(() => {
   if (filterForm.value?.content && filterForm.value?.validation?.min)
     if (filterForm.value.content?.length >= filterForm.value.validation.min)
-      return STORE.collection.filter((item: ICollectionItem) => {
+      return STORE.collection.filter((item: ICollectionItem_ListAndItem) => {
         if (filterForm.value?.content)
           return item.name.toLowerCase().includes(filterForm.value.content.toLowerCase());
         return true;
@@ -121,7 +130,7 @@ watch(activeItemId, async (newId) => {
   isItemLoaded.value = false;
 
   await STORE.getItem(API.getItem, newId)
-    .then((item: IItem) => {
+    .then((item: ICollectionItem_ListAndItem) => {
       //Push the header as a additional field on the top of the fields.
       if (item && item.fields)
         STORE.retriveItem(item.id).fields.unshift({
@@ -149,7 +158,7 @@ watch(activeItemId, async (newId) => {
  * it get triggered by the filter_input and set the filter parameter up.
  * @param {string} the filter parameter
  */
-function onFilterFormCallHolder(pl: IFormOutput) {
+function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
   filterForm.value.content = pl.val;
 };
 </script>

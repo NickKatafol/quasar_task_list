@@ -5,25 +5,18 @@ export interface IItemDetailedByFormsProps {
   pathToPage: string
 }
 
-export interface IFormOutput {
+export interface IFormOutput_IDByForms {
   formIndex: number
   val: any
-  warnings: IFormWarnings
-};
-export type IFormWarnings = Record<keyof IValidation, string>
-export interface IValidation {
-  min?: number
-  max?: number
-  acceptType?: UFileAcceptedImageType | 'image' | 'pdf'
+  warnings: {[k: string]: string}
 }
-type UFileAcceptedImageType = 'jpg' | 'jpeg' | 'gif' | 'webp' | 'svg';
 </script>
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
-import { collectTheErrorsToTheMessage } from "./utils/collectTheErrorsToTheMessage";
+import { collectTheErrorsToTheMessage } from "../utils/collectTheErrorsToTheMessage";
 
 const { activeItemId, pageId, pathToPage } = defineProps<IItemDetailedByFormsProps>();
 
@@ -45,7 +38,7 @@ const targetItem = computed(() => {
   return STORE.retriveItem(activeItemId);
 })
 
-function onFormCallHolder(formOutput: IFormOutput) {
+function onFormCallHolder(formOutput: IFormOutput_IDByForms) {
   STORE.UPGRATE_ITEM({ activeItemId, formOutput });
 };
 
@@ -67,7 +60,7 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 
 //3. Submit 
 const warningMessage = ref("");
-const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IFormOutput['formIndex'][]>>({});
+const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IFormOutput_IDByForms['formIndex'][]>>({});
 
 /**
  * Submiting the item up

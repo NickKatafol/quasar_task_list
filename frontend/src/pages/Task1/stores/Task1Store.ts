@@ -1,8 +1,13 @@
 import { defineStore, acceptHMRUpdate } from 'pinia';
 import { ref } from 'vue';
-import type { IItem } from '../types/ItemTypes';
-import type { IFormOutput } from 'src/components/AI_InputForm.vue';
 
+import type { IItem } from '../types/ItemTypes';
+
+interface IFormOutput_Task1Store {
+  formIndex: number
+  val: any
+  warnings: any
+}
 
 
 /**
@@ -26,7 +31,7 @@ const useTask1Store = defineStore('taskStore', () => {
     return disableStatuses.value.get(itemId);
   };
 
-  function UPGRATE_ITEM({ activeItemId, formOutput }: { activeItemId: IItem['id'], formOutput: IFormOutput }) {
+  function UPGRATE_ITEM({ activeItemId, formOutput }: { activeItemId: IItem['id'], formOutput: IFormOutput_Task1Store }) {
     const itemInd = this.items.findIndex((item: IItem) => item.id === activeItemId);
 
     if (this.items &&
