@@ -185,8 +185,14 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
       />
 
       <div v-if="collectionList.length" :class="{ show: runListCascadeAppearance }" @click="onItemListHolder">
-        <ItemCard v-for="(item, ind) of collectionList" :key="ind + 'list'" v-memo="[item.id, item.id === activeItemId]"
-          :isItemActive="item.id === activeItemId" class="list-item" :item-data="item" :data-id="item.id" />
+        <ItemCard v-for="(item, ind) of collectionList" 
+          :key="ind + 'list'" 
+          v-memo="[item.id, item.id === activeItemId]"
+          :isItemActive="item.id === activeItemId" 
+          class="list-item" 
+          :item-data="item" 
+          :data-id="item.id" 
+        />
       </div>
 
       <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">

@@ -16,7 +16,7 @@ export interface IAI_InputFormParams {
   formId?: string | undefined
   itemId?: number | undefined
   pageId?: string | undefined
-  type?: UFieldType | undefined
+  type?: UFieldType 
   label?: string | undefined
   optional?: boolean | undefined
   options?: { value: string, label: string }[] | undefined     //for select
@@ -296,7 +296,12 @@ if(errorAndUnfieldedFormIndexes.value)
         class="pb-[0.35rem]">
         <select v-model="output" :disabled="isDisable" class="select-form">
           <option disabled value="">Select {{ params.label?.charAt(0).toUpperCase() + params.label?.slice(1) }}</option>
-          <option v-for="(set, ind) of params.options" :key="ind + 'select'" :value="set.value" :disabled="isDisable">
+          <option 
+            v-for="(set, ind) of params.options" 
+            :key="ind + 'select'" 
+            :value="set.value" 
+            :disabled="isDisable"
+          >
             {{ set.label }}
           </option>
         </select>
@@ -313,20 +318,32 @@ if(errorAndUnfieldedFormIndexes.value)
           :class="{ 'unvalid': isUnvalid && !isFocusIn && HTMLinputTypeMatch[params.type] === 'file' }"
           class="pb-[0.35rem]">
           <div class="input-container" :class="{}">
-            <input v-model="output" :disabled="isDisable" accept="'image/*" :type="HTMLinputTypeMatch[params.type]"
-              :id="htmlID" :placeholder="params.placeholder || ''" class="input-container__input"
-              :class="{ 'unvalid': isUnvalid && !isFocusIn }" @change="onFileHolder" />
+            <input 
+              v-model="output" 
+              :disabled="isDisable" 
+              accept="'image/*" 
+              :type="HTMLinputTypeMatch[params.type]"
+              :id="htmlID" 
+              :placeholder="params.placeholder || ''" 
+              class="input-container__input"
+              :class="{ 'unvalid': isUnvalid && !isFocusIn }"
+              @change="onFileHolder" 
+            />
             <label :for="htmlID" :class="{
               'input-container__search-icon': params.icon === 'search',
-              'cursor-not-allowed-imp': isDisable
-            }">
+              'cursor-not-allowed-imp': isDisable }"
+            >
             </label>
           </div>
         </div>
       </div>
 
       <div>
-        <div v-for="(warning, key, ind) of warnings" :key="ind + 'warning'" class="warning pt-1 text-red-600 w-full">
+        <div 
+          v-for="(warning, key, ind) of warnings" 
+          :key="ind + 'warning'" 
+          class="warning pt-1 text-red-600 w-full"
+        >
           {{ warning }}
         </div>
         <div v-if="!warnings?.acceptType && fileName && params.pageId" class="text-green-600">
