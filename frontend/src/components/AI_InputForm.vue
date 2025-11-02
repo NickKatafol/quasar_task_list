@@ -115,6 +115,28 @@ onUnmounted(() => {
 //3. Validation
 const warnings = ref<IFormOutput['warnings']>({ min: '', max: '', acceptType: '' });
 
+const isUnvalid = computed(() => {
+  if (params.value.index && errorAndUnfieldedFormIndexes.value)
+    return errorAndUnfieldedFormIndexes.value?.includes(params.value.index);
+  return false;
+})
+
+/**
+ * removing the error backlight by Mouse come over the form
+ */
+const isFocusIn = ref(false);
+
+function onUpOfTheTarget() {
+  isFocusIn.value = true;
+};
+
+if(errorAndUnfieldedFormIndexes.value)
+  watch(() => [...errorAndUnfieldedFormIndexes.value], newVal => {
+    if (newVal.length)
+      isFocusIn.value = false;
+  }, { immediate: true, deep: true });
+
+
 
 //4. Settings
 /**
@@ -202,28 +224,6 @@ function onFileHolder({ target }: Event) {
   isFileCaptured.value = true;
 }
 
-const isUnvalid = computed(() => {
-  if (params.value.index && errorAndUnfieldedFormIndexes.value)
-    return errorAndUnfieldedFormIndexes.value?.includes(params.value.index);
-  return false;
-})
-
-
-/**
- * removing the error backlight by Mouse come over the form
- */
-const isFocusIn = ref(false);
-
-function onUpOfTheTarget() {
-  isFocusIn.value = true;
-};
-
-if(errorAndUnfieldedFormIndexes.value)
-  // @ts-expect-error: TS is 
-  watch(() => [...errorAndUnfieldedFormIndexes.value], newVal => {
-    if (newVal.length)
-      isFocusIn.value = false;
-  }, { immediate: true, deep: true });
 
 
 </script>
