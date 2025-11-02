@@ -309,7 +309,12 @@ if(errorAndUnfieldedFormIndexes.value)
 
       <div v-else-if="params.type === 'inputTextArea' || params.type === 'textarea'" class="textarea-wrapper w-full"
         :class="{ 'unvalid': isUnvalid && !isFocusIn }">
-        <textarea v-model="output" :disabled="isDisable" rows="6" maxlength="400" minlength="3"
+        <textarea 
+          v-model="output" 
+          :disabled="isDisable" 
+          rows="6" 
+          maxlength="400" 
+          minlength="3"
           class="border border-gray-500 rounded-[6px] w-full"></textarea>
       </div>
 
@@ -321,7 +326,7 @@ if(errorAndUnfieldedFormIndexes.value)
             <input 
               v-model="output" 
               :disabled="isDisable" 
-              accept="'image/*'" 
+              accept="image/*" 
               :type="HTMLinputTypeMatch[params.type]"
               :id="htmlID" 
               :placeholder="params.placeholder || ''" 

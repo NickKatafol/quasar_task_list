@@ -116,7 +116,6 @@ async function onItemListHolder(ev: Event) {
   const targetElement = ev?.target as HTMLElement;
   const itemId = Number(targetElement.dataset.id);
 
-  console.log('itemId ===', itemId)
   if (!itemId || itemId === activeItemId.value)
     return;
 
