@@ -55,6 +55,7 @@ type AFD = typeof FD
 
 
 <script setup lang="ts">
+import { setCSSUp } from 'src/utils/styleUtils';
 import { computed, onUnmounted, ref, toRefs, watch } from 'vue';
 
 //1. common
@@ -103,47 +104,7 @@ if (params.value?.formId)
 
 
 //2. CSS
-function styleGenerator(size: ASize): string {
-  function widthRange(size: number) {
-    return size / 12 * 100
-  }
-
-  if (size && params.value.formId !== undefined)
-    return `
-      @media (width < 40rem) {
-        .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange(size.xs)}%;
-        }
-      }
-      @media (width >=40rem) {
-        .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange(size.sm)}%;
-        }
-      }
-      @media (width >=48rem) {
-        .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange(size.md)}%;
-        }
-      }
-      @media (width >=64rem) {
-        .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange(size.lg)}%;
-        }
-      }
-    `
-  return ``
-}
-
-let styleEl: HTMLStyleElement | null = null;
-
-function setCSSUp(size: ASize) {
-  const style = styleGenerator(size)
-  styleEl = document.createElement('style')
-  styleEl.innerText = style
-  document.head.append((styleEl))
-}
-
-setCSSUp(size.value)
+let {styleEl}: {styleEl: HTMLStyleElement | null } = setCSSUp(size.value, params.value.itemId, params.value.formId)
 
 onUnmounted(() => {
   if (styleEl) {
