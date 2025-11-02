@@ -67,7 +67,7 @@ type AFD = typeof FD
 
 <script setup lang="ts">
 import { setCSSUp } from 'src/utils/styleUtils';
-import { computed, onUnmounted, ref, toRefs, watch } from 'vue';
+import { computed, onUnmounted, Ref, ref, toRefs, watch } from 'vue';
 
 //1. common
 const pr = withDefaults(defineProps<IAI_InputFormProps>(), {
@@ -103,12 +103,12 @@ if (params.value?.formId)
 
 
 //2. CSS
-let {styleEl}: {styleEl: HTMLStyleElement | null } = setCSSUp(size.value, params.value.itemId, params.value.formId)
+const {styleEl}: {styleEl: Ref<HTMLStyleElement | null> } = setCSSUp(size.value, params.value.itemId, params.value.formId)
 
 onUnmounted(() => {
-  if (styleEl) {
-    styleEl.remove();
-    styleEl = null;
+  if (styleEl.value) {
+    styleEl.value.remove();
+    styleEl.value = null;
   }
 })
 

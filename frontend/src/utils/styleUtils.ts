@@ -1,3 +1,4 @@
+import { ref, Ref } from "vue";
 
 /**
  * set up the <style>
@@ -5,12 +6,12 @@
  * @returns { styleEl } HTMLStyleElement
  */
 export function setCSSUp(size: ASize_styleGenerator, itemId: string | number = 'itemId', formId: string | number = 'formId') {
-  let styleEl: HTMLStyleElement | null = null;
+  let styleEl: Ref<HTMLStyleElement | null> = ref(null);
 
   const style = styleGenerator(size, itemId, formId)
-  styleEl = document.createElement('style')
-  styleEl.innerText = style
-  document.head.append((styleEl))
+  styleEl.value = document.createElement('style')
+  styleEl.value.innerText = style
+  document.head.append((styleEl.value))
 
   return {styleEl}
 }
