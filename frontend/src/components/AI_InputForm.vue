@@ -104,41 +104,30 @@ if (params.value?.formId)
 
 //2. CSS
 function styleGenerator(size: ASize): string {
-  const widthRange = {
-    '1': 8.33,
-    '2': 16.66,
-    '3': 25,
-    '4': 33.33,
-    '5': 41.66,
-    '6': 50,
-    '7': 58.33,
-    '8': 66.66,
-    '9': 75,
-    '10': 83.33,
-    '11': 91.66,
-    '12': 100
-  };
+  function widthRange(size: number) {
+    return size / 12 * 100
+  }
 
   if (size && params.value.formId !== undefined)
     return `
       @media (width < 40rem) {
         .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange[size.xs]}%;
+          width: ${widthRange(size.xs)}%;
         }
       }
       @media (width >=40rem) {
         .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange[size.sm]}%;
+          width: ${widthRange(size.sm)}%;
         }
       }
       @media (width >=48rem) {
         .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange[size.md]}%;
+          width: ${widthRange(size.md)}%;
         }
       }
       @media (width >=64rem) {
         .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange[size.lg]}%;
+          width: ${widthRange(size.lg)}%;
         }
       }
     `
