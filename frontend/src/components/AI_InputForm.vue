@@ -36,15 +36,26 @@ export interface IFormOutput {
 };
 
 //supported types
-export type UFieldType = UFieldCustomType | UFieldRegularType
+const HTMLinputTypeMatch = {
+  'paragraph': 'paragraph',
+  'inputText': 'text',
+  'inputDocument': 'file',
+  'inputSelect': 'select',
+  'inputTextArea': 'textarea',
+  text: 'text',
+  file: 'file',
+  select: 'select',
+  textarea: 'textarea'
+};
+
+export type UFieldType = keyof typeof HTMLinputTypeMatch 
 export type IFormWarnings = Record<keyof IValidation, string>
 export interface IValidation {
   min?: number
   max?: number
   acceptType?: UFileAcceptedImageType | 'image' | 'pdf'
 }
-type UFieldCustomType = 'paragraph' | 'inputText' | 'inputDocument' | 'inputSelect' | 'inputTextArea';
-type UFieldRegularType = 'paragraph' | 'text' | 'file' | 'select' | 'textarea';
+
 type UFileAcceptedImageType = 'jpg' | 'jpeg' | 'gif' | 'webp' | 'svg';
 type UViewportSize = 'xs' | 'sm' | 'md' | 'lg';
 type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
@@ -85,18 +96,6 @@ const { content, size, outMarginX, params, errorAndUnfieldedFormIndexes } = toRe
 const emits = defineEmits<{
   'form-calling': [pl: IFormOutput]
 }>();
-
-const HTMLinputTypeMatch: Record<UFieldType, UFieldRegularType> = {
-  'paragraph': 'paragraph',
-  'inputText': 'text',
-  'inputDocument': 'file',
-  'inputSelect': 'select',
-  'inputTextArea': 'textarea',
-  text: 'text',
-  file: 'file',
-  select: 'select',
-  textarea: 'textarea'
-};
 
 const htmlID = ref('');
 if (params.value?.formId)
