@@ -34,7 +34,7 @@ export interface IItemField {
   warnings?: Record<keyof IItemField['validation'], string>
 };
 
-export type UViewportSize = 'max-sm' | 'xs' | 'sm' | 'md' | 'lg';
+export type UViewportSize =  'xs' | 'sm' | 'md' | 'lg';
 export type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 export type UResponseStatus = 'completed' | 'open';
 export type UFieldType = 'paragraph' | 'inputText' | 'inputDocument' | 'inputSelect' | 'inputTextArea';

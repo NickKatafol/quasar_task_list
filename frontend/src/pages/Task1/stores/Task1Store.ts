@@ -9,18 +9,6 @@ interface IFormOutput_Task1Store {
   warnings: any
 }
 
-
-/**
- * This Store is for a detailedItemComponent
- * but got a name after the Page Id
- * becouse of we can hold several pages used the same detailedItemComponent.
- * The data of this Stores should be separated.
- * 
- * The Store for ListWithItemDetailsPage.vue is from Plugin,
- * and it get nested into the detailedItemComponent Store of the Page.
- */
-
-
 const useTask1Store = defineStore('taskStore', () => {
   const disableStatuses = ref(new Map<IItem['id'], boolean>);
 

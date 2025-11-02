@@ -121,24 +121,24 @@ function styleGenerator(size: ASize): string {
 
   if (size && params.value.formId !== undefined)
     return `
-      @media (width <=40rem) {
+      @media (width < 40rem) {
         .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange[size?.xs]}%;
+          width: ${widthRange[size.xs]}%;
         }
       }
       @media (width >=40rem) {
         .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange[size?.sm]}%;
+          width: ${widthRange[size.sm]}%;
         }
       }
       @media (width >=48rem) {
         .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange[size?.md]}%;
+          width: ${widthRange[size.md]}%;
         }
       }
       @media (width >=64rem) {
         .custom-${params.value.itemId || params.value.formId}-${params.value.formId} {
-          width: ${widthRange[size?.lg]}%;
+          width: ${widthRange[size.lg]}%;
         }
       }
     `
@@ -321,7 +321,7 @@ if(errorAndUnfieldedFormIndexes.value)
             <input 
               v-model="output" 
               :disabled="isDisable" 
-              accept="'image/*" 
+              accept="'image/*'" 
               :type="HTMLinputTypeMatch[params.type]"
               :id="htmlID" 
               :placeholder="params.placeholder || ''" 
