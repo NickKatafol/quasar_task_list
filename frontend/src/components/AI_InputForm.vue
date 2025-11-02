@@ -2,21 +2,21 @@
 // input
 export interface IAI_InputFormProps {
   content?: Ucontent
-  size?: ASize
-  outMarginX?: UOutMarginX
-  errorAndUnfieldedFormIndexes?: number[] | undefined
+  errorAndUnfieldedFormIndexes?: number[]
+  disableStatuses?: Map<IAI_InputFormParams['itemId'], boolean>
   params?: IAI_InputFormParams
 };
 
 export type Ucontent = any 
 export type ASize = Record<UViewportSize, UFieldSizeRange>
-export type UOutMarginX = string
 export interface IAI_InputFormParams {
   index?: number | undefined
   formId?: string | undefined
   itemId?: number | undefined
   pageId?: string | undefined
   type?: UFieldType 
+  size?: ASize
+  outMarginX?: string
   label?: string | undefined
   optional?: boolean | undefined
   options?: { value: string, label: string }[] | undefined     //for select
@@ -24,7 +24,6 @@ export interface IAI_InputFormParams {
   placeholder?: string | undefined
   icon?: 'search' | 'attachment' | undefined
   isTitle?: boolean | undefined
-  disableStatuses?: Map<IAI_InputFormParams['itemId'], boolean> | undefined
   warnings?: IFormWarnings | undefined
 }
 
@@ -72,26 +71,26 @@ import { computed, onUnmounted, Ref, ref, toRefs, watch } from 'vue';
 //1. common
 const pr = withDefaults(defineProps<IAI_InputFormProps>(), {
   content: '',
-  size: () => ({ lg: 12, md: 12, sm: 12, xs: 12 }),
-  outMarginX: '1rem',
+  errorAndUnfieldedFormIndexes: () => [],
+  disableStatuses: () => new Map([[0, false]]),
   params: () => ({
     index: 0,
     formId: 'input',
     itemId: 0,
     type: 'inputText',
+    size: { lg: 12, md: 12, sm: 12, xs: 12 },
+    outMarginX: '1rem',
     label: '',
     optional: false,
     validation: undefined,
     placeholder: '',
     icon: undefined,
     pageId: '',
-    errorAndUnfieldedFormIndexes: [],
-    disableStatuses: new Map(),
     warnings: { min: '', max: '', acceptType: '' }
   }),
 })
 
-const { content, size, outMarginX, params, errorAndUnfieldedFormIndexes } = toRefs(pr)
+const { content, errorAndUnfieldedFormIndexes, disableStatuses, params } = toRefs(pr)
 
 const emits = defineEmits<{
   'form-calling': [pl: IFormOutput]
@@ -103,7 +102,7 @@ if (params.value?.formId)
 
 
 //2. CSS
-const {styleEl}: {styleEl: Ref<HTMLStyleElement | null> } = setCSSUp(size.value, params.value.itemId, params.value.formId)
+const {styleEl}: {styleEl: Ref<HTMLStyleElement | null> } = params.value.size ? setCSSUp(params.value.size, params.value.itemId, params.value.formId) : {styleEl: ref(null)}
 
 onUnmounted(() => {
   if (styleEl.value) {
@@ -122,8 +121,8 @@ const warnings = ref<IFormOutput['warnings']>({ min: '', max: '', acceptType: ''
  * make the forms desabled
  */
 const isDisable = computed<boolean>(() => {
-  if (params.value.itemId && params.value.disableStatuses)
-    return !!params.value.disableStatuses.get(params.value.itemId);
+  if (params.value.itemId && disableStatuses.value)
+    return !!disableStatuses.value.get(params.value.itemId);
   return false;
 });
 
@@ -231,7 +230,7 @@ if(errorAndUnfieldedFormIndexes.value)
 
 <template>
   <div class="superwrapper" :class="[`custom-${params.itemId || params.formId}-${params.formId}`]">
-    <div class="form-wrapper" :style="{ 'margin': `0 ${outMarginX}`, }" @mouseenter="onUpOfTheTarget">
+    <div class="form-wrapper" :style="{ 'margin': `0 ${params.outMarginX}`, }" @mouseenter="onUpOfTheTarget">
       <div v-if="params.label">
         <span class="capitalize">{{ params.label }}</span>
         <span v-if="params.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>

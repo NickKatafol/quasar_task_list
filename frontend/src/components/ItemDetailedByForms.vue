@@ -105,16 +105,16 @@ const isBtnDisabled = computed(() => {
         <AI_InputForm v-for="(form, index) of targetItem.fields" 
           :key="index + (form.id || '-5-') + targetItem.id" 
           :content="form.content"
-          :size="form.size"
+          :disableStatuses
+          :errorAndUnfieldedFormIndexes="unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
           :params="{
             ...form, 
             index, 
             formId: form.id, 
             itemId: targetItem.id, 
             pageId, 
-            disableStatuses,
+            outMarginX: '1rem'
           }" 
-          :errorAndUnfieldedFormIndexes="unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
           @form-calling="onFormCallHolder" />
       </div>
 

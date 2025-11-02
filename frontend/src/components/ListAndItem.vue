@@ -178,9 +178,7 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
       <AI_InputForm 
         class="mt-2" 
         :content="filterForm.content"
-        :size="filterForm.size"
-        :outMarginX="filterForm.outMarginX"
-        :params="{...filterForm, index: filterForm.index}"
+        :params="filterForm"
         @form-calling="onFilterFormCallHolder" 
       />
 
