@@ -1,5 +1,10 @@
 import { ref, Ref } from "vue";
 
+type ASize_styleGenerator = Record<UViewportSize, UFieldSizeRange>
+type UViewportSize = 'xs' | 'sm' | 'md' | 'lg';
+type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+
 /**
  * set up the <style>
  * @param {size, itemId, formId} of div
@@ -52,8 +57,3 @@ export function styleGenerator(size: ASize_styleGenerator, itemId: string | numb
     `
   return ``
 }
-
-type ASize_styleGenerator = Record<UViewportSize, UFieldSizeRange>
-type UViewportSize = 'xs' | 'sm' | 'md' | 'lg';
-type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-

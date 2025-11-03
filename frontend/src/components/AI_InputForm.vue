@@ -52,12 +52,17 @@ export type IFormWarnings = Record<keyof IValidation, string>
 export interface IValidation {
   min?: number
   max?: number
-  acceptType?: UFileAcceptedImageType | 'image' | 'pdf'
+  acceptType?: UFileAcceptedImageType | 'image' | UFileAcceptedDocType
 }
 
-type UFileAcceptedImageType = 'jpg' | 'jpeg' | 'gif' | 'webp' | 'svg';
 type UViewportSize = 'xs' | 'sm' | 'md' | 'lg';
 type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
+
+const imgFormats = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'] as const
+type UFileAcceptedImageType = typeof imgFormats[number]
+
+const docFormats = ['pdf'] as const
+type UFileAcceptedDocType = typeof docFormats[number]
 
 const FD = new FormData()
 type AFD = typeof FD
@@ -204,11 +209,13 @@ function onFileHolder({ target }: Event) {
   fileName.value = target.files[0].name;
   const fileType = fileName.value.split('.').pop() || '';
 
-  let allowedFileTypes: string[] = [];
-  if (params.value.validation?.acceptType === 'image') 
-    allowedFileTypes = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg'];
-  if (params.value.validation?.acceptType === 'pdf') 
-    allowedFileTypes = ['pdf'];
+  let allowedFileTypes: Readonly<string[]> = [];
+  
+  if ([...imgFormats, 'image'].includes(params.value.validation?.acceptType || 'notUndefinet')) 
+    allowedFileTypes = imgFormats;
+  // @ts-expect-error: ts
+  if (docFormats.includes(params.value.validation?.acceptType || 'notUndefinet')) 
+    allowedFileTypes = docFormats;
 
   if (!allowedFileTypes.includes(fileType))
     warnings.value.acceptType = `Get allowed only ${allowedFileTypes.join(', ')}. Not the ${fileType}.`;
