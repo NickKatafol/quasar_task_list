@@ -13,6 +13,8 @@ const routes: RouteRecordRaw[] = [
           pathToPage: '../pages/Task1',
           detailedItemComponentName: 'ItemDetailedByForms',
           itemCardComponentName: 'ItemCard',
+          inputComponentName: 'AI_InputForm',
+          formMarginX: '1rem'
         }
       }
     ],

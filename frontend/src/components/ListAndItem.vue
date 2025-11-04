@@ -5,10 +5,14 @@ export interface IListAndItemProps {
   pathToPage: string
   detailedItemComponentName: string
   itemCardComponentName: string
+  inputComponentName: string
+  formMarginX: string
 }
 
 interface IFormOutput_ListAndItem {
-  val: any
+  formIndex: number
+  val: string
+  warning: string
 };
 
 interface ICollectionItem_ListAndItem {
@@ -22,10 +26,9 @@ interface ICollectionItem_ListAndItem {
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
-import AI_InputForm from "./AI_InputForm.vue";
 // import debounce from "src/utils/debounce";
 
-const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName } = defineProps<IListAndItemProps>()
+const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName, inputComponentName, formMarginX } = defineProps<IListAndItemProps>()
 
 //0. import the detailedItemComponent and its specific Store and APIs.
 
@@ -34,7 +37,8 @@ const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName } =
 //Dependency Inversion at SOLID principles.
 
 const DetailedItem = await defineAsyncComponent(() => import(`./${detailedItemComponentName}.vue`))
-const ItemCard = await defineAsyncComponent(() => import(`./${itemCardComponentName}.vue`))
+const CollectionItemCard = await defineAsyncComponent(() => import(`./${itemCardComponentName}.vue`))
+const IQ_Input = await defineAsyncComponent(() => import(`./${inputComponentName}.vue`))
 
 let useStore: any = null
 await import(`${pathToPage}/stores/${pageId}Store`)
@@ -44,6 +48,14 @@ const STORE = useStore();
 let API: any = null
 await import(`${pathToPage}/APIsTypes/${pageId}APIs`)
   .then(api => API = api[`E${pageId}APIs`])
+
+
+let adaptClass: any = {}
+await import(`${pathToPage}/types/${pageId}AdaptClass`)
+  .then(cl => {
+    if(cl)
+      adaptClass = cl[`${pageId}AdaptClass`]
+  })
 
 
 //1. Common data
@@ -68,13 +80,8 @@ await STORE.getCollection(API.getCollection)
   })
 
 const collectionList = computed(() => {
-  if (filterForm.value?.content && filterForm.value?.validation?.min)
-    if (filterForm.value.content?.length >= filterForm.value.validation.min)
-      return STORE.collection.filter((item: ICollectionItem_ListAndItem) => {
-        if (filterForm.value?.content)
-          return item.name.toLowerCase().includes(filterForm.value.content.toLowerCase());
-        return true;
-      });
+  if(!filterForm.value.warning && filterForm.value.content)
+    return STORE.collection.filter((item: ICollectionItem_ListAndItem) => item.name.toLowerCase().includes(filterForm.value.content.toLowerCase()))
   return STORE.collection;
 });
 
@@ -91,9 +98,9 @@ const filterForm = ref({
   content: "",
   formId: "filterForm",
   type: "inputText",
-  validation: {
-    min: 3,
-    max: 300,
+  validator: (val: string) => {
+    if (val.length < 3 && val.length > 0)
+      return `minimum line length: 3 characters`;
   },
   size: {
     lg: 12,
@@ -103,7 +110,9 @@ const filterForm = ref({
   },
   index: 0,
   icon: "search",
-  outMarginX: '0rem',
+  formMarginX: '0rem',
+  warning: ''
+
 })
 
 
@@ -119,8 +128,9 @@ async function onItemListHolder(ev: Event) {
   if (!itemId || itemId === activeItemId.value)
     return;
 
-  activeItemId.value = itemId;
+  isItemLoaded.value = false;
   runDetailedItemComponentAppearance.value = false;
+  activeItemId.value = itemId;
 }
 
 /**
@@ -129,25 +139,10 @@ async function onItemListHolder(ev: Event) {
 watch(activeItemId, async (newId) => {
   isItemLoaded.value = false;
 
-  await STORE.getItem(API.getItem, newId)
+  await STORE.getItem(API.getItem, newId, adaptClass, {pageId, formMarginX})
     .then((item: ICollectionItem_ListAndItem) => {
-      //Push the header as a additional field on the top of the fields.
-      if (item && item.fields)
-        STORE.retriveItem(item.id).fields.unshift({
-          id: '1-0',
-          type: 'paragraph',
-          content: item.name,
-          size: {
-            lg: 12,
-            md: 12,
-            sm: 12,
-            xs: 12,
-          },
-          isTitle: true
-        })
-
       isItemLoaded.value = true
-      setTimeout(() => (runDetailedItemComponentAppearance.value = true), 20);
+      setTimeout(() => (runDetailedItemComponentAppearance.value = true), 200);
     })
 }, {
   immediate: true,
@@ -160,6 +155,7 @@ watch(activeItemId, async (newId) => {
  */
 function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
   filterForm.value.content = pl.val;
+  filterForm.value.warning = pl.warning;
 };
 </script>
 
@@ -175,7 +171,7 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
         {{ $t(`${pageId}.${listTitle}`) }}
       </header>
 
-      <AI_InputForm 
+      <IQ_Input
         class="mt-2" 
         :content="filterForm.content"
         :params="filterForm"
@@ -183,7 +179,7 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
       />
 
       <div v-if="collectionList.length" :class="{ show: runListCascadeAppearance }" @click="onItemListHolder">
-        <ItemCard v-for="(item, ind) of collectionList" 
+        <CollectionItemCard v-for="(item, ind) of collectionList" 
           :key="ind + 'list'" 
           v-memo="[item.id, item.id === activeItemId]"
           :isItemActive="item.id === activeItemId" 
@@ -198,10 +194,12 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
       </div>
     </section>
 
-    <section :class="{ show: runDetailedItemComponentAppearance }"
-      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex">
-      <DetailedItem :activeItemId :pageId :pathToPage class="item-section" />
-      <q-spinner-ios v-if="!isItemLoaded" color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
+    <section 
+      :class="{ show: runDetailedItemComponentAppearance }"
+      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex"
+    >
+      <DetailedItem v-if="isItemLoaded" :activeItemId :pageId :pathToPage class="item-section" />
+      <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
     </section>
   </q-page>
 </template>

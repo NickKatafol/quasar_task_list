@@ -7,10 +7,9 @@ declare module 'pinia' {
   export interface PiniaCustomProperties {
     items: Ref<IBaseStoreItem[]>
     collection: Ref<IBaseStoreCollectionItem[]>
-    getItem: (url: string, itemId: IBaseStoreItem['id']) => Promise<IBaseStoreItem>
+    getItem: (url: string, itemId: IBaseStoreItem['id']) => Promise<boolean>
     getCollection: (url: string) => Promise<boolean>
     postItem: (url: string, itemId: IBaseStoreItem['id']) => Promise<boolean>
-    retriveItem: (itemId: IBaseStoreItem['id']) => IBaseStoreItem
   }
 };
 

@@ -1,6 +1,6 @@
 // collectTheErrorsToTheMessage
 export interface IField_collector {
-  warnings: {[k: string]: string}
+  warning: string
   type: 'paragraph' | any
   optional: boolean
   content: any 
@@ -21,16 +21,16 @@ export function collectTheErrorsToTheMessage(fields: IField_collector[]): { msg:
 
   if (fields)
     for (let i = 0; i < fields.length; i++) {
-      let warningsFixed = fields[i]?.warnings || { min: '', max: '', acceptType: '' }
+      let warningsFixed = fields[i]?.warning || { min: '', max: '', acceptType: '' }
 
       // @ts-expect-error: it was checked above.
       if (!(fields[i].type === 'paragraph' || fields[i].optional))
         formsIndexRequired.add(i);
       if (fields[i]?.optional)
         formsIndexOptional.add(i);
-      if (fields[i]?.content && !countTheErrors(warningsFixed))
+      if (fields[i]?.content && !fields[i]?.warning)
         formsIndexGetFielded.add(i);
-      if (countTheErrors(warningsFixed))
+      if (fields[i]?.warning)
         formsIndexError.add(i);
     };
 
@@ -50,17 +50,3 @@ export function collectTheErrorsToTheMessage(fields: IField_collector[]): { msg:
 }
 
 
-// countTheErrors
-/**
- * count the form errors in 'warnings'.
- * @param { {[k: string]: string} } warnings
- * @returns { number } count of the errors
- */
-export function countTheErrors(warnings: {[k: string]: string}): number {
-  let count = 0;
-  for (const [key, val] of Object.entries(warnings)) {
-    if (val)
-      count += 1;
-  };
-  return count;
-};

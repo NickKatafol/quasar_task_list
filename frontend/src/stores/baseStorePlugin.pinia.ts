@@ -9,7 +9,7 @@ export interface IBaseStoreCollectionItem {id: number}
 
 export const BaseStorePlugin = (context: PiniaPluginContext) => {
   // base state
-  const items = ref<IBaseStoreItem[]>([]);            // single items e.g. books ready to use again.
+  const items = ref<IBaseStoreItem[]>([]);                // single items e.g. books ready to use again.
   const collection = ref<IBaseStoreCollectionItem[]>([]); // array of item announcements e.g. book introductions.
 
   // util
@@ -56,12 +56,12 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {enum} url API endpoint
    * @returns {Promise}
    */
-  const getItem = async (url: string, itemId: IBaseStoreItem['id']): Promise<IBaseStoreItem> => {
+  const getItem = async (url: string, itemId: IBaseStoreItem['id'], adaptClass: any, classParameters: any): Promise<boolean> => {
     //Preventing an innesesary fetch while the item is downloaded already
     const isItem = items.value.some((item: IBaseStoreItem) => item.id === itemId);
 
     if (isItem) {
-      return {id: itemId};
+      return true;
     }
 
     const fullURL = url.replace(/:[^/]+/, String(itemId));
@@ -71,18 +71,17 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       .then(async (response: AxiosResponse<any>) => {
         await handleApiResponse<any>(response);
 
-        items.value.push(response.data.data[0]);
+        items.value.push(adaptClass ? new adaptClass(response.data.data[0], classParameters) : response.data.data[0]);
 
         handleApiSuccess(`${context.store.$id} retrieved the Item successfully`);
-        return response.data.data[0];
+        return true;
       })
       .catch(() => {
         handleApiError(`error getting ${context.store.$id}`);
-        return {id: null};
+        return false;
       })
-      // @ts-expect-error: TS
-      .finally((item: IBaseStoreItem | null) => {
-        return item
+      .finally((isSuccess: boolean = true) => {
+        return isSuccess;
       });
   };
 
@@ -91,12 +90,14 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
    * @param {Enum} url API endpoint
    * @returns {Promise}
    */
-  const postItem = async (url: string, itemId: IBaseStoreItem['id']): Promise<boolean> => {
+  const postItem = async (url: string, itemId: IBaseStoreItem['id'], adaptClass: any): Promise<boolean> => {
     const fullURL = url.replace(/:[^/]+/, String(itemId));
     const item = items.value.filter((item: IBaseStoreItem) => item.id === itemId);
 
+    const pl = adaptClass ? new adaptClass(item) : item
+
     return await api
-      .post(fullURL, item)
+      .post(fullURL, pl)
       .then(async (response: AxiosResponse<{ message: string, status: boolean }>) => {
         await handleApiResponse<{ message: string, status: boolean }>(response);
 
@@ -143,7 +144,6 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
   };
 
 
-  const retriveItem = (itemId: IBaseStoreItem['id']) => items.value.find((item: IBaseStoreItem) => item?.id === itemId);
 
   return {
     // State
@@ -154,6 +154,5 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
     getItem,
     getCollection,
     postItem,
-    retriveItem
   };
 };

@@ -8,7 +8,7 @@ export interface IItemDetailedByFormsProps {
 export interface IFormOutput_IDByForms {
   formIndex: number
   val: any
-  warnings: {[k: string]: string}
+  warning: string
 }
 </script>
 
@@ -35,11 +35,11 @@ const disableStatuses = computed(() => STORE.disableStatuses);
 
 const targetItem = computed(() => {
   unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = [];
-  return STORE.retriveItem(activeItemId);
+  return STORE.RETRIEVE_ITEM(activeItemId);
 })
 
 function onFormCallHolder(formOutput: IFormOutput_IDByForms) {
-  STORE.UPGRATE_ITEM({ activeItemId, formOutput });
+  STORE.UPGRADE_ITEM({ activeItemId, formOutput });
 };
 
 
@@ -80,7 +80,6 @@ async function onFormSubmit() {
     }
   }
 
-  // @ts-ignore: TS wrong
   await STORE.postItem(API.postItem, targetItem.value.id)
     .then((isSuccess: boolean) => {
       if (isSuccess && targetItem.value)
@@ -88,11 +87,15 @@ async function onFormSubmit() {
     });
 }
 
+//4. Validation
 const isBtnDisabled = computed(() => {
   if (targetItem?.value?.id)
     return STORE.GET_DISABLE_STATUS(targetItem.value.id);
   return false;
 });
+
+
+
 
 </script>
 
@@ -107,14 +110,7 @@ const isBtnDisabled = computed(() => {
           :content="form.content"
           :disableStatuses
           :errorAndUnfieldedFormIndexes="unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
-          :params="{
-            ...form, 
-            index, 
-            formId: form.id, 
-            itemId: targetItem.id, 
-            pageId, 
-            outMarginX: '1rem'
-          }" 
+          :params="form" 
           @form-calling="onFormCallHolder" />
       </div>
 

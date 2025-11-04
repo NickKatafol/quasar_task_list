@@ -15,7 +15,7 @@ export interface ICollectionItem {
 export interface IItemField {
   content?: any     //it will be the output of ANY the forms. 
   id?: string
-  type?: UFieldType
+  type: UFieldType
   label?: string
   optional?: boolean
   options?: { value: string, label: string }[]

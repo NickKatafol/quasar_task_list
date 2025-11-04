@@ -8,7 +8,7 @@ function mounter({ type, optional }: any) {
     props: {
       content: 'Paragraph mode. Lorem.',
       size: { lg: 12, md: 12, sm: 12, xs: 12 },
-      outMarginX: '1rem',
+      formMarginX: '1rem',
       errorAndUnfieldedFormIndexes: [3],
 
       params: {
