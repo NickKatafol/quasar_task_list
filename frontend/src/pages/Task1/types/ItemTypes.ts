@@ -23,6 +23,7 @@ export interface IItemField {
     min?: number
     max?: number
     acceptType?: UFileAcceptedType
+    acceptableFileTypes?: string[]
   }
   size?: {
     xs?: UFieldSizeRange

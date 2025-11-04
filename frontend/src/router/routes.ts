@@ -14,7 +14,8 @@ const routes: RouteRecordRaw[] = [
           detailedItemComponentName: 'ItemDetailedByForms',
           itemCardComponentName: 'ItemCard',
           inputComponentName: 'AI_InputForm',
-          formMarginX: '1rem'
+          formMarginX: '1rem',
+          validatorSetPath: '../../../utils/validators/validatorSet'
         }
       }
     ],

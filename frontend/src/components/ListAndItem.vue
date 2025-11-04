@@ -7,6 +7,7 @@ export interface IListAndItemProps {
   itemCardComponentName: string
   inputComponentName: string
   formMarginX: string
+  validatorSetPath: string
 }
 
 interface IFormOutput_ListAndItem {
@@ -28,7 +29,7 @@ interface ICollectionItem_ListAndItem {
 import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
 // import debounce from "src/utils/debounce";
 
-const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName, inputComponentName, formMarginX } = defineProps<IListAndItemProps>()
+const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName, inputComponentName, formMarginX, validatorSetPath } = defineProps<IListAndItemProps>()
 
 
 //0. import the components,specific Store and APIs.
@@ -135,7 +136,7 @@ async function onItemListHolder(ev: Event) {
 watch(activeItemId, async (newId) => {
   isItemLoaded.value = false;
 
-  await STORE.getItem(API.getItem, newId, adaptClass, {pageId, formMarginX})
+  await STORE.getItem(API.getItem, newId, adaptClass, {pageId, formMarginX, validatorSetPath})
     .then((item: ICollectionItem_ListAndItem) => {
       isItemLoaded.value = true
       setTimeout(() => (runDetailedItemComponentAppearance.value = true), 200);

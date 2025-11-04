@@ -8,6 +8,7 @@ export interface ITask1AdaptClass extends Omit<IItem, 'fields'> {
 export interface IAdaptClassParam {
   pageId: string
   formMarginX: string
+  validatorSetPath: string
 }
 
 export class Task1AdaptClass {
@@ -49,45 +50,40 @@ export class Task1AdaptClass {
 
       field.formMarginX = params.formMarginX
 
-      let acceptTypes: string[] = []
-      if (field.validation?.acceptType) {
-        if ([...Task1AdaptClass.imgFormats, 'image'].includes(field.validation?.acceptType))
-          acceptTypes = Task1AdaptClass.imgFormats;
-        if (Task1AdaptClass.docFormats.includes(field.validation?.acceptType))
-          acceptTypes = Task1AdaptClass.docFormats;
+      if (field.validation) {
+        if (field.validation?.acceptType) {
+          if (field.validation?.acceptType === 'image')
+            field.validation.acceptableFileTypes = Task1AdaptClass.imgFormats;
+          if (field.validation?.acceptType === 'pdf')
+            field.validation.acceptableFileTypes = ['pdf'];
+        }
+
+        Task1AdaptClass.pipeValidatorGenerator(field.validation, params.validatorSetPath)
+          .then((pipeFunction: (v: any) => string) => field.validator = pipeFunction)
       }
-      field.validator = field.validation && Task1AdaptClass.validatorGenerator(field.validation, acceptTypes)
 
       field.warning = ''
     }
   }
 
-  static validatorGenerator(validation: IItemField['validation'], acceptTypes: string[]) {
-    return function (val: any) {
-      let warning = ``
 
-      if (validation?.min && typeof val === 'string') {
-        if (val?.length < validation?.min && val?.length > 0)
-          warning += `minimum line length: ${validation?.min} characters`;
-        else
-          warning += '';
+  static async pipeValidatorGenerator(validationLimits: IItemField['validation'], validatorSetPath: IAdaptClassParam['validatorSetPath']) {
+    const pipePool: ((v: any) => string)[] = []
+
+    let validatorSet: any = null
+    await import(`${validatorSetPath}`)
+      .then(v => validatorSet = v)
+
+    if (validationLimits)
+      for (const [key, limit] of Object.entries(validationLimits)) {
+        if (key !== 'acceptType')
+          pipePool.push(validatorSet[key](limit))
       }
 
-      if (validation?.max && typeof val === 'string') {
-        if (val?.length > validation?.max)
-          warning += `maximum line length: ${validation?.max} characters`;
-        else
-          warning += '';
-      }
-
-      if (validation?.acceptType) {
-        const fileName = val.name;
-        const fileType = fileName.split('.').pop() || '';
-
-        if (!acceptTypes.includes(fileType))
-          warning += `Get allowed only ${acceptTypes.join(', ')}. Not the ${fileType}.`;
-      }
-      return warning;
+    return function (val: any): string {
+      return pipePool.reduce((lastResponce, ff) => {
+        return `${lastResponce}${lastResponce ? ', ' : ''}${ff(val)}`
+      }, '')
     }
   }
 
@@ -100,7 +96,6 @@ export class Task1AdaptClass {
   };
 
   static imgFormats = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg']
-  static docFormats = ['pdf']
 
 }
 
