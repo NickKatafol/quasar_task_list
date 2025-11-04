@@ -30,15 +30,11 @@ import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
 
 const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName, inputComponentName, formMarginX } = defineProps<IListAndItemProps>()
 
-//0. import the detailedItemComponent and its specific Store and APIs.
 
-//We can implement ListWithItemDetailsPage.vue with ANY kind of DetailedItem Components, dynamicly.
-//The point is the any of DetailedItemComponent should have the same props type.
-//Dependency Inversion at SOLID principles.
-
-const DetailedItem = await defineAsyncComponent(() => import(`./${detailedItemComponentName}.vue`))
-const CollectionItemCard = await defineAsyncComponent(() => import(`./${itemCardComponentName}.vue`))
-const IQ_Input = await defineAsyncComponent(() => import(`./${inputComponentName}.vue`))
+//0. import the components,specific Store and APIs.
+const Dinamic_DetailedItem = await defineAsyncComponent(() => import(`./${detailedItemComponentName}.vue`))
+const Dinamic_CollectionItemCard = await defineAsyncComponent(() => import(`./${itemCardComponentName}.vue`))
+const Dinamic_Input = await defineAsyncComponent(() => import(`./${inputComponentName}.vue`))
 
 let useStore: any = null
 await import(`${pathToPage}/stores/${pageId}Store`)
@@ -157,6 +153,16 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
   filterForm.value.content = pl.val;
   filterForm.value.warning = pl.warning;
 };
+
+/**
+ * it get triggered by the inputs at the item and upgrade the content.
+ * @param {IFormOutput_ListAndItem} the filter parameter
+ */
+function onFormCallHolder(formOutput: IFormOutput_ListAndItem) {
+  STORE.UPGRADE_ITEM({ activeItemId: activeItemId.value, formOutput });
+};
+
+
 </script>
 
 <template>
@@ -171,7 +177,7 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
         {{ $t(`${pageId}.${listTitle}`) }}
       </header>
 
-      <IQ_Input
+      <Dinamic_Input
         class="mt-2" 
         :content="filterForm.content"
         :params="filterForm"
@@ -179,7 +185,7 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
       />
 
       <div v-if="collectionList.length" :class="{ show: runListCascadeAppearance }" @click="onItemListHolder">
-        <CollectionItemCard v-for="(item, ind) of collectionList" 
+        <Dinamic_CollectionItemCard v-for="(item, ind) of collectionList" 
           :key="ind + 'list'" 
           v-memo="[item.id, item.id === activeItemId]"
           :isItemActive="item.id === activeItemId" 
@@ -188,17 +194,33 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
           :data-id="item.id" 
         />
       </div>
-
       <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">
         {{ $t(`${pageId}.filter_are_absent`) }}
       </div>
     </section>
 
-    <section 
-      :class="{ show: runDetailedItemComponentAppearance }"
-      class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex"
+    <section :class="{ show: runDetailedItemComponentAppearance }"
+             class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex"
     >
-      <DetailedItem v-if="isItemLoaded" :activeItemId :pageId :pathToPage class="item-section" />
+      <Dinamic_DetailedItem 
+        v-if="isItemLoaded" 
+        :activeItemId 
+        :pageId 
+        :pathToPage 
+        class="item-section"
+      >
+        <template v-slot="toDinamicInput">         
+          <Dinamic_Input 
+            v-for="(form, index) of toDinamicInput.fields"
+            :key="index + (form.id || '-5-') + toDinamicInput.targetItemId"
+            :content="form.content"
+            :disableStatuses="toDinamicInput.disableStatuses"
+            :errorAndUnfieldedFormIndexes="toDinamicInput.errorAndUnfieldedFormIndexes"
+            :params="form" 
+            @form-calling="onFormCallHolder"
+          />
+        </template> 
+      </Dinamic_DetailedItem>
       <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
     </section>
   </q-page>

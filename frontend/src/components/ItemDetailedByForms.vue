@@ -14,7 +14,6 @@ export interface IFormOutput_IDByForms {
 
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import AI_InputForm from "./AI_InputForm.vue";
 import { Notify } from "quasar";
 import { collectTheErrorsToTheMessage } from "../utils/collectTheErrorsToTheMessage";
 
@@ -31,16 +30,14 @@ await import(`${pathToPage}/APIsTypes/${pageId}APIs`)
 
 
 //1. get the data
-const disableStatuses = computed(() => STORE.disableStatuses);
-
 const targetItem = computed(() => {
   unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = [];
   return STORE.RETRIEVE_ITEM(activeItemId);
 })
 
-function onFormCallHolder(formOutput: IFormOutput_IDByForms) {
-  STORE.UPGRADE_ITEM({ activeItemId, formOutput });
-};
+const warningMessage = ref("");
+const disableStatuses = computed(() => STORE.disableStatuses);
+const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IFormOutput_IDByForms['formIndex'][]>>({});
 
 
 //2. interface adjusting
@@ -59,9 +56,6 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 
 
 //3. Submit 
-const warningMessage = ref("");
-const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IFormOutput_IDByForms['formIndex'][]>>({});
-
 /**
  * Submiting the item up
  */
@@ -87,31 +81,25 @@ async function onFormSubmit() {
     });
 }
 
-//4. Validation
 const isBtnDisabled = computed(() => {
   if (targetItem?.value?.id)
     return STORE.GET_DISABLE_STATUS(targetItem.value.id);
   return false;
 });
 
-
-
-
 </script>
 
 <template>
   <div>
     <div v-if="targetItem">
-      <div
-        v-if="targetItem && targetItem.id && targetItem.fields && disableStatuses && unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
-        class="flex justify-between">
-        <AI_InputForm v-for="(form, index) of targetItem.fields" 
-          :key="index + (form.id || '-5-') + targetItem.id" 
-          :content="form.content"
+      <div class="flex justify-between">
+        <slot class="flex justify-between" 
+          :fields="targetItem.fields"
+          :targetItemId="targetItem.id"
           :disableStatuses
           :errorAndUnfieldedFormIndexes="unionOfErrorAndUnfieldedFormIndexes[activeItemId]"
-          :params="form" 
-          @form-calling="onFormCallHolder" />
+        >
+        </slot>
       </div>
 
       <div v-if="!isParagraphOnlyOnThePage" class="flex mt-4">
@@ -124,3 +112,7 @@ const isBtnDisabled = computed(() => {
 </template>
 
 <style scoped lang="scss"></style>
+
+
+
+

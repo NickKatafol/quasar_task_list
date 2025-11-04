@@ -63,15 +63,10 @@ const pr = withDefaults(defineProps<IAI_InputFormProps>(), {
     formMarginX: '1rem',
     label: '',
     optional: false,
-
-    // validation: undefined,
     validator: (val) => '',
-
-
     acceptType: [],
     placeholder: '',
     icon: undefined,
-
     warning: ''
   }),
 })
@@ -197,8 +192,6 @@ function onFileHolder({ target }: Event) {
   isFileCaptured.value = true;
 }
 
-
-
 </script>
 
 <template>
@@ -252,19 +245,18 @@ function onFileHolder({ target }: Event) {
           class="pb-[0.35rem]">
           <div class="input-container">
             <input 
+              :id="htmlID" 
               v-model="output" 
               :disabled="isDisable" 
               accept="image/*" 
               :type="params.type"
-              :id="htmlID" 
               :placeholder="params.placeholder || ''" 
               class="input-container__input"
               :class="{ 'unvalid': isUnvalid && !isFocusIn }"
               @change="onFileHolder" 
             />
-            <label :for="htmlID" :class="{
-              'input-container__search-icon': params.icon === 'search',
-              'cursor-not-allowed-imp': isDisable }"
+            <label :for="htmlID" 
+                   :class="{ 'input-container__search-icon': params.icon === 'search', 'cursor-not-allowed-imp': isDisable }"
             >
             </label>
           </div>
