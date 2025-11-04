@@ -2,7 +2,7 @@ import type { IAI_InputFormParams } from "src/components/AI_InputForm.vue";
 import type { IItem, IItemField } from "./ItemTypes";
 
 export interface ITask1AdaptClass extends Omit<IItem, 'fields'> {
-  fields: (IAI_InputFormParams & IItemField)[]
+  fields: Task1Field[]    // (IAI_InputFormParams & IItemField)[]
 };
 
 export interface IAdaptClassParam {
@@ -11,61 +11,51 @@ export interface IAdaptClassParam {
   validatorSetPath: string
 }
 
-export class Task1AdaptClass {
-  item: ITask1AdaptClass
-  id: number
+export class Task1Field implements IAI_InputFormParams {
+  content: any
+  index: number | undefined
+  formId: string | undefined
+  id: string | undefined
+  itemId: number | undefined
+  pageId: string | undefined
+  type: 'paragraph' | "text" | "file" | "select" | "textarea" 
+  size: any
+  formMarginX: string
+  label: string | undefined
+  optional: boolean | undefined
+  options: { value: string, label: string }[] | undefined 
+  validation: any
+  validator: ((val: any) => string) | undefined
+  placeholder: string | undefined
+  icon: 'search' | 'attachment' | undefined
+  isTitle: boolean | undefined
+  warning = ''
 
-  constructor(initItem: IItem, params: IAdaptClassParam) {
-    //1. catch the initial data
-    this.item = JSON.parse(JSON.stringify(initItem))
-    this.id = initItem.id
+  constructor(field: IItemField, index: number, itemId: number, params: IAdaptClassParam) {
+    for(const [key, val] of Object.entries(field)) {
+      this[key] = val
+    }
 
-    //2. Push the header as a additional field on the top of the fields.
-    this.item.fields.unshift({
-      formId: 'title-0',
-      type: 'paragraph',
-      content: this.item.name,
-      size: {
-        lg: 12,
-        md: 12,
-        sm: 12,
-        xs: 12,
-      },
-      isTitle: true
-    })
+    this.content = field.content || ''
+    this.index = index
+    this.formId = field.id || 'title'
+    this.itemId = itemId
+    this.pageId = params.pageId
+    this.type = Task1Field.HTMLInputType[field.type] as 'paragraph' | "text" | "file" | "select" | "textarea" 
+    this.formMarginX = params.formMarginX
 
-    //3. fix the fields
-    let index = 0;
-
-    for (let field of this.item.fields) {
-      field.content = field.content || ''
-      field.index = index
-      index++
-
-      field.formId = field.id || 'title'
-      field.itemId = this.item.id
-      field.pageId = params.pageId
-
-      field.type = Task1AdaptClass.HTMLInputType[field.type]
-
-      field.formMarginX = params.formMarginX
-
-      if (field.validation) {
-        if (field.validation?.acceptType) {
-          if (field.validation?.acceptType === 'image')
-            field.validation.acceptableFileTypes = Task1AdaptClass.imgFormats;
-          if (field.validation?.acceptType === 'pdf')
-            field.validation.acceptableFileTypes = ['pdf'];
-        }
-
-        Task1AdaptClass.pipeValidatorGenerator(field.validation, params.validatorSetPath)
-          .then((pipeFunction: (v: any) => string) => field.validator = pipeFunction)
+    if (field.validation) {
+      if (field.validation?.acceptType) {
+        if (field.validation?.acceptType === 'image')
+          this.validation.acceptableFileTypes = Task1Field.imgFormats;
+        if (field.validation?.acceptType === 'pdf')
+          this.validation.acceptableFileTypes = ['pdf'];
       }
 
-      field.warning = ''
+      Task1Field.pipeValidatorGenerator(field.validation, params.validatorSetPath)
+        .then((pipeFunction: (v: any) => string) => this.validator = pipeFunction)
     }
   }
-
 
   static async pipeValidatorGenerator(validationLimits: IItemField['validation'], validatorSetPath: IAdaptClassParam['validatorSetPath']) {
     const pipePool: ((v: any) => string)[] = []
@@ -94,9 +84,44 @@ export class Task1AdaptClass {
     'inputSelect': 'select',
     'inputTextArea': 'textarea'
   };
-
+  
   static imgFormats = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg']
+}
 
+
+export class Task1AdaptClass {
+  item: ITask1AdaptClass
+  id: number
+
+  constructor(initItem: IItem, params: IAdaptClassParam) {
+
+    //1. catch the initial data
+    this.id = initItem.id
+    const { fields: initFields, ...rest } = JSON.parse(JSON.stringify(initItem))
+    this.item = { ...rest, fields: [] }
+
+    //2. Push the header as a additional field on the top of the fields.
+    const titleField: IItemField = {
+      id: 'title-0',
+      type: 'paragraph',
+      content: rest.name,
+      size: {
+        lg: 12,
+        md: 12,
+        sm: 12,
+        xs: 12,
+      },
+      isTitle: true
+    }
+    initFields.unshift(titleField)
+
+    //3. fix the fields
+    let index = 0;
+    for (const initField of initFields) {
+      this.item.fields.push(new Task1Field(initField, index, this.id, params))
+      index++
+    }
+  }
 }
 
 

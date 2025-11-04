@@ -23,6 +23,7 @@ const useTask1Store = defineStore('taskStore', () => {
   function UPGRADE_ITEM({ activeItemId, formOutput }: { activeItemId: IItem['id'], formOutput: IFormOutput_Task1Store }) {
     const itemInd = this.items.findIndex((item: IItem) => item.id === activeItemId);
 
+    
     if (this.items &&
       this.items[itemInd] &&
       this.items[itemInd].item?.fields &&

@@ -36,7 +36,7 @@ export interface IFormOutput {
 
 //support types
 const HTMLinputType = ['paragraph', 'text','file','select','textarea'] as const;
-export type UFieldType = typeof HTMLinputType[number]
+export type UFieldType = 'paragraph' | "text" | "file" | "select" | "textarea"  // typeof HTMLinputType[number]
 
 type UViewportSize = 'xs' | 'sm' | 'md' | 'lg';
 type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
