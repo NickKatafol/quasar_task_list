@@ -155,14 +155,6 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
   filterForm.value.warning = pl.warning;
 };
 
-/**
- * it get triggered by the inputs at the item and upgrade the content.
- * @param {IFormOutput_ListAndItem} the filter parameter
- */
-function onFormCallHolder(formOutput: IFormOutput_ListAndItem) {
-  STORE.UPGRADE_ITEM({ activeItemId: activeItemId.value, formOutput });
-};
-
 
 </script>
 
@@ -218,7 +210,6 @@ function onFormCallHolder(formOutput: IFormOutput_ListAndItem) {
             :disableStatuses="toDinamicInput.disableStatuses"
             :errorAndUnfieldedFormIndexes="toDinamicInput.errorAndUnfieldedFormIndexes"
             :params="form" 
-            @form-calling="onFormCallHolder"
           />
         </template> 
       </Dinamic_DetailedItem>

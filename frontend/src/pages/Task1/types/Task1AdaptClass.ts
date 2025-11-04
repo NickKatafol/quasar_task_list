@@ -1,8 +1,9 @@
 import type { IAI_InputFormParams } from "src/components/AI_InputForm.vue";
 import type { IItem, IItemField } from "./ItemTypes";
+import type { IFormOutput_Task1Store } from "../stores/Task1Store";
 
 export interface ITask1AdaptClass extends Omit<IItem, 'fields'> {
-  fields: Task1Field[]    // (IAI_InputFormParams & IItemField)[]
+  fields: Task1Field[]
 };
 
 export interface IAdaptClassParam {
@@ -18,12 +19,12 @@ export class Task1Field implements IAI_InputFormParams {
   id: string | undefined
   itemId: number | undefined
   pageId: string | undefined
-  type: 'paragraph' | "text" | "file" | "select" | "textarea" 
+  type: 'paragraph' | "text" | "file" | "select" | "textarea"
   size: any
   formMarginX: string
   label: string | undefined
   optional: boolean | undefined
-  options: { value: string, label: string }[] | undefined 
+  options: { value: string, label: string }[] | undefined
   validation: any
   validator: ((val: any) => string) | undefined
   placeholder: string | undefined
@@ -32,7 +33,8 @@ export class Task1Field implements IAI_InputFormParams {
   warning = ''
 
   constructor(field: IItemField, index: number, itemId: number, params: IAdaptClassParam) {
-    for(const [key, val] of Object.entries(field)) {
+    for (const [key, val] of Object.entries(field)) {
+      // @ts-expect-error: ts
       this[key] = val
     }
 
@@ -41,7 +43,7 @@ export class Task1Field implements IAI_InputFormParams {
     this.formId = field.id || 'title'
     this.itemId = itemId
     this.pageId = params.pageId
-    this.type = Task1Field.HTMLInputType[field.type] as 'paragraph' | "text" | "file" | "select" | "textarea" 
+    this.type = Task1Field.HTMLInputType[field.type] as 'paragraph' | "text" | "file" | "select" | "textarea"
     this.formMarginX = params.formMarginX
 
     if (field.validation) {
@@ -55,6 +57,11 @@ export class Task1Field implements IAI_InputFormParams {
       Task1Field.pipeValidatorGenerator(field.validation, params.validatorSetPath)
         .then((pipeFunction: (v: any) => string) => this.validator = pipeFunction)
     }
+  }
+
+  UPGRADE_ITEM(formOutput : IFormOutput_Task1Store ) {
+      this.content = formOutput.val;
+      this.warning = formOutput.warning;
   }
 
   static async pipeValidatorGenerator(validationLimits: IItemField['validation'], validatorSetPath: IAdaptClassParam['validatorSetPath']) {
@@ -84,7 +91,7 @@ export class Task1Field implements IAI_InputFormParams {
     'inputSelect': 'select',
     'inputTextArea': 'textarea'
   };
-  
+
   static imgFormats = ['png', 'jpg', 'jpeg', 'gif', 'webp', 'svg']
 }
 

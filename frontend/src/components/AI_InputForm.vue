@@ -25,6 +25,7 @@ export interface IAI_InputFormParams {
   icon?: 'search' | 'attachment' | undefined
   isTitle?: boolean | undefined
   warning?: string | undefined
+  UPGRADE_ITEM: ((v: any) => void) | undefined
 }
 
 // output
@@ -36,7 +37,7 @@ export interface IFormOutput {
 
 //support types
 const HTMLinputType = ['paragraph', 'text','file','select','textarea'] as const;
-export type UFieldType = 'paragraph' | "text" | "file" | "select" | "textarea"  // typeof HTMLinputType[number]
+export type UFieldType = typeof HTMLinputType[number]
 
 type UViewportSize = 'xs' | 'sm' | 'md' | 'lg';
 type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
@@ -67,7 +68,8 @@ const pr = withDefaults(defineProps<IAI_InputFormProps>(), {
     acceptType: [],
     placeholder: '',
     icon: undefined,
-    warning: ''
+    warning: '',
+    UPGRADE_ITEM: undefined
   }),
 })
 
@@ -154,6 +156,10 @@ const output = computed<string>({
       if(params.value.validator)
         warning.value = params.value.validator(val);
       if (params.value.index != null)
+
+      if(params.value.UPGRADE_ITEM)
+        params.value.UPGRADE_ITEM({ formIndex: params.value.index, val, warning: warning.value })
+      else
         emits('form-calling', { formIndex: params.value.index, val, warning: warning.value });
     }
   }
@@ -183,11 +189,18 @@ function onFileHolder({ target }: Event) {
   }
 
   if (params.value.index != null)
-    emits('form-calling', { 
-      formIndex: params.value.index, 
-      val: warning.value ? null : fd, 
-      warning: warning.value 
-    });
+    if(params.value.UPGRADE_ITEM)
+      params.value.UPGRADE_ITEM({ 
+        formIndex: params.value.index, 
+        val: warning.value ? null : fd, 
+        warning: warning.value 
+      })
+    else
+      emits('form-calling', { 
+        formIndex: params.value.index, 
+        val: warning.value ? null : fd, 
+        warning: warning.value 
+      });
 
   isFileCaptured.value = true;
 }

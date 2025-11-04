@@ -71,7 +71,11 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
       .then(async (response: AxiosResponse<any>) => {
         await handleApiResponse<any>(response);
 
-        items.value.push(adaptClass ? new adaptClass(response.data.data[0], classParameters) : response.data.data[0]);
+        items.value.push(
+          adaptClass ?
+          new adaptClass(response.data.data[0], classParameters) : 
+          response.data.data[0]
+        );
 
         handleApiSuccess(`${context.store.$id} retrieved the Item successfully`);
         return true;
