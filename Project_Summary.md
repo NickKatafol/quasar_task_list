@@ -13,11 +13,11 @@ The final version demonstrates significant improvements in architecture, scalabi
 All components have been fully reusabile.
     • Adherence to all five **SOLID** principles across components and utilities.
     • Code is **splitted** into independent and reusable modules, components and utilities.
-    • Implementation of ES6 **classes**.
-      It makes possible to avoid hardcoding specific data parameters — such as **"image"** file types or **“inputText**” form types — thereby giving the <input> component full reusability across various contexts.
     • Eliminated **side effects, hardcoded values and parameters, and static dependencies**.
     • Clearly defined **inputs/props** and **outputs/emits** using TypeScript.
     • Extensive **TypeScript** coverage.
+    • Implementation of ES6 **classes**.
+      It makes possible to avoid hardcoding specific data parameters — such as **"image"** file types or **“inputText**” form types — thereby giving the <input> component full reusability across various contexts.
     • **JSDoc** documentation implemented.
 
 
@@ -26,7 +26,7 @@ All components have been fully reusabile.
     • Structured according to **Domain-Driven Design** methodology for a robust architecture.
     • Implementation of **Pure Functions** with no side effects, ensuring predictable behavior.
     • Full **TypeScript** integration for type consistency.
-    • Clear and short code leveraging of JavaScript/Vue best practices - **set, map, promice, Closers function, Pipe function, slots, v-for**, etc.
+    • Clear and short code leveraging of JavaScript/Vue best practices - **set, map, promise, Closer function, Pipe function, slots, v-for**, etc.
     • HTML was optimized to the **minimal effective templates**.
 
     • Implementation of ES6 **class methods**.
@@ -38,9 +38,9 @@ It allows for **direct field mutation** without relying heavily on Pinia helpers
 
 3. Performance Optimization
     • **Memoization** to eliminate redundant HTTP requests.
-    • Prevention of **memory leaks**.
+    • Prevention of **memory leak**.
     • Use of **shallowRef** for lightweight reactivity.
-    • Code spliting by **Lazy Loading**.
+    • Build spliting by **Lazy Loading**.
     • Render optimization using **v-memo** and **prop-level** optimizations to reduce unnecessary re-renders.
     • Centralized **event listener management** for a list of targets.
 
@@ -56,7 +56,7 @@ It allows for **direct field mutation** without relying heavily on Pinia helpers
     • **Autofocus** where applicable to improve user interaction.
 
 
-5. Code Reliability and Quality Assurance
+5. Code Reliability
     • **TypeScript** leveraging interfaces, aliases, enums, generics.
     • Full compliance with **SOLID** principles.
     • Clean, short, and maintainable **code structure**.
