@@ -1,53 +1,51 @@
 <script lang="ts">
 // input
 export interface IAI_InputFormProps {
-  content?: any
-  errorAndUnfieldedFormIndexes?: number[]
-  disableStatuses?: Map<IAI_InputFormParams['itemId'], boolean>
-  params?: IAI_InputFormParams
-};
+  content?: any;
+  errorAndUnfieldedFormIndexes?: number[];
+  disableStatuses?: Map<IAI_InputFormParams["itemId"], boolean>;
+  params?: IAI_InputFormParams;
+}
 
 export interface IAI_InputFormParams {
-  content?: any
-  index?: number | undefined
-  formId?: string | undefined
-  id?: string | undefined
-  itemId?: number | undefined
-  pageId?: string | undefined
-  type: UFieldType
-  size?: Record<UViewportSize, UFieldSizeRange>
-  formMarginX?: string
-  label?: string | undefined
-  optional?: boolean | undefined
-  options?: { value: string, label: string }[] | undefined 
-  validator?: ((val: any) => string) | undefined
-  placeholder?: string | undefined
-  icon?: 'search' | 'attachment' | undefined
-  isTitle?: boolean | undefined
-  warning?: string | undefined
-  UPGRADE_ITEM: ((v: any) => void) | undefined
+  content?: any;
+  index?: number | undefined;
+  formId?: string | undefined;
+  id?: string | undefined;
+  itemId?: number | undefined;
+  pageId?: string | undefined;
+  type: UFieldType;
+  size?: Record<UViewportSize, UFieldSizeRange>;
+  formMarginX?: string;
+  label?: string | undefined;
+  optional?: boolean | undefined;
+  options?: { value: string; label: string }[] | undefined;
+  validator?: ((val: any) => string) | undefined;
+  placeholder?: string | undefined;
+  icon?: "search" | "attachment" | undefined;
+  isTitle?: boolean | undefined;
+  warning?: string | undefined;
+  UPGRADE_ITEM: ((v: any) => void) | undefined;
 }
 
 // output
 export interface IFormOutput {
-  formIndex: number
-  val: any
-  warning: string
-};
+  formIndex: number;
+  val: any;
+  warning: string;
+}
 
 //support types
-const HTMLinputType = ['paragraph', 'text','file','select','textarea'] as const;
-export type UFieldType = typeof HTMLinputType[number]
+const HTMLinputType = ["paragraph", "text", "file", "select", "textarea"] as const;
+export type UFieldType = typeof HTMLinputType[number];
 
-type UViewportSize = 'xs' | 'sm' | 'md' | 'lg';
+type UViewportSize = "xs" | "sm" | "md" | "lg";
 type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
-
 </script>
-
 
 <script setup lang="ts">
 import { setCSSUp } from 'src/utils/styleUtils';
-import { computed, onUnmounted, ref, type ShallowRef, shallowRef, toRefs, watch } from 'vue';
+import { computed, nextTick, onUnmounted, ref, type ShallowRef, shallowRef, toRefs, watch } from 'vue';
 
 //1. common
 const pr = withDefaults(defineProps<IAI_InputFormProps>(), {
@@ -133,13 +131,14 @@ const isDisable = computed<boolean>(() => {
 
 
 //5. Data output
+const buffer = ref('')
 const output = computed<string>({
-  get() {
-    if (params.value.warning) 
+  get(oldVal) {
+    if (params.value.warning)
       warning.value = params.value.warning
 
     if (params.value.type !== 'file')
-      return content.value;
+      return buffer.value
     else {
       if (content.value) {
         isFileCaptured.value = true;
@@ -151,16 +150,23 @@ const output = computed<string>({
       return '';
     }
   },
-  set(val) {
+  async set(val_) {
     if (params.value.type !== 'file') {
+      let val = val_
+
+      //active validation for a start space
+      buffer.value = val
+      val = val.replace(/^ +/, '')
+      await nextTick()
+      buffer.value = val
+
       if(params.value.validator)
         warning.value = params.value.validator(val);
       if (params.value.index != null)
-
-      if(params.value.UPGRADE_ITEM)
-        params.value.UPGRADE_ITEM({ formIndex: params.value.index, val, warning: warning.value })
-      else
-        emits('form-calling', { formIndex: params.value.index, val, warning: warning.value });
+        if(params.value.UPGRADE_ITEM)
+          params.value.UPGRADE_ITEM({ formIndex: params.value.index, val, warning: warning.value })
+        else
+          emits('form-calling', { formIndex: params.value.index, val, warning: warning.value });
     }
   }
 });
@@ -190,48 +196,58 @@ function onFileHolder({ target }: Event) {
 
   if (params.value.index != null)
     if(params.value.UPGRADE_ITEM)
-      params.value.UPGRADE_ITEM({ 
-        formIndex: params.value.index, 
-        val: warning.value ? null : fd, 
-        warning: warning.value 
+      params.value.UPGRADE_ITEM({
+        formIndex: params.value.index,
+        val: warning.value ? null : fd,
+        warning: warning.value
       })
     else
-      emits('form-calling', { 
-        formIndex: params.value.index, 
-        val: warning.value ? null : fd, 
-        warning: warning.value 
+      emits('form-calling', {
+        formIndex: params.value.index,
+        val: warning.value ? null : fd,
+        warning: warning.value
       });
 
   isFileCaptured.value = true;
 }
-
 </script>
 
 <template>
-  <div class="superwrapper" :class="[`custom-${params.itemId || params.formId}-${params.formId}`]">
-    <div class="form-wrapper" 
-        :style="{ 'margin': `0 ${params.formMarginX}`, }" 
-        @mouseenter="onUpOfTheTarget"
+  <div
+    class="superwrapper"
+    :class="[`custom-${params.itemId || params.formId}-${params.formId}`]"
+  >
+    <div
+      class="form-wrapper"
+      :style="{ margin: `0 ${params.formMarginX}` }"
+      @mouseenter="onUpOfTheTarget"
     >
       <div v-if="params.label">
         <span class="capitalize">{{ params.label }}</span>
         <span v-if="params.optional" class="text-[0.7rem] opacity-80"> (Optional)</span>
       </div>
 
-      <div v-if="params.type === 'paragraph'" :class="{ title: params.isTitle }" class="content">
+      <div
+        v-if="params.type === 'paragraph'"
+        :class="{ title: params.isTitle }"
+        class="content"
+      >
         {{ content }}
       </div>
 
-      <div v-else-if="(params.type === 'select') && params.label" :class="{ 'unvalid': isUnvalid && !isFocusIn }"
-        class="pb-[0.35rem]">
+      <div
+        v-else-if="params.type === 'select' && params.label"
+        :class="{ unvalid: isUnvalid && !isFocusIn }"
+        class="pb-[0.35rem]"
+      >
         <select v-model="output" :disabled="isDisable" class="select-form">
           <option disabled value="">
             Select {{ params.label?.charAt(0).toUpperCase() + params.label?.slice(1) }}
           </option>
-          <option 
-            v-for="(set, ind) of params.options" 
-            :key="ind + 'select'" 
-            :value="set.value" 
+          <option
+            v-for="(set, ind) of params.options"
+            :key="ind + 'select'"
+            :value="set.value"
             :disabled="isDisable"
           >
             {{ set.label }}
@@ -239,37 +255,45 @@ function onFileHolder({ target }: Event) {
         </select>
       </div>
 
-      <div v-else-if="params.type === 'textarea'" class="textarea-wrapper w-full"
-          :class="{ 'unvalid': isUnvalid && !isFocusIn }"
+      <div
+        v-else-if="params.type === 'textarea'"
+        class="textarea-wrapper w-full"
+        :class="{ unvalid: isUnvalid && !isFocusIn }"
       >
-        <textarea 
-          v-model="output" 
-          :disabled="isDisable" 
-          rows="6" 
-          maxlength="400" 
+        <textarea
+          v-model="output"
+          :disabled="isDisable"
+          rows="6"
+          maxlength="400"
           minlength="3"
-          class="border border-gray-500 rounded-[6px] w-full"></textarea>
+          class="border border-gray-500 rounded-[6px] w-full"
+        ></textarea>
       </div>
 
       <div v-else>
-        <div 
+        <div
           v-if="params.type"
-          :class="{ 'unvalid': isUnvalid && !isFocusIn && params.type === 'file' }"
-          class="pb-[0.35rem]">
+          :class="{ unvalid: isUnvalid && !isFocusIn && params.type === 'file' }"
+          class="pb-[0.35rem]"
+        >
           <div class="input-container">
-            <input 
-              :id="htmlID" 
-              v-model="output" 
-              :disabled="isDisable" 
-              accept="image/*" 
+            <input
+              :id="htmlID"
+              v-model="output"
+              :disabled="isDisable"
+              accept="image/*"
               :type="params.type"
-              :placeholder="params.placeholder || ''" 
+              :placeholder="params.placeholder || ''"
               class="input-container__input"
-              :class="{ 'unvalid': isUnvalid && !isFocusIn }"
-              @change="onFileHolder" 
+              :class="{ unvalid: isUnvalid && !isFocusIn }"
+              @change="onFileHolder"
             />
-            <label :for="htmlID" 
-                   :class="{ 'input-container__search-icon': params.icon === 'search', 'cursor-not-allowed-imp': isDisable }"
+            <label
+              :for="htmlID"
+              :class="{
+                'input-container__search-icon': params.icon === 'search',
+                'cursor-not-allowed-imp': isDisable,
+              }"
             >
             </label>
           </div>
@@ -344,25 +368,25 @@ function onFileHolder({ target }: Event) {
         margin-top: rem(4);
       }
 
-      input[type="file"]~label {
+      input[type="file"] ~ label {
         display: flex;
         width: 100%;
         border-radius: rem(4);
         cursor: pointer;
       }
 
-      input[type="file"]~label::before {
+      input[type="file"] ~ label::before {
         display: block;
         width: rem(40);
         height: 100%;
-        content: '';
+        content: "";
         padding-bottom: rem(36);
         background: url(../assets/imgs/att.jpg) no-repeat;
         background-size: contain;
         border-radius: rem(8);
       }
 
-      input[type="file"]~label.cursor-not-allowed-imp {
+      input[type="file"] ~ label.cursor-not-allowed-imp {
         cursor: not-allowed !important;
       }
 
