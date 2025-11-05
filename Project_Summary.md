@@ -15,9 +15,9 @@ All components have been fully reusabile.
     • Code is **splitted** into independent and reusable modules, components and utilities.
     • Implementation of ES6 **classes**.
       It makes possible to avoid hardcoding specific data parameters — such as **"image"** file types or **“inputText**” form types — thereby giving the <input> component full reusability across various contexts.
-    • Eliminated side effects, **hardcoded** values and parameters, and static dependencies.
+    • Eliminated **side effects, hardcoded values and parameters, and static dependencies**.
     • Clearly defined **inputs/props** and **outputs/emits** using TypeScript.
-    • Extensive **TypeScript** coverage, leveraging interfaces, aliases, enums, generics.
+    • Extensive **TypeScript** coverage.
     • **JSDoc** documentation implemented.
 
 
@@ -29,7 +29,7 @@ All components have been fully reusabile.
     • Clear and short code leveraging of JavaScript/Vue best practices - **set, map, promice, Closers function, Pipe function, slots, v-for**, etc.
     • HTML was optimized to the **minimal effective templates**.
 
-    • Implementation of ES6 **classes methods**.
+    • Implementation of ES6 **class methods**.
 It allows for **direct field mutation** without relying heavily on Pinia helpers. It avoids traversing the entire data tree to reach target fields, resulting in improved performance, as confirmed by **Big O** analysis.
 
     • Extensive use of **SCSS**, including custom functions, iterators, mixins, and variables.
@@ -38,7 +38,7 @@ It allows for **direct field mutation** without relying heavily on Pinia helpers
 
 3. Performance Optimization
     • **Memoization** to eliminate redundant HTTP requests.
-    • Prevention of memory leaks.
+    • Prevention of **memory leaks**.
     • Use of **shallowRef** for lightweight reactivity.
     • Code spliting by **Lazy Loading**.
     • Render optimization using **v-memo** and **prop-level** optimizations to reduce unnecessary re-renders.
@@ -57,7 +57,7 @@ It allows for **direct field mutation** without relying heavily on Pinia helpers
 
 
 5. Code Reliability and Quality Assurance
-    • **TypeScript** for a type safety.
+    • **TypeScript** leveraging interfaces, aliases, enums, generics.
     • Full compliance with **SOLID** principles.
     • Clean, short, and maintainable **code structure**.
     • **Variable accessibility** checks.
