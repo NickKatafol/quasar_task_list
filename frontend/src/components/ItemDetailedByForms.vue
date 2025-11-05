@@ -61,11 +61,11 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
  */
 async function onFormSubmit() {
   if (targetItem.value?.fields) {
-    const { msg, unionOfWrong, isSabmitAllowed } = collectTheErrorsToTheMessage(targetItem.value.fields)
+    const { msg, unionOfWrong } = collectTheErrorsToTheMessage(targetItem.value.fields)
     warningMessage.value = msg
     unionOfErrorAndUnfieldedFormIndexes.value[String(activeItemId)] = unionOfWrong
 
-    if (!isSabmitAllowed) {
+    if (unionOfWrong.length) {
       Notify.create({
         type: "negative",
         message: warningMessage.value,

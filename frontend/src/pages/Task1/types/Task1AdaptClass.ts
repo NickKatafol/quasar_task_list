@@ -1,5 +1,5 @@
 import type { IAI_InputFormParams } from "src/components/AI_InputForm.vue";
-import type { IItem, IItemField } from "./ItemTypes";
+import type { IItem, IItemField, UFieldSizeRange, UViewportSize } from "./ItemTypes";
 import type { IFormOutput_Task1Store } from "../stores/Task1Store";
 
 export interface ITask1AdaptClass extends Omit<IItem, 'fields'> {
@@ -20,7 +20,7 @@ export class Task1Field implements IAI_InputFormParams {
   itemId: number | undefined
   pageId: string | undefined
   type: 'paragraph' | "text" | "file" | "select" | "textarea"
-  size: any
+  size: Record<UViewportSize, UFieldSizeRange> | any
   formMarginX: string
   label: string | undefined
   optional: boolean | undefined

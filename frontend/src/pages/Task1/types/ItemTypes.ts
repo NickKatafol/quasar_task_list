@@ -25,12 +25,7 @@ export interface IItemField {
     acceptType?: UFileAcceptedType
     acceptableFileTypes?: string[]
   }
-  size?: {
-    xs?: UFieldSizeRange
-    sm?: UFieldSizeRange
-    md?: UFieldSizeRange
-    lg?: UFieldSizeRange
-  }
+  size?: Record<UViewportSize, UFieldSizeRange>
   isTitle?: boolean
   warnings?: Record<keyof IItemField['validation'], string>
 };
@@ -40,5 +35,8 @@ export type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 export type UResponseStatus = 'completed' | 'open';
 export type UFieldType = 'paragraph' | 'inputText' | 'inputDocument' | 'inputSelect' | 'inputTextArea';
 export type UFileAcceptedType = 'image' | 'pdf';
+
+
+
 
 

@@ -1,4 +1,4 @@
-import { ref, Ref } from "vue";
+import { shallowRef, type ShallowRef } from "vue";
 
 type ASize_styleGenerator = Record<UViewportSize, UFieldSizeRange>
 type UViewportSize = 'xs' | 'sm' | 'md' | 'lg';
@@ -7,11 +7,11 @@ type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 /**
  * set up the <style>
- * @param {size, itemId, formId} of div
- * @returns { styleEl } HTMLStyleElement
+ * @param {size, itemId, formId} of the div
+ * @returns { shallowRef<styleEl> } HTMLStyleElement
  */
 export function setCSSUp(size: ASize_styleGenerator, itemId: string | number = 'itemId', formId: string | number = 'formId') {
-  let styleEl: Ref<HTMLStyleElement | null> = ref(null);
+  let styleEl: ShallowRef<HTMLStyleElement | null> = shallowRef(null);
 
   const style = styleGenerator(size, itemId, formId)
   styleEl.value = document.createElement('style')

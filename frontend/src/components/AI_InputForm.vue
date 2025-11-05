@@ -47,7 +47,7 @@ type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
 
 <script setup lang="ts">
 import { setCSSUp } from 'src/utils/styleUtils';
-import { computed, onUnmounted, Ref, ref, toRefs, watch } from 'vue';
+import { computed, onUnmounted, ref, type ShallowRef, shallowRef, toRefs, watch } from 'vue';
 
 //1. common
 const pr = withDefaults(defineProps<IAI_InputFormProps>(), {
@@ -85,7 +85,7 @@ if (params.value?.formId)
 
 
 //2. CSS
-const {styleEl}: {styleEl: Ref<HTMLStyleElement | null> } = params.value.size ? setCSSUp(params.value.size, params.value.itemId, params.value.formId) : {styleEl: ref(null)}
+const {styleEl}: {styleEl: ShallowRef<HTMLStyleElement | null> } = params.value.size ? setCSSUp(params.value.size, params.value.itemId, params.value.formId) : {styleEl: shallowRef(null)}
 
 onUnmounted(() => {
   if (styleEl.value) {

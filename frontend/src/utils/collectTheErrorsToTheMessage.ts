@@ -9,9 +9,9 @@ export interface IField_collector {
 /**
  * collect the form errors to a message
  * @param {IItemField[]} fields
- * @returns { msg: string, unionOfWrong: number[], isSabmitAllowed: boolean }
+ * @returns { string, number[] } a worning message, an array of the unvalid form indexes
  */
-export function collectTheErrorsToTheMessage(fields: IField_collector[]): { msg: string, unionOfWrong: number[], isSabmitAllowed: boolean } {
+export function collectTheErrorsToTheMessage(fields: IField_collector[]): { msg: string, unionOfWrong: number[]} {
   const formsIndexRequired = new Set<number>();
   const formsIndexOptional = new Set<number>();
   const formsIndexGetFielded = new Set<number>();
@@ -41,12 +41,11 @@ export function collectTheErrorsToTheMessage(fields: IField_collector[]): { msg:
   const emptyValueMessage = `you have ${requiredAndEmptyYet.size} unfilled ${requiredAndEmptyYet.size === 1 ? 'field' : 'fields'}`;
 
   msg = `${formsIndexError.size ? errorMessage : ''} ${(formsIndexError.size && requiredAndEmptyYet.size) ? " & " : ""} ${requiredAndEmptyYet.size ? emptyValueMessage : ''}`;
-  const isSabmitAllowed: boolean = !(formsIndexError.size + requiredAndEmptyYet.size)
 
   const UnfieldedFormIndexes = formsIndexRequired.difference(formsIndexGetFielded);
   unionOfWrong = [...UnfieldedFormIndexes];
 
-  return { msg, unionOfWrong, isSabmitAllowed }
+  return { msg, unionOfWrong }
 }
 
 
