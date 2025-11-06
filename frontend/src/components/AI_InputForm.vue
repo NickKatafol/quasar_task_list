@@ -201,19 +201,12 @@ function onFileHolder({ target }: Event) {
  * helper for onFileHolder & for output to push the output result back to the form.
  */
 function pushUp(val: any, warning: string, params: IAI_InputFormParams ) {
-  if (params.index != null)
-    if(params.UPGRADE_ITEM)
-      params.UPGRADE_ITEM({
-        formIndex: params.index,
-        val,
-        warning
-      })
-    else
-      emits('form-calling', {
-        formIndex: params.index,
-        val,
-        warning
-      });
+  const pl =  { formIndex: params.index || -1, val, warning }
+
+  if(params.UPGRADE_ITEM)
+    params.UPGRADE_ITEM(pl)
+  else
+    emits('form-calling', pl);
 }
 
 </script>
