@@ -160,6 +160,7 @@ const output = computed<string>({
       //preventive validation for avoiding a start space
       buffer.value = val
       val = val.replace(/^ +/, '')
+      val = val.replace(/ +/g, ' ')
       await nextTick()
       buffer.value = val
 
