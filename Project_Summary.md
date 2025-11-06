@@ -1,4 +1,12 @@
-# Project Summary
+Project Summary
+
+# Initial Submission: 
+https://github.com/NickKatafol/IQ-EQ_chalange
+The solution was delivered on schedule, with all required functionality successfully implemented.
+
+# Final Version: 
+https://github.com/NickKatafol/IQ-EQ_chalange_DONE  (please refer to the latest commit)
+The final version demonstrates significant improvements in architecture, scalability, and maintainability, applying best practices across development standards.
 
 
 1. Reusability
@@ -10,7 +18,7 @@
     • Extensive **TypeScript** coverage.
 
     • Implementation of ES6 **classes**.
-    It makes possible to avoid hardcoding specific data parameters — such as **"image"** file types or **“inputText**” form type — thereby giving the <input> component full reusability across various contexts.
+    It makes it possible to avoid hardcoding specific data parameters — such as **"image"** file types or **“inputText**” form type — thereby giving the <input> component full reusability across various contexts.
     
     • **JSDoc** documentation implemented.
 
@@ -38,10 +46,10 @@
     • Centralized **event listener management** for a list of targets.
 
 
-4. User Frendly Interface
+4. User Friendly Interface
     • Fully **Responsive** and **Mobile-First Design**.
     • **Passive validation** to guide users through input completion.
-    • **Preventive validation** to prevent invalid inputs (e.g., eliminating spaces on a start of sentence).
+    • **Preventive validation** to prevent invalid inputs (e.g., eliminating spaces on the start of sentence).
     • **Keeping alive** the entered input.
     • Informative error **pop-ups** with contextual explanations.
     • Smooth UI **transitions** for a polished visual experience.
@@ -58,11 +66,7 @@
     • Comprehensive **unit testing** executed via Vitest.
 
 
-# In summary
-
-this project reflects a strong emphasis on software engineering best practices, maintainability, extensibility and reusability. 
-
-It embodies the principles of clean architecture, efficient performance, and exceptional user experience.
+**In summary**, this project reflects a strong emphasis on software engineering best practices, maintainability, extensibility and reusability. It embodies the principles of clean architecture, efficient performance, and exceptional user experience.
 
 
 
