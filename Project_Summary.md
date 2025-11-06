@@ -1,25 +1,18 @@
-Project Summary
-
-# Initial Submission: 
-https://github.com/NickKatafol/IQ-EQ_chalange
-The solution was delivered on schedule, with all required functionality successfully implemented.
-
-# Final Version: 
-https://github.com/NickKatafol/IQ-EQ_chalange_DONE  	(please refer to the latest commit)
-The final version demonstrates significant improvements in architecture, scalability, and maintainability, applying best practices across development standards.
+# Project Summary
 
 
 1. Reusability
-All components have been fully reusabile.
+    • All the **components** have been fully reusabile.
     • Adherence to all five **SOLID** principles across components and utilities.
     • Code is **splitted** into independent and reusable modules, components and utilities.
     • Eliminated **side effects, hardcoded values and parameters, and static dependencies**.
     • Clearly defined **inputs/props** and **outputs/emits** using TypeScript.
     • Extensive **TypeScript** coverage.
-    • Implementation of ES6 **classes**.
-      It makes possible to avoid hardcoding specific data parameters — such as **"image"** file types or **“inputText**” form types — thereby giving the <input> component full reusability across various contexts.
-    • **JSDoc** documentation implemented.
 
+    • Implementation of ES6 **classes**.
+    It makes possible to avoid hardcoding specific data parameters — such as **"image"** file types or **“inputText**” form type — thereby giving the <input> component full reusability across various contexts.
+    
+    • **JSDoc** documentation implemented.
 
 2. Flexibility and Extensibility
     • Developed in alignment with SOLID, particularly the **Open–Closed** Principle.
@@ -30,7 +23,7 @@ All components have been fully reusabile.
     • HTML was optimized to the **minimal effective templates**.
 
     • Implementation of ES6 **class methods**.
-It allows for **direct field mutation** without relying heavily on Pinia helpers. It avoids traversing the entire data tree to reach target fields, resulting in improved performance, as confirmed by **Big O** analysis.
+    It allows for **direct field mutation** without relying heavily on Pinia helpers. It avoids traversing the entire data tree to reach target fields, resulting in improved performance, as confirmed by **Big O** analysis.
 
     • Extensive use of **SCSS**, including custom functions, iterators, mixins, and variables.
     • Integration of **TailwindCSS**.
@@ -65,4 +58,11 @@ It allows for **direct field mutation** without relying heavily on Pinia helpers
     • Comprehensive **unit testing** executed via Vitest.
 
 
-**In summary**, this project reflects a strong emphasis on software engineering best practices, maintainability, extensibility and reusability. It embodies the principles of clean architecture, efficient performance, and exceptional user experience.
+# In summary
+
+this project reflects a strong emphasis on software engineering best practices, maintainability, extensibility and reusability. 
+
+It embodies the principles of clean architecture, efficient performance, and exceptional user experience.
+
+
+

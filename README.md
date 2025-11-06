@@ -1,14 +1,26 @@
-# MaxComply Frontend Code Challenge
+# Frontend Code Challenge
+
+
+## Contacts
+
+```
+Nikolai Borisenko
+
+nick.katafol@gmail.com
+
+```
+
+## Result description
+
+```
+see ./Project_Summary.md
+
+```
 
 ## Objective
 
-Using Vue Js, TS/JS, your assignment is to implement a responsive task viewer within a small Vue SPA. There is a heavy emphasis on extensibility and reusability. Where possible, identify where functionality can be broken down and made dynamic/reusable.
-
-## Delivery
-
-- Create a new private repository using a service of your choosing (git/bitbucket/gitlab) (do not fork/branch repo) and provide access for the following users:
-  - seamus.ohiggins@iqeq.com
-  - sam.cosgrove@iqeq.com
+Using Vue Js, TS/JS, your assignment is to implement a responsive task viewer within a small Vue SPA. 
+There is a heavy emphasis on extensibility and reusability.
 
 ## Brief
 
@@ -27,7 +39,7 @@ You should add/remove/alter Vue components as necessary to complete the task. It
 - Recreate provided screens using Quasar components (Note: use Vue 'script setup' syntax for development: [https://vuejs.org/api/sfc-script-setup.html](https://vuejs.org/api/sfc-script-setup))
 - Provide feedback to user for loading and notifications where necessary
 
-## Expected Behaviour (Rigid Requirements)
+## Expected Behaviour
 
 These are the most important requirements, please spend the majority of your time ensuring that these are completed.
 
@@ -48,17 +60,6 @@ Apart from the above rigid requirements, feel free to show us your creative side
 - Feel free to add to the list of behaviour requirements and add in any library usage that you feel could benefit the flow and design, e.g. animations, user feedback, transitions etc..
 - Comments on functionality using JSDoc syntax: https://jsdoc.app/
 
-## Evaluation Criteria
-
-- JavaScript/Vue best practices
-- Show your work through commit history
-- Demonstrate how to structure components in a small program
-- Design and interpretation of mobile view and layout
-- Completeness: Have you completed the features?
-- Correctness: Does the functionality act in sensible, thought-out ways?
-- Creativity: Have you gone above and beyond the requirements?
-- Maintainability: Is your code written in a clean, maintainable way?
-- Testing: Is your code adequately tested?
 
 ## Folder Structure
 
@@ -119,9 +120,4 @@ pnpm lint
 pnpm test:unit
 ```
 
-# Contact
 
-if you encounter any issues or have any questions you can contact:
-
-- Sam: [sam.cosgrove@iqeq.com](mailto:sam.cosgrove@iqeq.com)
-- Seamus : [seamus.ohiggins@iqeq.com](mailto:seamus.ohiggins@iqeq.com)
