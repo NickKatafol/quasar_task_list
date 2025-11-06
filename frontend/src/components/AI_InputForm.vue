@@ -25,7 +25,7 @@ export interface IAI_InputFormParams {
   icon?: "search" | "attachment" | undefined;
   isTitle?: boolean | undefined;
   warning?: string | undefined;
-  UPGRADE_ITEM: ((v: any) => void) | undefined;
+  UPGRADE_ITEM: ((v: unknown) => void) | undefined;
 }
 
 // output
@@ -83,7 +83,10 @@ if (params.value?.formId)
 
 
 //2. CSS
-const {styleEl}: {styleEl: ShallowRef<HTMLStyleElement | null> } = params.value.size ? setCSSUp(params.value.size, params.value.itemId, params.value.formId) : {styleEl: shallowRef(null)}
+const {styleEl}: {styleEl: ShallowRef<HTMLStyleElement | null> } = 
+  params.value.size ? 
+  setCSSUp(params.value.size, params.value.itemId, params.value.formId) : 
+  {styleEl: shallowRef(null)}
 
 onUnmounted(() => {
   if (styleEl.value) {
@@ -133,20 +136,20 @@ const isDisable = computed<boolean>(() => {
 //5. Data output
 const buffer = ref('')
 const output = computed<string>({
-  get(oldVal) {
+  get() {
     if (params.value.warning)
       warning.value = params.value.warning
 
-    if (params.value.type !== 'file')
-      return buffer.value
+    if (params.value.type !== 'file'){
+      if(buffer.value)
+        return buffer.value
+      return params.value.content
+    }
     else {
-      if (content.value) {
-        isFileCaptured.value = true;
+      if (content.value) 
         fileName.value = content.value.get('file').name;
-      } else {
-        isFileCaptured.value = false;
+      else 
         fileName.value = '';
-      }
       return '';
     }
   },
@@ -154,7 +157,7 @@ const output = computed<string>({
     if (params.value.type !== 'file') {
       let val = val_
 
-      //active validation for a start space
+      //preventive validation for avoiding a start space
       buffer.value = val
       val = val.replace(/^ +/, '')
       await nextTick()
@@ -162,11 +165,8 @@ const output = computed<string>({
 
       if(params.value.validator)
         warning.value = params.value.validator(val);
-      if (params.value.index != null)
-        if(params.value.UPGRADE_ITEM)
-          params.value.UPGRADE_ITEM({ formIndex: params.value.index, val, warning: warning.value })
-        else
-          emits('form-calling', { formIndex: params.value.index, val, warning: warning.value });
+      
+      pushUp(val, warning.value, params.value)
     }
   }
 });
@@ -174,7 +174,6 @@ const output = computed<string>({
 /**
  * processing the captured file
  */
-const isFileCaptured = ref(false)
 const fileName = ref('')
 let fd: any = null;
 
@@ -194,22 +193,28 @@ function onFileHolder({ target }: Event) {
     fd.append('file', target.files[0]);
   }
 
-  if (params.value.index != null)
-    if(params.value.UPGRADE_ITEM)
-      params.value.UPGRADE_ITEM({
-        formIndex: params.value.index,
-        val: warning.value ? null : fd,
-        warning: warning.value
+  pushUp(fd, warning.value, params.value)
+}
+
+/**
+ * helper for onFileHolder & for output to push the output result back to the form.
+ */
+function pushUp(val: any, warning: string, params: IAI_InputFormParams ) {
+  if (params.index != null)
+    if(params.UPGRADE_ITEM)
+      params.UPGRADE_ITEM({
+        formIndex: params.index,
+        val,
+        warning
       })
     else
       emits('form-calling', {
-        formIndex: params.value.index,
-        val: warning.value ? null : fd,
-        warning: warning.value
+        formIndex: params.index,
+        val,
+        warning
       });
-
-  isFileCaptured.value = true;
 }
+
 </script>
 
 <template>

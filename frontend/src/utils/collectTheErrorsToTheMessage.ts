@@ -1,9 +1,9 @@
 // collectTheErrorsToTheMessage
 export interface IField_collector {
   warning: string
-  type: 'paragraph' | any
+  type: 'paragraph' | string
   optional: boolean
-  content: any 
+  content: unknown 
 };
 
 /**
@@ -21,8 +21,6 @@ export function collectTheErrorsToTheMessage(fields: IField_collector[]): { msg:
 
   if (fields)
     for (let i = 0; i < fields.length; i++) {
-      let warningsFixed = fields[i]?.warning || { min: '', max: '', acceptType: '' }
-
       // @ts-expect-error: it was checked above.
       if (!(fields[i].type === 'paragraph' || fields[i].optional))
         formsIndexRequired.add(i);

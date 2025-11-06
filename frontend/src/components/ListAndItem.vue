@@ -210,6 +210,7 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
             :disableStatuses="toDinamicInput.disableStatuses"
             :errorAndUnfieldedFormIndexes="toDinamicInput.errorAndUnfieldedFormIndexes"
             :params="form" 
+            class="mt-4"
           />
         </template> 
       </Dinamic_DetailedItem>

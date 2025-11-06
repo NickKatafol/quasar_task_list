@@ -11,7 +11,7 @@ type UFieldSizeRange = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12;
  * @returns { shallowRef<styleEl> } HTMLStyleElement
  */
 export function setCSSUp(size: ASize_styleGenerator, itemId: string | number = 'itemId', formId: string | number = 'formId') {
-  let styleEl: ShallowRef<HTMLStyleElement | null> = shallowRef(null);
+  const styleEl: ShallowRef<HTMLStyleElement | null> = shallowRef(null);
 
   const style = styleGenerator(size, itemId, formId)
   styleEl.value = document.createElement('style')
