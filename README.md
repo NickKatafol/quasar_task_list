@@ -21,6 +21,8 @@ see ./Project_Summary.md
 
 The task is to build out the project using: 
 
+Quasar,
+
 Vue.js, 
 
 TS, 
@@ -33,7 +35,7 @@ vueI18n,
 
 axios, 
 
-vitest 
+Vitest 
 
 fallow the designs inside the `/design` folder as a guide.
 
