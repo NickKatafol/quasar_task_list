@@ -20,12 +20,9 @@ const routes: RouteRecordRaw[] = [
       }
     ],
     props: {
-      imgName: 'logo.png',
+      imgPath: '/src/assets/imgs/logo.png',
     }
   },
-
-  // Always leave this as last one,
-  // but you can also remove it
   {
     path: '/:catchAll(.*)*',
     component: () => import('pages/Error/ErrorNotFound.vue'),

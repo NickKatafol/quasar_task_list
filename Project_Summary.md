@@ -1,13 +1,4 @@
-Project Summary
-
-# Initial Submission: 
-https://github.com/NickKatafol/IQ-EQ_chalange
-The solution was delivered on schedule, with all required functionality successfully implemented.
-
-# Final Version: 
-https://github.com/NickKatafol/IQ-EQ_chalange_DONE  (please refer to the latest commit)
-The final version demonstrates significant improvements in architecture, scalability, and maintainability, applying best practices across development standards.
-
+# Project Summary
 
 1. Reusability
     • All the **components** have been fully reusabile.

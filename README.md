@@ -19,25 +19,25 @@ see ./Project_Summary.md
 
 ## Objective
 
-Using Vue Js, TS/JS, your assignment is to implement a responsive task viewer within a small Vue SPA. 
-There is a heavy emphasis on extensibility and reusability.
+The task is to build out the project using: 
 
-## Brief
+Vue.js, 
 
-The design team have created rough mockups of the new task viewer screen. Your task is to build out the project using the designs inside the `/design` folder as a guide.
+TS, 
 
-## Task
+Pinia, 
 
-We are providing you with a base Quasar project with pinia, vueI18n, axios, and vitest.
+Pinia plugin,
 
-The base files contain boilerplate code from the creation of a fresh Quasar project, with the exception of the addition of a "baseStorePlugin" located here: (maxcomply-frontend-code-challenge/frontend-new/src/stores/baseStorePlugin.pinia.ts) file which will add reusable store functionality to all pinia stores.
+vueI18n, 
 
-You should add/remove/alter Vue components as necessary to complete the task. It's not expected that you use as many Quasar components as possible. Use the most appropriate solution for each problem.
+axios, 
 
-- Extend base pinia plugin to allow for POST requests
-- Create task store
-- Recreate provided screens using Quasar components (Note: use Vue 'script setup' syntax for development: [https://vuejs.org/api/sfc-script-setup.html](https://vuejs.org/api/sfc-script-setup))
-- Provide feedback to user for loading and notifications where necessary
+vitest 
+
+fallow the designs inside the `/design` folder as a guide.
+
+
 
 ## Expected Behaviour
 
@@ -51,14 +51,7 @@ These are the most important requirements, please spend the majority of your tim
 - On submit button click trigger the `POST /tasks/:id` call and submit the form to the API
 - When a task has been completed the user is no longer able to modify or resubmit the form
 - The user can use the filter/search input provided to filter the list of tasks visible to them
-
-## Extra Notes
-
-Apart from the above rigid requirements, feel free to show us your creative side, adjust what you see fit and show us what you can do.
-
-- The design is not final you may alter the design as you see fit, to facilitate this you can add content to the mock responses from the backend. The only requirement being that it should remain mobile-friendly and responsive.
-- Feel free to add to the list of behaviour requirements and add in any library usage that you feel could benefit the flow and design, e.g. animations, user feedback, transitions etc..
-- Comments on functionality using JSDoc syntax: https://jsdoc.app/
+- Provide feedback to user for loading and notifications where necessary.
 
 
 ## Folder Structure
@@ -69,6 +62,7 @@ This project is broken down to 4 separate areas:
 - backend: serves as a fake server containing JSON files to simulate API interaction
 - design: mockups of different forms
 - assets: image assets and postman collection to test API
+
 
 # Setup
 

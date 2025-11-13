@@ -1,16 +1,15 @@
 <script setup lang="ts">
-const {imgName } = defineProps<{
-  imgName: string
+defineProps<{
+  imgPath: string
 }>()
 
-const img = '/src/assets/imgs/' + imgName;
 
 </script>
 
 <template>
   <q-layout view="lHh Lpr lFf">
-    <q-header class="bg-[#003da0] w-full h-[2rem] md:h-[4rem]">
-      <img :src="img" alt="Logo" class="h-[2rem] md:h-[4rem] aspect-[200/112] object-cover">
+    <q-header class="flex items-center justify-between bg-[#003da0] w-full h-[2rem] md:h-[4rem] pr-20">
+      <img :src="imgPath" alt="Logo" class="h-[2rem] md:h-[4rem] aspect-[200/112] object-cover">
     </q-header>
 
     <q-page-container>
