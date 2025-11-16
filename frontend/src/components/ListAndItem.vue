@@ -39,17 +39,13 @@ const Dinamic_CollectionItemCard = await defineAsyncComponent(() => import(`./${
 const Dinamic_Input = await defineAsyncComponent(() => import(`./${inputComponentName}.vue`))
 
 
+
 let STORE: any = null
+
 callImport(
   `${pathToPage}/stores/${pageId}Store`, 
-  (module) => {STORE = module[`use${pageId}Store`]()}
+  (resp) => {STORE = resp[`use${pageId}Store`]()}
 )
-
-
-// let useStore: any = null
-// await import(`${pathToPage}/stores/${pageId}Store`)
-//   .then(st => useStore = st[`use${pageId}Store`])
-// const STORE = useStore();
 
 
 let API: any = null
