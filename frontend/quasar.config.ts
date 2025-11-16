@@ -82,17 +82,18 @@ export default defineConfig((ctx) => {
         ],
 
         //EsLint_browser_window
-        // [
-        //   'vite-plugin-checker',
-        //   {
-        //     vueTsc: true,
-        //     eslint: {
-        //       lintCommand: 'eslint -c ./eslint.config.js "./src*/**/*.{ts,js,mjs,cjs,vue}"',
-        //       useFlatConfig: true,
-        //     },
-        //   },
-        //   { server: false },
-        // ],
+        [
+          'vite-plugin-checker',
+          {
+            overlay: false,     //<< EsLint_browser_window
+            vueTsc: true,
+            eslint: {
+              lintCommand: 'eslint -c ./eslint.config.js "./src*/**/*.{ts,js,mjs,cjs,vue}"',
+              useFlatConfig: true,
+            },
+          },
+          { server: false },
+        ],
       ],
     },
 
