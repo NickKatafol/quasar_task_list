@@ -81,7 +81,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         return true;
       })
       .catch(() => {
-        handleApiError(`error getting ${context.store.$id}`);
+        handleApiError(`error getting getItem at the ${context.store.$id}`);
         return false;
       })
       .finally((isSuccess: boolean = true) => {
@@ -110,7 +110,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         return true;
       })
       .catch(() => {
-        handleApiError(`error getting ${context.store.$id}`);
+        handleApiError(`error getting postItem at the ${context.store.$id}`);
         return false;
       })
       .finally((isSuccess: boolean = true) => {
@@ -139,7 +139,7 @@ export const BaseStorePlugin = (context: PiniaPluginContext) => {
         return true;
       })
       .catch(() => {
-        handleApiError(`error getting ${context.store.$id}s`);
+        handleApiError(`error getting getCollection at the ${context.store.$id}s`);
         return false;
       })
       .finally((isSuccess: boolean = false) => {

@@ -26,7 +26,7 @@ interface ICollectionItem_ListAndItem {
 
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onMounted, Ref, ref, watch } from "vue";
 // import debounce from "src/utils/debounce";
 
 const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName, inputComponentName, formMarginX, validatorSetPath } = defineProps<IListAndItemProps>()
@@ -59,6 +59,7 @@ await import(`${pathToPage}/types/${pageId}AdaptClass`)
 const activeItemId = ref<ICollectionItem_ListAndItem["id"]>(-1);
 const runListCascadeAppearance = ref(false);
 const runDetailedItemComponentAppearance = ref(false);
+const isCollectionLoaded = ref(true);
 const isItemLoaded = ref(true);
 
 
@@ -68,13 +69,47 @@ const isItemLoaded = ref(true);
  * then a triggering to FETCH THE FIRST item and run the cascad of the card appearances.
  * @param {enum} url API endpoint
  */
-await STORE.getCollection(API.getCollection)
-  .then((isSuccess: boolean) => {
-    if (isSuccess) {
-      activeItemId.value = STORE.collection[0]?.id || -1;
-      setTimeout(() => (runListCascadeAppearance.value = true), 300);
-    }
-  })
+
+// async function getCollection (isL: boolean) {      //1. work
+//   await STORE.getCollection(API.getCollection)
+
+//   if(!isL) {
+//     console.log('isGot', !isL)
+//     activeItemId.value = STORE.collection[0]?.id || -1;
+//     setTimeout(() => (runListCascadeAppearance.value = true), 30);
+//   }
+// }
+
+async function getCollection (isGot: Ref<boolean>) {      //2. work <<<<
+  isGot.value = false
+
+  await STORE.getCollection(API.getCollection)
+    .then((isSuccess: boolean) => {
+      isGot.value = isSuccess
+    })
+
+  if(isGot.value) {
+    activeItemId.value = STORE.collection[0]?.id || -1;
+    setTimeout(() => (runListCascadeAppearance.value = true), 30);
+  }
+}
+
+// async function getCollection (isL: boolean) {     //3. work
+//   await STORE.getCollection(API.getCollection)
+//     .then((isSuccess: boolean) => {
+//       activeItemId.value = STORE.collection[0]?.id || -1;
+//       setTimeout(() => (runListCascadeAppearance.value = true), 30);
+//     })
+// }
+
+getCollection(isCollectionLoaded)
+// getCollection(STORE.isLoading.value)
+// getCollection()
+
+
+
+
+
 
 const collectionList = computed(() => {
   if(!filterForm.value.warning && filterForm.value.content)
@@ -134,15 +169,17 @@ async function onItemListHolder(ev: Event) {
  * fetch the item ID pointed
  */
 watch(activeItemId, async (newId) => {
-  isItemLoaded.value = false;
+  if(newId > 0){
+    isItemLoaded.value = false;
 
-  await STORE.getItem(API.getItem, newId, adaptClass, {pageId, formMarginX, validatorSetPath})
-    .then((item: ICollectionItem_ListAndItem) => {
-      isItemLoaded.value = true
-      setTimeout(() => (runDetailedItemComponentAppearance.value = true), 200);
-    })
+    await STORE.getItem(API.getItem, newId, adaptClass, {pageId, formMarginX, validatorSetPath})
+      .then((item: ICollectionItem_ListAndItem) => {
+        isItemLoaded.value = true
+        setTimeout(() => (runDetailedItemComponentAppearance.value = true), 200);
+      })
+  }
 }, {
-  immediate: true,
+  // immediate: true,
 });
 
 
@@ -177,26 +214,31 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
         @form-calling="onFilterFormCallHolder" 
       />
 
-      <div v-if="collectionList.length" :class="{ show: runListCascadeAppearance }" @click="onItemListHolder">
-        <Dinamic_CollectionItemCard v-for="(item, ind) of collectionList" 
-          :key="ind + 'list'" 
-          v-memo="[item.id, item.id === activeItemId]"
-          :isItemActive="item.id === activeItemId" 
-          class="list-item" 
-          :item-data="item" 
-          :data-id="item.id" 
-        />
+      <div v-if="isCollectionLoaded">
+        <div v-if="collectionList.length" :class="{ show: runListCascadeAppearance }" @click="onItemListHolder">
+          <Dinamic_CollectionItemCard v-for="(item, ind) of collectionList" 
+            :key="ind + 'list'" 
+            v-memo="[item.id, item.id === activeItemId]"
+            :isItemActive="item.id === activeItemId" 
+            class="list-item" 
+            :item-data="item" 
+            :data-id="item.id" 
+          />
+        </div>
+        <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">
+          {{ $t(`${pageId}.filter_are_absent`) }} == {{ isCollectionLoaded }}
+        </div>
       </div>
-      <div v-else class="uppercase w-full text-center text-yellow-500 mt-16">
-        {{ $t(`${pageId}.filter_are_absent`) }}
-      </div>
+      <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
+
+
     </section>
 
-    <section :class="{ show: runDetailedItemComponentAppearance }"
+    <!-- <section :class="{ show: runDetailedItemComponentAppearance }"
              class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex"
     >
       <Dinamic_DetailedItem 
-        v-if="isItemLoaded" 
+        v-if="!STORE.isLoading" 
         :activeItemId 
         :pageId 
         :pathToPage 
@@ -215,7 +257,7 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
         </template> 
       </Dinamic_DetailedItem>
       <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
-    </section>
+    </section> -->
   </q-page>
 </template>
 
