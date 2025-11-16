@@ -26,7 +26,7 @@ interface ICollectionItem_ListAndItem {
 
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, Ref, ref, watch } from "vue";
+import { computed, defineAsyncComponent, onMounted, Ref, ref, watch, watchEffect } from "vue";
 import {callStore} from "src/utils/callStore";
 import { callImport } from "src/utils/callImport";
 
@@ -38,30 +38,28 @@ const Dinamic_DetailedItem = await defineAsyncComponent(() => import(`./${detail
 const Dinamic_CollectionItemCard = await defineAsyncComponent(() => import(`./${itemCardComponentName}.vue`))
 const Dinamic_Input = await defineAsyncComponent(() => import(`./${inputComponentName}.vue`))
 
-
-
-let STORE: any = null
-
+let STORE = ref()
 callImport(
   `${pathToPage}/stores/${pageId}Store`, 
-  (resp) => {STORE = resp[`use${pageId}Store`]()}
+  (module) => {STORE.value = module[`use${pageId}Store`]()}
 )
 
+let API = ref()
+callImport(
+  `${pathToPage}/APIsTypes/${pageId}APIs`, 
+  (module) => {API.value = module[`E${pageId}APIs`]}
+)
 
-let API: any = null
-await import(`${pathToPage}/APIsTypes/${pageId}APIs`)
-  .then(api => API = api[`E${pageId}APIs`])
-
-
-let adaptClass: any = {}
-await import(`${pathToPage}/types/${pageId}AdaptClass`)
-  .then(cl => {
-    if(cl)
-      adaptClass = cl[`${pageId}AdaptClass`]
-  })
-
-
-
+let adaptClass = ref()
+callImport(
+  `${pathToPage}/types/${pageId}AdaptClass`, 
+  (module) => {
+    if(module) 
+      adaptClass.value = module[`${pageId}AdaptClass`]
+    else
+      adaptClass.value = null
+  }
+)
 
 
 //1. Common data
@@ -79,21 +77,25 @@ const isItemLoaded = ref(false);
  * @param {enum} url API endpoint
  */
 
-callStore(
-  STORE,  
-  'getCollection', 
-  [API.getCollection],
-  isCollectionLoaded, 
-  () => {
-    activeItemId.value = STORE.collection[0]?.id || -1;
-    setTimeout(() => (runListCascadeAppearance.value = true), 20);
+watchEffect(() => {
+  if(STORE.value && API.value) {
+    callStore(
+      STORE.value,  
+      'getCollection', 
+      [API.value.getCollection],
+      isCollectionLoaded, 
+      () => {
+        activeItemId.value = STORE.value.collection[0]?.id || -1;
+        setTimeout(() => (runListCascadeAppearance.value = true), 20);
+      }
+    )
   }
-)
+})
 
 const collectionList = computed(() => {
   if(!filterForm.value.warning && filterForm.value.content)
-    return STORE.collection.filter((item: ICollectionItem_ListAndItem) => item.name.toLowerCase().includes(filterForm.value.content.toLowerCase()))
-  return STORE.collection;
+    return STORE.value.collection.filter((item: ICollectionItem_ListAndItem) => item.name.toLowerCase().includes(filterForm.value.content.toLowerCase()))
+  return STORE.value.collection;
 });
 
 //3. Filter FORM
@@ -147,18 +149,13 @@ function onItemListHolder(ev: Event) {
  * fetch the item ID pointed
  */
 watch(activeItemId, (newId) => {
-  if(newId > 0){
-    isItemLoaded.value = false;
-
+  if(newId > 0 && STORE.value && API.value && adaptClass.value){
     callStore(
-      STORE,  
+      STORE.value,  
       'getItem', 
-      [API.getItem, newId, adaptClass, {pageId, formMarginX, validatorSetPath}],
+      [API.value.getItem, newId, adaptClass.value, {pageId, formMarginX, validatorSetPath}],
       isItemLoaded, 
-      () => {
-        isItemLoaded.value = true
-        setTimeout(() => (runDetailedItemComponentAppearance.value = true), 20);
-      }
+      () => setTimeout(() => (runDetailedItemComponentAppearance.value = true), 20)
     )
   }
 });
