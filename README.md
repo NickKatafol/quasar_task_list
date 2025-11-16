@@ -37,13 +37,11 @@ axios,
 
 Vitest 
 
-fallow the designs inside the `/design` folder as a guide.
+design is inside the `/design` folder.
 
 
 
 ## Expected Behaviour
-
-These are the most important requirements, please spend the majority of your time ensuring that these are completed.
 
 - On initial load, make a call to the backend using the `GET /tasks` endpoint provided and display the response to the user
 - Once the tasks have been loaded automatically trigger the `GET /tasks/:id` call for the first task
@@ -53,7 +51,7 @@ These are the most important requirements, please spend the majority of your tim
 - On submit button click trigger the `POST /tasks/:id` call and submit the form to the API
 - When a task has been completed the user is no longer able to modify or resubmit the form
 - The user can use the filter/search input provided to filter the list of tasks visible to them
-- Provide feedback to user for loading and notifications where necessary.
+- Provide feedback to user for loading and notifications.
 
 
 ## Folder Structure

@@ -11,9 +11,9 @@ const routes: RouteRecordRaw[] = [
           listTitle: 'Task',
           pageId: 'Task1',
           pathToPage: '../pages/Task1',
-          detailedItemComponentName: 'ItemDetailedByForms',
-          itemCardComponentName: 'ItemCard',
-          inputComponentName: 'AI_InputForm',
+          detailedItemComponentPath: './ItemDetailedByForms.vue',
+          itemCardComponentPath: './ItemCard.vue',
+          inputComponentPath: './AI_InputForm.vue',
           formMarginX: '1rem',
           validatorSetPath: '../../../utils/validators/validatorSet'
         }

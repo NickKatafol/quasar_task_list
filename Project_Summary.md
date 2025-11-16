@@ -1,7 +1,7 @@
 # Project Summary
 
 1. Reusability
-    • All the **components** have been fully reusabile.
+    • All the components have been **fully reusabile**.
     • Adherence to all five **SOLID** principles across components and utilities.
     • Code is **splitted** into independent and reusable modules, components and utilities.
     • Eliminated **side effects, hardcoded values and parameters, and static dependencies**.
@@ -29,7 +29,7 @@
 
 
 3. Performance Optimization
-    • **Memoization** to eliminate redundant HTTP requests.
+    • **Caching** of responces to eliminate redundant HTTP requests.
     • Prevention of **memory leak**.
     • Use of **shallowRef** for lightweight reactivity.
     • Build spliting by **Lazy Loading**.

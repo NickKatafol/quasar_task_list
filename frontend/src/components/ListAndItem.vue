@@ -3,9 +3,9 @@ export interface IListAndItemProps {
   listTitle: string
   pageId: string
   pathToPage: string
-  detailedItemComponentName: string
-  itemCardComponentName: string
-  inputComponentName: string
+  detailedItemComponentPath: string
+  itemCardComponentPath: string
+  inputComponentPath: string
   formMarginX: string
   validatorSetPath: string
 }
@@ -26,31 +26,31 @@ interface ICollectionItem_ListAndItem {
 
 
 <script setup lang="ts">
-import { computed, defineAsyncComponent, onMounted, Ref, ref, watch, watchEffect } from "vue";
+import { computed, defineAsyncComponent, onMounted, Ref, ref, shallowReactive, shallowRef, watch, watchEffect } from "vue";
 import {callStore} from "src/utils/callStore";
 import { callImport } from "src/utils/callImport";
 
-const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName, inputComponentName, formMarginX, validatorSetPath } = defineProps<IListAndItemProps>()
+const { pageId, pathToPage, detailedItemComponentPath, itemCardComponentPath, inputComponentPath, formMarginX, validatorSetPath } = defineProps<IListAndItemProps>()
 
 
 //0. import the components,specific Store and APIs.
-const Dinamic_DetailedItem = await defineAsyncComponent(() => import(`./${detailedItemComponentName}.vue`))
-const Dinamic_CollectionItemCard = await defineAsyncComponent(() => import(`./${itemCardComponentName}.vue`))
-const Dinamic_Input = await defineAsyncComponent(() => import(`./${inputComponentName}.vue`))
+const Dinamic_DetailedItem = defineAsyncComponent(() => import(`${detailedItemComponentPath}`))
+const Dinamic_CollectionItemCard = defineAsyncComponent(() => import(`${itemCardComponentPath}`))
+const Dinamic_Input =  defineAsyncComponent(() => import(`${inputComponentPath}`))
 
-let STORE = ref()
+let STORE = shallowRef()
 callImport(
   `${pathToPage}/stores/${pageId}Store`, 
   (module) => {STORE.value = module[`use${pageId}Store`]()}
 )
 
-let API = ref()
+let API = shallowRef()
 callImport(
   `${pathToPage}/APIsTypes/${pageId}APIs`, 
   (module) => {API.value = module[`E${pageId}APIs`]}
 )
 
-let adaptClass = ref()
+let adaptClass = shallowRef()
 callImport(
   `${pathToPage}/types/${pageId}AdaptClass`, 
   (module) => {
