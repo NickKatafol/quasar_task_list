@@ -12,9 +12,9 @@ const TASK_ITEMS = [
 				content: 'In this onboarding you are required to fill out each task and confirm the the information contained is correct.',
 				size: {
 					lg: 12,
-					md: 7,
+					md: 12,
 					sm: 12,
-					xs: 4,
+					xs: 12,
 				},
 			},
 			{
