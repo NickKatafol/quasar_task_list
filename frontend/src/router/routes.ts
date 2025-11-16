@@ -10,7 +10,7 @@ const routes: RouteRecordRaw[] = [
         props: {
           listTitle: 'Task',
           pageId: 'Task1',
-          pathToPage: '../pages/Task1',
+          pagePath: '../pages/Task1',
           detailedItemComponentPath: './ItemDetailedByForms.vue',
           itemCardComponentPath: './ItemCard.vue',
           inputComponentPath: './AI_InputForm.vue',

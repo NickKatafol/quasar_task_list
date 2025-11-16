@@ -2,7 +2,7 @@
 export interface IListAndItemProps {
   listTitle: string
   pageId: string
-  pathToPage: string
+  pagePath: string
   detailedItemComponentPath: string
   itemCardComponentPath: string
   inputComponentPath: string
@@ -30,7 +30,7 @@ import { computed, defineAsyncComponent, onMounted, Ref, ref, shallowReactive, s
 import {callStore} from "src/utils/callStore";
 import { callImport } from "src/utils/callImport";
 
-const { pageId, pathToPage, detailedItemComponentPath, itemCardComponentPath, inputComponentPath, formMarginX, validatorSetPath } = defineProps<IListAndItemProps>()
+const { pageId, pagePath, detailedItemComponentPath, itemCardComponentPath, inputComponentPath, formMarginX, validatorSetPath } = defineProps<IListAndItemProps>()
 
 
 //0. import the components,specific Store and APIs.
@@ -40,19 +40,19 @@ const Dinamic_Input =  defineAsyncComponent(() => import(`${inputComponentPath}`
 
 let STORE = shallowRef()
 callImport(
-  `${pathToPage}/stores/${pageId}Store`, 
+  `${pagePath}/stores/${pageId}Store`, 
   (module) => {STORE.value = module[`use${pageId}Store`]()}
 )
 
 let API = shallowRef()
 callImport(
-  `${pathToPage}/APIsTypes/${pageId}APIs`, 
+  `${pagePath}/APIsTypes/${pageId}APIs`, 
   (module) => {API.value = module[`E${pageId}APIs`]}
 )
 
 let adaptClass = shallowRef()
 callImport(
-  `${pathToPage}/types/${pageId}AdaptClass`, 
+  `${pagePath}/types/${pageId}AdaptClass`, 
   (module) => {
     if(module) 
       adaptClass.value = module[`${pageId}AdaptClass`]
@@ -217,7 +217,7 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
         <Dinamic_DetailedItem           
           :activeItemId 
           :pageId 
-          :pathToPage 
+          :pagePath 
           class="item-section"
         >
           <template v-slot="toDinamicInput">         

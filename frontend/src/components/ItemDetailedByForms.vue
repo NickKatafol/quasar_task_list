@@ -2,7 +2,7 @@
 export interface IItemDetailedByFormsProps {
   activeItemId: number
   pageId: string
-  pathToPage: string
+  pagePath: string
 }
 
 export interface IFormOutput_IDByForms {
@@ -18,17 +18,17 @@ import { Notify } from "quasar";
 import { collectTheErrorsToTheMessage } from "../utils/collectTheErrorsToTheMessage";
 import { callImport } from "src/utils/callImport";
 
-const { activeItemId, pageId, pathToPage } = defineProps<IItemDetailedByFormsProps>();
+const { activeItemId, pageId, pagePath } = defineProps<IItemDetailedByFormsProps>();
 
 let STORE = ref()
 callImport(
-  `${pathToPage}/stores/${pageId}Store`, 
+  `${pagePath}/stores/${pageId}Store`, 
   (module) => {STORE.value = module[`use${pageId}Store`]()}
 )
 
 let API = ref()
 callImport(
-  `${pathToPage}/APIsTypes/${pageId}APIs`, 
+  `${pagePath}/APIsTypes/${pageId}APIs`, 
   (module) => {API.value = module[`E${pageId}APIs`]}
 )
 
