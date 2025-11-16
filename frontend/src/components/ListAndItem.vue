@@ -70,41 +70,41 @@ const isItemLoaded = ref(true);
  * @param {enum} url API endpoint
  */
 
-// async function getCollection (isL: boolean) {      //1. work
-//   await STORE.getCollection(API.getCollection)
+// async function callStore (isL: boolean) {      //1. work
+//   await STORE.callStore(API.callStore)
 
 //   if(!isL) {
-//     console.log('isGot', !isL)
+//     console.log('isLoaded', !isL)
 //     activeItemId.value = STORE.collection[0]?.id || -1;
 //     setTimeout(() => (runListCascadeAppearance.value = true), 30);
 //   }
 // }
 
-async function getCollection (isGot: Ref<boolean>) {      //2. work <<<<
-  isGot.value = false
+async function callStore (isLoaded: Ref<boolean>, actionName: string) {      //2. work <<<<
+  isLoaded.value = false
 
-  await STORE.getCollection(API.getCollection)
+  await STORE[actionName](API[actionName])
     .then((isSuccess: boolean) => {
-      isGot.value = isSuccess
+      isLoaded.value = isSuccess
     })
 
-  if(isGot.value) {
+  if(isLoaded.value) {
     activeItemId.value = STORE.collection[0]?.id || -1;
     setTimeout(() => (runListCascadeAppearance.value = true), 30);
   }
 }
 
-// async function getCollection (isL: boolean) {     //3. work
-//   await STORE.getCollection(API.getCollection)
+// async function callStore (isL: boolean) {     //3. work
+//   await STORE.callStore(API.callStore)
 //     .then((isSuccess: boolean) => {
 //       activeItemId.value = STORE.collection[0]?.id || -1;
 //       setTimeout(() => (runListCascadeAppearance.value = true), 30);
 //     })
 // }
 
-getCollection(isCollectionLoaded)
-// getCollection(STORE.isLoading.value)
-// getCollection()
+callStore(isCollectionLoaded, 'getCollection')
+// callStore(STORE.isLoading.value)
+// callStore()
 
 
 
