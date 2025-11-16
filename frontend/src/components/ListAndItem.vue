@@ -211,7 +211,9 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
     </section>
 
     <section class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex">
-      <div v-if="isItemLoaded && isCollectionLoaded" :class="{ show: runDetailedItemComponentAppearance }">
+      <div v-if="isItemLoaded && isCollectionLoaded" 
+          :class="{ show: runDetailedItemComponentAppearance }"
+      >
         <Dinamic_DetailedItem           
           :activeItemId 
           :pageId 

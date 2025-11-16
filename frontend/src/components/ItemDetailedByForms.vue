@@ -16,30 +16,34 @@ export interface IFormOutput_IDByForms {
 import { computed, ref } from "vue";
 import { Notify } from "quasar";
 import { collectTheErrorsToTheMessage } from "../utils/collectTheErrorsToTheMessage";
+import { callImport } from "src/utils/callImport";
 
 const { activeItemId, pageId, pathToPage } = defineProps<IItemDetailedByFormsProps>();
 
-let useStore: any = null
-await import(`${pathToPage}/stores/${pageId}Store`)
-  .then(st => useStore = st[`use${pageId}Store`])
-const STORE = useStore();
+let STORE = ref()
+callImport(
+  `${pathToPage}/stores/${pageId}Store`, 
+  (module) => {STORE.value = module[`use${pageId}Store`]()}
+)
 
-let API: any = null
-await import(`${pathToPage}/APIsTypes/${pageId}APIs`)
-  .then(api => API = api[`E${pageId}APIs`])
+let API = ref()
+callImport(
+  `${pathToPage}/APIsTypes/${pageId}APIs`, 
+  (module) => {API.value = module[`E${pageId}APIs`]}
+)
 
 
 //1. get the data
 const targetItem = computed(() => {
-  if(activeItemId && activeItemId > 0) {
+  if(activeItemId && activeItemId > 0 && STORE.value) {
     unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = [];
-    return STORE.RETRIEVE_ITEM(activeItemId);
+    return STORE.value.RETRIEVE_ITEM(activeItemId);
   } else
   return null
 })
 
 const warningMessage = ref("");
-const disableStatuses = computed(() => STORE.disableStatuses);
+const disableStatuses = computed(() => STORE.value.disableStatuses);
 const unionOfErrorAndUnfieldedFormIndexes = ref<Record<string, IFormOutput_IDByForms['formIndex'][]>>({});
 
 
@@ -62,7 +66,7 @@ const isParagraphOnlyOnThePage = computed<boolean>(() => {
 /**
  * Submiting the item up
  */
-async function onFormSubmit() {
+function onFormSubmit() {
   if (targetItem.value?.fields) {
     const { msg, unionOfWrong } = collectTheErrorsToTheMessage(targetItem.value.fields)
     warningMessage.value = msg
@@ -77,16 +81,16 @@ async function onFormSubmit() {
     }
   }
 
-  await STORE.postItem(API.postItem, targetItem.value.id)
+  STORE.value.postItem(API.value.postItem, targetItem.value.id)
     .then((isSuccess: boolean) => {
       if (isSuccess && targetItem.value)
-        STORE.SET_DISABLE_STATUS({ itemId: targetItem.value.id, isDisable: true });
+        STORE.value.SET_DISABLE_STATUS({ itemId: targetItem.value.id, isDisable: true });
     });
 }
 
 const isBtnDisabled = computed(() => {
   if (targetItem?.value?.id)
-    return STORE.GET_DISABLE_STATUS(targetItem.value.id);
+    return STORE.value.GET_DISABLE_STATUS(targetItem.value.id);
   return false;
 });
 

@@ -13,6 +13,9 @@ defineProps<{
     </q-header>
 
     <q-page-container>
+
+      <!-- <router-view/> -->
+
       <router-view v-slot="{ Component, route }">
         <Suspense>
           <component :is="Component"/>
@@ -21,6 +24,11 @@ defineProps<{
           </template> -->
         </Suspense>
       </router-view>
+
+
+
+
+
     </q-page-container>
   </q-layout>
 
