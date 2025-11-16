@@ -1,6 +1,4 @@
-# Code Challenge (maxcomply-frontend-code-challenge)
-
-MaxComply Frontend Code Challenge (Quasar w/TS + Vite)
+# Demo project
 
 ## Install the dependencies
 
