@@ -31,8 +31,11 @@ await import(`${pathToPage}/APIsTypes/${pageId}APIs`)
 
 //1. get the data
 const targetItem = computed(() => {
-  unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = [];
-  return STORE.RETRIEVE_ITEM(activeItemId);
+  if(activeItemId && activeItemId > 0) {
+    unionOfErrorAndUnfieldedFormIndexes.value[activeItemId] = [];
+    return STORE.RETRIEVE_ITEM(activeItemId);
+  } else
+  return null
 })
 
 const warningMessage = ref("");

@@ -21,7 +21,10 @@ const useTask1Store = defineStore('taskStore', () => {
   };
 
   function RETRIEVE_ITEM(itemId: IBaseStoreItem['id']) {
-    return this.items.find((item: IBaseStoreItem) => item?.id === itemId).item
+    if(itemId)
+      return this.items.find((item: IBaseStoreItem) => item?.id === itemId)?.item
+    return null
+    
   }
 
   return {

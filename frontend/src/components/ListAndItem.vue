@@ -27,7 +27,8 @@ interface ICollectionItem_ListAndItem {
 
 <script setup lang="ts">
 import { computed, defineAsyncComponent, onMounted, Ref, ref, watch } from "vue";
-// import debounce from "src/utils/debounce";
+import {callStore} from "src/utils/callStore";
+import { callImport } from "src/utils/callImport";
 
 const { pageId, pathToPage, detailedItemComponentName, itemCardComponentName, inputComponentName, formMarginX, validatorSetPath } = defineProps<IListAndItemProps>()
 
@@ -37,10 +38,19 @@ const Dinamic_DetailedItem = await defineAsyncComponent(() => import(`./${detail
 const Dinamic_CollectionItemCard = await defineAsyncComponent(() => import(`./${itemCardComponentName}.vue`))
 const Dinamic_Input = await defineAsyncComponent(() => import(`./${inputComponentName}.vue`))
 
-let useStore: any = null
-await import(`${pathToPage}/stores/${pageId}Store`)
-  .then(st => useStore = st[`use${pageId}Store`])
-const STORE = useStore();
+
+let STORE: any = null
+callImport(
+  `${pathToPage}/stores/${pageId}Store`, 
+  (module) => {STORE = module[`use${pageId}Store`]()}
+)
+
+
+// let useStore: any = null
+// await import(`${pathToPage}/stores/${pageId}Store`)
+//   .then(st => useStore = st[`use${pageId}Store`])
+// const STORE = useStore();
+
 
 let API: any = null
 await import(`${pathToPage}/APIsTypes/${pageId}APIs`)
@@ -55,12 +65,15 @@ await import(`${pathToPage}/types/${pageId}AdaptClass`)
   })
 
 
+
+
+
 //1. Common data
 const activeItemId = ref<ICollectionItem_ListAndItem["id"]>(-1);
 const runListCascadeAppearance = ref(false);
 const runDetailedItemComponentAppearance = ref(false);
-const isCollectionLoaded = ref(true);
-const isItemLoaded = ref(true);
+const isCollectionLoaded = ref(false);
+const isItemLoaded = ref(false);
 
 
 //2. Collection List
@@ -70,46 +83,16 @@ const isItemLoaded = ref(true);
  * @param {enum} url API endpoint
  */
 
-// async function callStore (isL: boolean) {      //1. work
-//   await STORE.callStore(API.callStore)
-
-//   if(!isL) {
-//     console.log('isLoaded', !isL)
-//     activeItemId.value = STORE.collection[0]?.id || -1;
-//     setTimeout(() => (runListCascadeAppearance.value = true), 30);
-//   }
-// }
-
-async function callStore (isLoaded: Ref<boolean>, actionName: string) {      //2. work <<<<
-  isLoaded.value = false
-
-  await STORE[actionName](API[actionName])
-    .then((isSuccess: boolean) => {
-      isLoaded.value = isSuccess
-    })
-
-  if(isLoaded.value) {
+callStore(
+  STORE,  
+  'getCollection', 
+  [API.getCollection],
+  isCollectionLoaded, 
+  () => {
     activeItemId.value = STORE.collection[0]?.id || -1;
-    setTimeout(() => (runListCascadeAppearance.value = true), 30);
+    setTimeout(() => (runListCascadeAppearance.value = true), 20);
   }
-}
-
-// async function callStore (isL: boolean) {     //3. work
-//   await STORE.callStore(API.callStore)
-//     .then((isSuccess: boolean) => {
-//       activeItemId.value = STORE.collection[0]?.id || -1;
-//       setTimeout(() => (runListCascadeAppearance.value = true), 30);
-//     })
-// }
-
-callStore(isCollectionLoaded, 'getCollection')
-// callStore(STORE.isLoading.value)
-// callStore()
-
-
-
-
-
+)
 
 const collectionList = computed(() => {
   if(!filterForm.value.warning && filterForm.value.content)
@@ -153,14 +136,13 @@ const filterForm = ref({
  * point up a item
  * @param {event: Event} an event object
  */
-async function onItemListHolder(ev: Event) {
+function onItemListHolder(ev: Event) {
   const targetElement = ev?.target as HTMLElement;
   const itemId = Number(targetElement.dataset.id);
 
   if (!itemId || itemId === activeItemId.value)
     return;
 
-  isItemLoaded.value = false;
   runDetailedItemComponentAppearance.value = false;
   activeItemId.value = itemId;
 }
@@ -168,18 +150,21 @@ async function onItemListHolder(ev: Event) {
 /**
  * fetch the item ID pointed
  */
-watch(activeItemId, async (newId) => {
+watch(activeItemId, (newId) => {
   if(newId > 0){
     isItemLoaded.value = false;
 
-    await STORE.getItem(API.getItem, newId, adaptClass, {pageId, formMarginX, validatorSetPath})
-      .then((item: ICollectionItem_ListAndItem) => {
+    callStore(
+      STORE,  
+      'getItem', 
+      [API.getItem, newId, adaptClass, {pageId, formMarginX, validatorSetPath}],
+      isItemLoaded, 
+      () => {
         isItemLoaded.value = true
-        setTimeout(() => (runDetailedItemComponentAppearance.value = true), 200);
-      })
+        setTimeout(() => (runDetailedItemComponentAppearance.value = true), 20);
+      }
+    )
   }
-}, {
-  // immediate: true,
 });
 
 
@@ -230,34 +215,31 @@ function onFilterFormCallHolder(pl: IFormOutput_ListAndItem) {
         </div>
       </div>
       <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
-
-
     </section>
 
-    <!-- <section :class="{ show: runDetailedItemComponentAppearance }"
-             class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex"
-    >
-      <Dinamic_DetailedItem 
-        v-if="!STORE.isLoading" 
-        :activeItemId 
-        :pageId 
-        :pathToPage 
-        class="item-section"
-      >
-        <template v-slot="toDinamicInput">         
-          <Dinamic_Input 
-            v-for="(form, index) of toDinamicInput.fields"
-            :key="index + (form.id || '-5-') + toDinamicInput.targetItemId"
-            :content="form.content"
-            :disableStatuses="toDinamicInput.disableStatuses"
-            :errorAndUnfieldedFormIndexes="toDinamicInput.errorAndUnfieldedFormIndexes"
-            :params="form" 
-            class="mt-4"
-          />
-        </template> 
-      </Dinamic_DetailedItem>
+    <section class="box-border max-md:border-t max-md:border-[#93989a] max-md:mt-6 max-md:mx-2 flex-1 p-2 relative flex">
+      <div v-if="isItemLoaded && isCollectionLoaded" :class="{ show: runDetailedItemComponentAppearance }">
+        <Dinamic_DetailedItem           
+          :activeItemId 
+          :pageId 
+          :pathToPage 
+          class="item-section"
+        >
+          <template v-slot="toDinamicInput">         
+            <Dinamic_Input 
+              v-for="(form, index) of toDinamicInput.fields"
+              :key="index + (form.id || '-5-') + toDinamicInput.targetItemId"
+              :content="form.content"
+              :disableStatuses="toDinamicInput.disableStatuses"
+              :errorAndUnfieldedFormIndexes="toDinamicInput.errorAndUnfieldedFormIndexes"
+              :params="form" 
+              class="mt-4"
+            />
+          </template> 
+        </Dinamic_DetailedItem>
+      </div>
       <q-spinner-ios v-else color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
-    </section> -->
+    </section>
   </q-page>
 </template>
 

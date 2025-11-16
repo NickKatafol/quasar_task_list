@@ -16,9 +16,9 @@ defineProps<{
       <router-view v-slot="{ Component, route }">
         <Suspense>
           <component :is="Component"/>
-          <template #fallback>
+          <!-- <template #fallback>
             <q-spinner-ios color="grey" class="w-16 h-16 mt-[20vw] mx-auto" />
-          </template>
+          </template> -->
         </Suspense>
       </router-view>
     </q-page-container>
