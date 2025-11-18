@@ -67,9 +67,17 @@ This project is broken down to 4 separate areas:
 
 ## Prerequisites/Required packages
 
-- [node](https://nodejs.org/en/download) (Must be 18 or higher)
+- [node.js](https://nodejs.org/en/download) (Must be v20+)
+
 - [pnpm](https://pnpm.io/installation)
+```
+npm install -g pnpm@latest-10
+```
+
 - [Quasar CLI](https://quasar.dev/start/quasar-cli)
+```
+npm add -g @quasar/cli
+```
 
 ## Backend
 
