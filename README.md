@@ -61,7 +61,6 @@ This project is broken down to 4 separate areas:
 - frontend: where the coding challenge should be completed
 - backend: serves as a fake server containing JSON files to simulate API interaction
 - design: mockups of different forms
-- assets: image assets and postman collection to test API
 
 
 # Setup
